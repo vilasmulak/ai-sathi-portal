@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="mr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1f4e78"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><title>पोषण आहार नोंदवही</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f7f9;--fg:#1c2330;--card:#fff;--bd:#cfd6e0;--ac:#1f4e78;--in:#fff8dc;--mu:#5b6676;--ok:#1b7a3d}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a22;--fg:#e8ecf2;--card:#1d2631;--bd:#3a4757;--ac:#6aa9e0;--in:#3a3420;--mu:#9aa6b6;--ok:#58c27d}}
+:root[data-theme="dark"]{--bg:#141a22;--fg:#e8ecf2;--card:#1d2631;--bd:#3a4757;--ac:#6aa9e0;--in:#3a3420;--mu:#9aa6b6;--ok:#58c27d}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 Arial,sans-serif}
+header{padding:10px 12px;background:var(--ac);color:#fff;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+h1{font-size:17px;margin:0;flex:1}
+.seg button,nav button{border:1px solid var(--bd);background:var(--card);color:var(--fg);padding:8px 12px;font:inherit;cursor:pointer}
+.seg button.on,nav button.on{background:var(--ac);color:#fff;font-weight:700}
+nav{display:flex;overflow-x:auto;background:var(--card);border-bottom:1px solid var(--bd)}nav button{border:0;white-space:nowrap}
+main{padding:10px;max-width:1200px;margin:auto}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+select,input,textarea{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--bd);padding:6px;border-radius:4px}
+input.in,select.in{background:var(--in)}
+input[type=number]{width:78px}
+.w{overflow-x:auto;border:1px solid var(--bd);background:var(--card)}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--bd);padding:4px 6px;text-align:center;white-space:nowrap;font-size:13px}
+th{background:var(--ac);color:#fff;position:sticky;top:0}td.l{text-align:left}tr.t td{font-weight:700;background:rgba(120,150,190,.2)}tr.h td{color:var(--mu)}
+.k{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.k div{background:var(--card);border:1px solid var(--bd);padding:6px 10px;border-radius:6px}.k b{color:var(--ok)}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}.g label{display:block;font-size:12px;color:var(--mu)}.g input{width:100%;box-sizing:border-box}
+button.p{background:var(--ac);color:#fff;border:0;padding:8px 14px;border-radius:5px;font:inherit;cursor:pointer}
+h3{margin:12px 0 6px}small{color:var(--mu)}
+@media print{header,nav,.bar{display:none}main{padding:0}th{position:static}}
+</style></head><body>
+<header><h1>🍚 पोषण आहार नोंदवही</h1><div class="seg" id="sec"></div></header>
+<nav id="tabs"></nav><main id="v"></main>
+<script>
+const DATA={"items": ["तांदूळ", "मूगडाळ (सालासकट)", "मसूरडाळ", "हरभरा", "चवळी", "मटकी", "अख्खा मूग", "वाटाणा", "तूरडाळ", "सोयाबीन खाद्यतेल (लिटर)", "कांदा लसूण मसाला", "हळद", "मीठ", "मोहरी", "जिरे", "मिरची पावडर (ॲगमार्क)", "सोयाबीन वडी"], "rec": {"a": {"n": [{"n": "व्हेजिटेबल पुलाव", "g": [100.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 20.0, 0.0, 5.0, 0.9, 0.15, 2.0, 0.1, 0.2, 0.2, 0.0]}, {"n": "मसाले भात", "g": [100.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 20.0, 0.0, 5.0, 0.9, 0.15, 2.0, 0.1, 0.2, 0.2, 0.0]}, {"n": "मुगडाळ खिचडी", "g": [100.0, 20.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 5.0, 0.9, 0.15, 2.0, 0.1, 0.2, 0.2, 0.0]}, {"n": "चवळीची खिचडी", "g": [100.0, 0.0, 0.0, 0.0, 20.0, 0.0, 0.0, 0.0, 0.0, 5.0, 0.9, 0.15, 2.0, 0.1, 0.2, 0.2, 0.0]}, {"n": "चणा पुलाव", "g": [100.0, 0.0, 0.0, 20.0, 0.0, 0.0, 0.0, 0.0, 0.0, 5.0, 0.9, 0.15, 2.0, 0.1, 0.2, 0.2, 0.0]}, {"n": "मोड आलेल्या मटकीची उसळ व भात", "g": [100.0, 0.0, 0.0, 0.0, 0.0, 20.0, 0.0, 0.0, 0.0, 5.0, 0.9, 0.15, 2.0, 0.1, 0.2, 0.2, 0.0]}, {"n": "मटार पुलाव", "g": [100.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 20.0, 0.0, 5.0, 0.9, 0.15, 2.0, 0.1, 0.2, 0.2, 0.0]}, {"n": "सोयाबीन पुलाव", "g": [100.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 5.0, 0.9, 0.15, 2.0, 0.1, 0.2, 0.2, 20.0]}, {"n": "मसुरी पुलाव", "g": [100.0, 0.0, 20.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 5.0, 0.9, 0.15, 2.0, 0.1, 0.2, 0.2, 0.0]}, {"n": "मूग शेवग्याचे वरण आणि भात", "g": [100.0, 0.0, 0.0, 0.0, 0.0, 0.0, 10.0, 0.0, 10.0, 5.0, 0.9, 0.15, 2.0, 0.1, 0.2, 0.2, 0.0]}, {"n": "मुगडाळ खिचडी", "g": [100.0, 20.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 5.0, 0.9, 0.15, 2.0, 0.1, 0.2, 0.2, 0.0]}, {"n": "मोड आलेल्या मटकीची उसळ व भात", "g": [100.0, 0.0, 0.0, 0.0, 0.0, 20.0, 0.0, 0.0, 0.0, 5.0, 0.9, 0.15, 2.0, 0.1, 0.2, 0.2, 0.0]}], "o": [{"n": "व्हेजिटेबल पुलाव", "g": [100.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 20.0, 0.0, 5.0, 0.8, 0.1, 2.0, 0.1, 0.0, 0.1, 0.0]}, {"n": "मसाले भात", "g": [100.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 20.0, 0.0, 5.0, 0.8, 0.1, 2.0, 0.1, 0.0, 0.1, 0.0]}, {"n": "मुगडाळ खिचडी", "g": [100.0, 20.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 5.0, 1.0, 0.2, 2.0, 0.2, 0.0, 0.2, 0.0]}, {"n": "चवळीची खिचडी", "g": [100.0, 0.0, 0.0, 0.0, 20.0, 0.0, 0.0, 0.0, 0.0, 5.0, 1.2, 0.2, 2.0, 0.2, 0.0, 0.2, 0.0]}, {"n": "चणा पुलाव", "g": [100.0, 0.0, 0.0, 20.0, 0.0, 0.0, 0.0, 0.0, 0.0, 5.0, 1.5, 0.2, 2.0, 0.2, 0.0, 0.3, 0.0]}, {"n": "मोड आलेल्या मटकीची उसळ व भात", "g": [100.0, 0.0, 0.0, 0.0, 0.0, 20.0, 0.0, 0.0, 0.0, 5.0, 1.2, 0.2, 2.0, 0.2, 0.0, 0.2, 0.0]}, {"n": "मटार पुलाव", "g": [100.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 20.0, 0.0, 5.0, 0.8, 0.1, 2.0, 0.1, 0.0, 0.1, 0.0]}, {"n": "सोयाबीन पुलाव", "g": [100.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 5.0, 1.0, 0.15, 2.0, 0.15, 0.0, 0.15, 20.0]}, {"n": "मसुरी पुलाव", "g": [100.0, 0.0, 20.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 5.0, 1.0, 0.2, 2.0, 0.2, 0.0, 0.2, 0.0]}, {"n": "मूग शेवग्याचे वरण आणि भात", "g": [100.0, 0.0, 0.0, 0.0, 0.0, 0.0, 10.0, 0.0, 10.0, 5.0, 0.8, 0.1, 2.0, 0.1, 0.0, 0.1, 0.0]}, {"n": "मोड आलेल्या मटकीची उसळ व भात", "g": [100.0, 0.0, 0.0, 0.0, 0.0, 20.0, 0.0, 0.0, 0.0, 5.0, 1.2, 0.2, 2.0, 0.2, 0.0, 0.2, 0.0]}, {"n": "व्हेजिटेबल पुलाव", "g": [100.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 20.0, 0.0, 5.0, 0.8, 0.1, 2.0, 0.1, 0.0, 0.1, 0.0]}]}, "b": {"n": [{"n": "व्हेजिटेबल पुलाव", "g": [150.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 30.0, 0.0, 7.5, 1.4, 0.25, 3.0, 0.15, 0.25, 0.25, 0.0]}, {"n": "मसाले भात", "g": [150.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 30.0, 0.0, 7.5, 1.4, 0.25, 3.0, 0.15, 0.25, 0.25, 0.0]}, {"n": "मुगडाळ खिचडी", "g": [150.0, 30.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 7.5, 1.4, 0.25, 3.0, 0.15, 0.25, 0.25, 0.0]}, {"n": "चवळीची खिचडी", "g": [150.0, 0.0, 0.0, 0.0, 30.0, 0.0, 0.0, 0.0, 0.0, 7.5, 1.4, 0.25, 3.0, 0.15, 0.25, 0.25, 0.0]}, {"n": "चणा पुलाव", "g": [150.0, 0.0, 0.0, 30.0, 0.0, 0.0, 0.0, 0.0, 0.0, 7.5, 1.4, 0.25, 3.0, 0.15, 0.25, 0.25, 0.0]}, {"n": "मोड आलेल्या मटकीची उसळ व भात", "g": [150.0, 0.0, 0.0, 0.0, 0.0, 30.0, 0.0, 0.0, 0.0, 7.5, 1.4, 0.25, 3.0, 0.15, 0.25, 0.25, 0.0]}, {"n": "मटार पुलाव", "g": [150.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 30.0, 0.0, 7.5, 1.4, 0.25, 3.0, 0.15, 0.25, 0.25, 0.0]}, {"n": "सोयाबीन पुलाव", "g": [150.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 7.5, 1.4, 0.25, 3.0, 0.15, 0.25, 0.25, 30.0]}, {"n": "मसुरी पुलाव", "g": [150.0, 0.0, 30.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 7.5, 1.4, 0.25, 3.0, 0.15, 0.25, 0.25, 0.0]}, {"n": "मूग शेवग्याचे वरण आणि भात", "g": [150.0, 0.0, 0.0, 0.0, 0.0, 0.0, 15.0, 0.0, 15.0, 7.5, 1.4, 0.25, 3.0, 0.15, 0.25, 0.25, 0.0]}, {"n": "मुगडाळ खिचडी", "g": [150.0, 30.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 7.5, 1.4, 0.25, 3.0, 0.15, 0.25, 0.25, 0.0]}, {"n": "मोड आलेल्या मटकीची उसळ व भात", "g": [150.0, 0.0, 0.0, 0.0, 0.0, 30.0, 0.0, 0.0, 0.0, 7.5, 1.4, 0.25, 3.0, 0.15, 0.25, 0.25, 0.0]}], "o": [{"n": "व्हेजिटेबल पुलाव", "g": [150.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 30.0, 0.0, 7.5, 1.2, 0.15, 3.0, 0.15, 0.0, 0.15, 0.0]}, {"n": "मसाले भात", "g": [150.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 30.0, 0.0, 7.5, 1.2, 0.15, 3.0, 0.15, 0.0, 0.15, 0.0]}, {"n": "मुगडाळ खिचडी", "g": [150.0, 30.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 7.5, 1.5, 0.3, 3.0, 0.3, 0.0, 0.15, 0.0]}, {"n": "चवळीची खिचडी", "g": [150.0, 0.0, 0.0, 0.0, 30.0, 0.0, 0.0, 0.0, 0.0, 7.5, 1.8, 0.3, 3.0, 0.3, 0.0, 0.3, 0.0]}, {"n": "चणा पुलाव", "g": [150.0, 0.0, 0.0, 30.0, 0.0, 0.0, 0.0, 0.0, 0.0, 7.5, 2.0, 0.3, 3.0, 0.3, 0.0, 0.5, 0.0]}, {"n": "मोड आलेल्या मटकीची उसळ व भात", "g": [150.0, 0.0, 0.0, 0.0, 0.0, 30.0, 0.0, 0.0, 0.0, 7.5, 1.8, 0.3, 3.0, 0.3, 0.0, 0.3, 0.0]}, {"n": "मटार पुलाव", "g": [150.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 30.0, 0.0, 7.5, 1.2, 0.15, 2.9, 0.15, 0.0, 0.15, 0.0]}, {"n": "सोयाबीन पुलाव", "g": [150.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 7.5, 1.5, 0.2, 2.9, 0.2, 0.0, 0.2, 30.0]}, {"n": "मसुरी पुलाव", "g": [150.0, 0.0, 30.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 7.5, 1.5, 0.3, 3.0, 0.3, 0.0, 0.3, 0.0]}, {"n": "मूग शेवग्याचे वरण आणि भात", "g": [150.0, 0.0, 0.0, 0.0, 0.0, 0.0, 15.0, 0.0, 15.0, 7.5, 1.2, 0.15, 2.9, 0.15, 0.0, 0.15, 0.0]}, {"n": "मोड आलेल्या मटकीची उसळ व भात", "g": [150.0, 0.0, 0.0, 0.0, 0.0, 30.0, 0.0, 0.0, 0.0, 7.5, 1.8, 0.3, 2.9, 0.3, 0.0, 0.3, 0.0]}, {"n": "व्हेजिटेबल पुलाव", "g": [150.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 30.0, 0.0, 7.5, 1.2, 0.15, 3.0, 0.15, 0.0, 0.15, 0.0]}]}}, "init": {"set": {"school": "", "centre": "", "taluka": "", "dist": "", "mobile": "", "udise": "", "head": "", "year": 2026, "den": 0.92, "cut": "2026-10-01", "rate": {"a": [1.03, 0.8, 0.75], "b": [1.55, 1.2, 1.13]}, "enr": {"a": 0, "b": 0}}, "a": {"att": {}, "ovr": {}, "ri": {}, "open": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "rv": {}, "bw": {}, "rt": {}}, "b": {"att": {}, "ovr": {}, "ri": {}, "open": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "rv": {}, "bw": {}, "rt": {}}}};
+/*CORE*/
+const MN=["जानेवारी","फेब्रुवारी","मार्च","एप्रिल","मे","जून","जुलै","ऑगस्ट","सप्टेंबर","ऑक्टोबर","नोव्हेंबर","डिसेंबर"],WD=["रविवार","सोमवार","मंगळवार","बुधवार","गुरुवार","शुक्रवार","शनिवार"];
+const rd=(x,k)=>Math.round(x*k+1e-7)/k,r3=x=>rd(x,1000),r2=x=>rd(x,100),NI=17;
+let S=JSON.parse(JSON.stringify(DATA.init));
+function autoIdx(d){const day=d.getUTCDate(),f=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1)).getUTCDay()||7,off=f==7?-1:f-1,wk=Math.floor((day-1+off)/7)+1,wd=d.getUTCDay()||7;return(wk%2==1?0:6)+Math.min(6,wd)}
+function calc(sec){
+ const st=S[sec],Y=S.set.year,R=S.set.rate[sec],rt=R[0]+R[1]+R[2],days=[];
+ for(let n=0;n<365;n++){const d=new Date(Date.UTC(Y,3,1+n)),iso=d.toISOString().slice(0,10),p=+st.att[iso]||0,old=iso<S.set.cut,list=DATA.rec[sec][old?"o":"n"];
+  const idx=p>0?(+st.ovr[iso]||autoIdx(d)):0,rec=idx?list[idx-1]:null,ri=(st.ri[iso]||[0,0,0]).map(Number);
+  days.push({iso,d,m:(d.getUTCMonth()+9)%12,wd:d.getUTCDay(),p,idx,auto:autoIdx(d),list,
+   name:rec?rec.n:(d.getUTCDay()==0?"सुट्टी (रविवार)":"-"),ri,
+   c:Array.from({length:NI},(_,i)=>rec?r3(p*(i==9?rec.g[i]/S.set.den:rec.g[i])/1000):0),cost:r2(p*rt)})}
+ const mo=[];
+ for(let m=0;m<12;m++){const ds=days.filter(x=>x.m==m),o={ds,plates:ds.reduce((a,x)=>a+x.p,0),cost:r2(ds.reduce((a,x)=>a+x.cost,0)),cook:ds.filter(x=>x.p>0).length};
+  o.open=m?mo[m-1].close:st.open.map(Number);
+  const sm=k=>ds.reduce((a,x)=>a+x.ri[k],0),g=(h,i,k)=>i==0?r3(sm(k)):+(st[h][m+"|"+i]||0);
+  o.rec=[],o.bor=[],o.ret=[],o.con=[],o.close=[];
+  for(let i=0;i<NI;i++){o.rec[i]=g("rv",i,0);o.bor[i]=g("bw",i,1);o.ret[i]=g("rt",i,2);o.con[i]=r3(ds.reduce((a,x)=>a+x.c[i],0));
+   o.close[i]=r3(o.open[i]+o.rec[i]+o.bor[i]-o.con[i]-o.ret[i])}
+  mo.push(o)}
+ return{days,mo}}
+/*ENDCORE*/
+try{const t=localStorage.getItem("pm1");if(t)S=JSON.parse(t)}catch(e){}
+const save=()=>{try{localStorage.setItem("pm1",JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id),f3=x=>(+x).toFixed(3),f2=x=>(+x).toFixed(2);
+const ml=m=>MN[(m+3)%12]+" "+(S.set.year+(m>8?1:0));
+const dm=iso=>iso.slice(8)+"-"+iso.slice(5,7)+"-"+iso.slice(0,4);
+const td=new Date();let V={tab:"d",sec:"b",m:Math.max(0,Math.min(11,(td.getMonth()+9)%12)),rep:"n1"};
+const SN={a:"इ.१-५",b:"इ.६-८"};
+const T=(h,rows)=>`<div class=w><table><tr>${h.map(x=>"<th>"+x+"</th>").join("")}</tr>${rows.map(r=>`<tr${r.id?" id="+r.id:""}${r.cls?" class="+r.cls:""}>`+(r.c||r).map(x=>String(x).startsWith("<td")?x:"<td>"+x+"</td>").join("")+"</tr>").join("")}</table></div>`;
+const mSel=()=>`<select id=ms>${Array.from({length:12},(_,m)=>`<option value=${m}${m==V.m?" selected":""}>${ml(m)}</option>`).join("")}</select>`;
+function nav(){$("sec").innerHTML=["a","b"].map(s=>`<button class="${V.sec==s?"on":""}" onclick="V.sec='${s}';go()">${SN[s]}</button>`).join("");
+ $("tabs").innerHTML=[["d","दैनंदिन उपस्थिती"],["a","माल आवक"],["r","अहवाल"],["s","सेटिंग / बॅकअप"]].map(t=>`<button class="${V.tab==t[0]?"on":""}" onclick="V.tab='${t[0]}';go()">${t[1]}</button>`).join("")}
+function go(){nav();({d:vD,a:vA,r:vR,s:vS})[V.tab]();const m=$("ms");if(m)m.onchange=()=>{V.m=+m.value;go()}}
+/* ---- दैनंदिन ---- */
+function vD(){const C=calc(V.sec),o=C.mo[V.m];
+ $("v").innerHTML=`<div class=bar>${mSel()}<small>पिवळ्या घरात फक्त ताटे (उपस्थिती) भरा. सुट्टी = रिकामे. मेनू आपोआप येतो.</small></div><div class=k id=kp></div>`+
+ T(["तारीख","वार","ताटे","मेनू","तांदूळ आवक","उसनवार","परत/खराब","तांदूळ वापर"],o.ds.map(x=>({id:"r"+x.iso,c:[dm(x.iso),WD[x.wd],
+  `<td><input class=in type=number min=0 value="${S[V.sec].att[x.iso]||""}" onchange="ch('${x.iso}','att',this.value)"></td>`,
+  `<td><select class=in onchange="ch('${x.iso}','ovr',this.value)"><option value="" id="o${x.iso}"></option>${x.list.map((q,i)=>`<option value=${i+1}${+S[V.sec].ovr[x.iso]==i+1?" selected":""}>${i+1}. ${q.n}</option>`).join("")}</select></td>`,
+  ...[0,1,2].map(k=>`<td><input class=in type=number step=any value="${(S[V.sec].ri[x.iso]||[])[k]||""}" onchange="rc('${x.iso}',${k},this.value)"></td>`),`<td id="u${x.iso}"></td>`]})));
+ upd()}
+function ch(iso,k,v){const s=S[V.sec];if(v===""||+v==0)delete s[k][iso];else s[k][iso]=+v;save();upd()}
+function rc(iso,k,v){const s=S[V.sec],a=s.ri[iso]||[0,0,0];a[k]=+v||0;if(a.every(x=>!x))delete s.ri[iso];else s.ri[iso]=a;save();upd()}
+function upd(){const C=calc(V.sec),o=C.mo[V.m];
+ o.ds.forEach(x=>{const e=$("u"+x.iso);if(!e)return;e.textContent=x.p?f3(x.c[0]):"";const op=$("o"+x.iso);op.textContent=x.p?"(ऑटो) "+x.list[x.auto-1].n:(x.wd==0?"सुट्टी (रविवार)":"-")});
+ $("kp").innerHTML=`<div>एकूण ताटे: <b>${o.plates}</b></div><div>अन्न शिजवलेले दिवस: <b>${o.cook}</b></div><div>तांदूळ वापर: <b>${f3(o.con[0])} kg</b></div><div>तांदूळ शिल्लक: <b>${f3(o.close[0])} kg</b></div><div>अनुदान खर्च: <b>₹${f2(o.cost)}</b></div>`}
+/* ---- आवक ---- */
+function vA(){const s=S[V.sec],C=calc(V.sec),o=C.mo[V.m],inp=(h,i,k)=>`<td><input class=in type=number step=any value="${(h=="open"?s.open[i]:s[h][V.m+"|"+i])||""}" onchange="ca('${h}',${i},this.value)"></td>`;
+ $("v").innerHTML=`<div class=bar>${mSel()}<small>तांदळाची आवक/उसनवार/परत 'दैनंदिन' मध्ये तारखेनुसार भरा. इतर वस्तू येथे महिन्यानुसार (Kg / लिटर).</small></div>`+
+ T(["वस्तू","३१ मार्च शिल्लक (प्रारंभी)","प्राप्त","उसनवार / लोकसहभाग","परत / खराब","वापर","महिना अखेर शिल्लक"],DATA.items.map((n,i)=>({c:[`<td class=l>${n}</td>`,inp("open",i),i?inp("rv",i):`<td>${f3(o.rec[0])}</td>`,i?inp("bw",i):`<td>${f3(o.bor[0])}</td>`,i?inp("rt",i):`<td>${f3(o.ret[0])}</td>`,f3(o.con[i]),`<td><b>${f3(o.close[i])}</b></td>`]})))}
+function ca(h,i,v){const s=S[V.sec];if(h=="open")s.open[i]=+v||0;else if(+v)s[h][V.m+"|"+i]=+v;else delete s[h][V.m+"|"+i];save();vA()}
+/* ---- अहवाल ---- */
+const REP={n1:"नोंदवही भाग-१ (तांदूळ)",n2:"नोंदवही भाग-२ (धान्यादी माल)",fb:"प्रपत्र ब (मासिक)",an:"धान्यादी वार्षिक अहवाल",ri:"तांदूळ वार्षिक ताळमेळ",ut:"वार्षिक उपयोगिता प्रमाणपत्र"};
+const hd=()=>`<p><b>${S.set.school}</b> | केंद्र: ${S.set.centre} | तालुका: ${S.set.taluka} | जिल्हा: ${S.set.dist} | मो. ${S.set.mobile} | ${SN[V.sec]}</p>`;
+const sg=()=>`<p><br>${S.set.head} (मुख्याध्यापक) &nbsp;&nbsp; दिनांक: __________ &nbsp;&nbsp; स्वाक्षरी: __________</p>`;
+function vR(){const C=calc(V.sec),o=C.mo[V.m],I=DATA.items,sum=(a)=>a.reduce((x,y)=>x+y,0);let h="",id=V.rep;
+ const need=["n1","n2","fb"].includes(id);
+ if(id=="n1"){let op=o.open[0],rows=o.ds.map(x=>{const t=op+x.ri[0]+x.ri[1],cl=r3(t-x.c[0]-x.ri[2]);const r=[dm(x.iso),WD[x.wd],x.p,f3(op),f3(x.ri[0]),f3(x.ri[1]),f3(t),x.p,f3(x.c[0]),f3(x.ri[2]),f3(cl)];op=cl;return r});
+  rows.push({cls:"t",c:["एकूण","",o.plates,"",f3(o.rec[0]),f3(o.bor[0]),"",o.plates,f3(o.con[0]),f3(o.ret[0]),f3(o.close[0])]});
+  h=T(["दिनांक","वार","पट संख्या","मागील शिल्लक तांदूळ","चालू महिना प्राप्त","लोकसहभाग / उसनवार","एकूण तांदूळ","लाभार्थी (ताटे)","शिजवलेला तांदूळ","उसनवार परत / खराब","महिना अखेर शिल्लक"],rows)}
+ if(id=="n2"){const L=(t,a)=>({cls:"t",c:[`<td colspan=3 class=l>${t}</td>`,...a.map(f3),""]}),tot=o.open.map((x,i)=>x+o.rec[i]+o.bor[i]);
+  const rows=[L("मागील शिल्लक (Opening)",o.open),L("प्राप्त (Receipts)",o.rec),L("उसनवार / लोकसहभाग",o.bor),L("एकूण साहित्य",tot),
+   ...o.ds.map(x=>[dm(x.iso),`<td class=l>${x.name}</td>`,x.p,...x.c.map(f3),f2(x.cost)]),
+   {cls:"t",c:[`<td colspan=3 class=l>एकूण वापर</td>`,...o.con.map(f3),f2(o.cost)]},{cls:"t",c:[`<td colspan=3 class=l>उसनवार परत / खराब</td>`,...o.ret.map(f3),""]},{cls:"t",c:[`<td colspan=3 class=l>शिल्लक (Closing)</td>`,...o.close.map(f3),""]}];
+  h=T(["दिनांक","पाककृती","ताटे",...I,"खर्च ₹"],rows)}
+ if(id=="fb"){const R=S.set.rate[V.sec];
+  h=`<p>महिना: <b>${ml(V.m)}</b> | महिन्याच्या शेवटची पटसंख्या: <b>${S.set.enr[V.sec]}</b> | एकूण उपस्थित विद्यार्थी: <b>${o.plates}</b> | कार्यदिवस: <b>${o.cook}</b> | अन्न शिजवलेले दिवस: <b>${o.cook}</b></p>`+
+  T(["अ.क्र","वस्तू","मागील शिल्लक","प्राप्त","उसनवार","एकूण","वापरलेली","परत / खराब","शिल्लक","पुढील मागणी (सूचित)","शेरा"],I.map((n,i)=>{const t=r3(o.open[i]+o.rec[i]+o.bor[i]);return[i+1,`<td class=l>${n}</td>`,f3(o.open[i]),f3(o.rec[i]),f3(o.bor[i]),f3(t),f3(o.con[i]),f3(o.ret[i]),f3(o.close[i]),Math.max(0,Math.ceil(o.con[i]-o.close[i]-1e-9)),o.close[i]<0?"तफावत तपासा":"योग्य साठा"]}))+
+  `<h3>अनुदान हिशोब</h3>`+T(["तपशील","ताटे",`भाजीपाला (₹${R[0]})`,`इंधन (₹${R[1]})`,`पु.आहार/मानधन (₹${R[2]})`,"एकूण"],[["रक्कम (₹)",o.plates,f2(o.plates*R[0]),f2(o.plates*R[1]),f2(o.plates*R[2]),f2(o.cost)]])}
+ if(id=="an"){const rows=[];C.mo.forEach((q,m)=>[["मागील शिल्लक",q.open],["प्राप्त",q.rec],["उसनवार / लोकसहभाग",q.bor],["शिजवला",q.con],["उसनवार परत / खराब",q.ret],["शिल्लक",q.close]].forEach((l,k)=>rows.push({cls:k==5?"t":"",c:[k?"":`<td class=l><b>${ml(m)}</b></td>`,`<td class=l>${l[0]}</td>`,...l[1].map(f3)]})));
+  h=T(["महिना","तपशील",...I],rows)}
+ if(id=="ri"){const rows=C.mo.map((q,m)=>[ml(m),f3(q.open[0]),f3(q.rec[0]),f3(q.bor[0]),f3(q.open[0]+q.rec[0]+q.bor[0]),f3(q.con[0]),f3(q.ret[0]),f3(q.close[0]),q.plates,q.close[0]<0?"तफावत तपासा":q.plates?"नोंद बरोबर":"-"]);
+  rows.push({cls:"t",c:["एकूण","",f3(sum(C.mo.map(q=>q.rec[0]))),f3(sum(C.mo.map(q=>q.bor[0]))),"",f3(sum(C.mo.map(q=>q.con[0]))),f3(sum(C.mo.map(q=>q.ret[0]))),f3(C.mo[11].close[0]),sum(C.mo.map(q=>q.plates)),""]});
+  h=T(["महिना","मागील शिल्लक","पुरवठा प्राप्त","लोकसहभाग / उसनवार","एकूण","खर्च","उसनवार परत / खराब","शिल्लक","लाभार्थी संख्या","शेरा"],rows)}
+ if(id=="ut"){const a=i=>sum(C.mo.map(q=>q.rec[i])),b=i=>sum(C.mo.map(q=>q.bor[i])),c=i=>sum(C.mo.map(q=>q.con[i])),e=i=>sum(C.mo.map(q=>q.ret[i])),P=sum(C.mo.map(q=>q.plates)),z=(t,fn,f=f3)=>[`<td class=l>${t}</td>`,...I.map((_,i)=>f(fn(i)))];
+  h=T(["तपशील",...I],[z("३१ मार्च अखेर शिल्लक (प्रारंभी)",i=>C.mo[0].open[i]),z("पुरवठा धारकाकडून प्राप्त माल",a),z("लोकसहभाग / उसनवार / खुल्या बाजारातून",b),z("एकूण उपलब्ध (१+२+३)",i=>C.mo[0].open[i]+a(i)+b(i)),z("वापरण्यात आलेला माल",c),z("खराब / उसनवार परत",e),z("एकूण वापर (५+६)",i=>c(i)+e(i)),z("३१ मार्च अखेर निव्वळ शिल्लक",i=>C.mo[11].close[i]),z("एकूण लाभार्थी संख्या",()=>P,x=>x)])+
+  "<p>प्रमाणित करण्यात येते की वरील माहिती मी तपासली असून ती नोंदवहीनुसार बरोबर आहे. यात तफावत आढळल्यास त्यास मी सर्वस्वी जबाबदार राहीन.</p>"}
+ $("v").innerHTML=`<div class=bar><select id=rs>${Object.keys(REP).map(k=>`<option value=${k}${k==id?" selected":""}>${REP[k]}</option>`).join("")}</select>${need?mSel():""}<button class=p onclick="print()">🖨 छापा</button></div><h3>${REP[id]}${need?" — "+ml(V.m):""}</h3>`+hd()+h+sg();
+ $("rs").onchange=e=>{V.rep=e.target.value;go()}}
+/* ---- सेटिंग ---- */
+function vS(){const s=S.set,gv=p=>p.reduce((o,k)=>o[k],s),F=(l,p,t="text")=>`<div><label>${l}</label><input type=${t} step=any value="${gv(p)}" data-p="${p.join("|")}"></div>`;
+ $("v").innerHTML=`<div class=g>${F("शाळेचे नाव",["school"])}${F("केंद्र",["centre"])}${F("तालुका",["taluka"])}${F("जिल्हा",["dist"])}${F("मोबाईल",["mobile"])}${F("युडायस",["udise"])}${F("मुख्याध्यापक",["head"])}${F("शैक्षणिक वर्ष (एप्रिल सुरू होणारे वर्ष)",["year"],"number")}${F("नवीन मेनू/प्रमाण लागू तारीख",["cut"],"date")}${F("तेल घनता (g/ml)",["den"],"number")}
+ ${["a","b"].map(k=>[["भाजीपाला",0],["इंधन",1],["पु.आहार/मानधन",2]].map(r=>F(SN[k]+" "+r[0]+" दर ₹",["rate",k,r[1]],"number")).join("")+F(SN[k]+" महिना अखेर पटसंख्या",["enr",k],"number")).join("")}</div>`+
+ `<h3>बॅकअप</h3><p><small>माहिती याच ब्राउझरमध्ये साठवली जाते. नियमित बॅकअप घ्या (मजकूर कॉपी करून सुरक्षित ठेवा).</small></p><div class=bar><button class=p onclick="bk()">बॅकअप मजकूर तयार करा</button><button class=p onclick="rs()">खालील मजकुरातून पुनर्संचयित करा</button></div><textarea id=bt rows=6 style="width:100%;box-sizing:border-box"></textarea>`;
+ document.querySelectorAll(".g input").forEach(i=>i.onchange=()=>{const p=i.dataset.p.split("|"),k=p.pop(),o=p.reduce((a,x)=>a[x],S.set);o[k]=i.type=="number"?+i.value:i.value;save()})}
+const bk=()=>$("bt").value=JSON.stringify(S),rs=()=>{try{S=JSON.parse($("bt").value);save();go();alert("पुनर्संचयित झाले")}catch(e){alert("मजकूर चुकीचा आहे")}};
+go();
+try{if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")}catch(e){}
+</script></body></html>
