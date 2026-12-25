@@ -2,32 +2,269 @@
 <html lang="mr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>शिक्षण विभाग | AI साथी</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI साथी — शिक्षण विभाग</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,"Noto Sans Devanagari",sans-serif;background:#f5f7fb;color:#1f2937}.header{background:linear-gradient(135deg,#075985,#2563eb);color:white;padding:28px 20px;text-align:center}.header h1{margin:0 0 8px;font-size:30px}.header p{margin:0;opacity:.9}.container{max-width:1100px;margin:30px auto;padding:0 18px}.back{display:inline-block;margin-bottom:22px;padding:10px 18px;background:white;color:#2563eb;text-decoration:none;border-radius:10px;box-shadow:0 3px 12px rgba(0,0,0,.08);font-weight:bold}.title{text-align:center;margin-bottom:25px}.title h2{margin:0 0 8px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}.card{background:white;border-radius:18px;padding:28px;box-shadow:0 6px 20px rgba(0,0,0,.08);border:1px solid #e5e7eb;transition:.2s}.card:hover{transform:translateY(-4px);box-shadow:0 10px 25px rgba(0,0,0,.12)}.icon{font-size:45px;margin-bottom:15px}.card h3{margin:0 0 10px;color:#1e3a8a}.card p{color:#64748b;line-height:1.6}.badge{display:inline-block;margin-top:10px;padding:6px 12px;background:#f1f5f9;color:#64748b;border-radius:20px;font-size:13px}.btn{display:inline-block;margin-top:18px;padding:10px 18px;border-radius:10px;background:#2563eb;color:white;text-decoration:none;font-weight:bold}.footer{text-align:center;padding:30px 15px;color:#64748b}.pat{grid-column:1/-1;border:1px solid #93c5fd;background:linear-gradient(135deg,#fff,#eff6ff)}.pat ul{padding-left:24px;line-height:1.9}.price{font-size:25px;font-weight:bold;color:#075985}.actions{display:flex;flex-wrap:wrap;gap:12px}.secondary{background:white;color:#1d4ed8;border:1px solid #2563eb}.notice{font-size:14px}.btn:focus-visible,.back:focus-visible{outline:3px solid #d97706;outline-offset:3px}@media(max-width:700px){.grid{grid-template-columns:1fr}.header h1{font-size:25px}.card{padding:22px}.actions .btn{width:100%;text-align:center;margin-top:6px}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,"Noto Sans Devanagari",sans-serif;background:#f1f5f9;color:#1e293b}
+header{background:linear-gradient(120deg,#075985,#2563eb);color:white;text-align:center;padding:27px 16px}
+header h1{margin:0 0 8px;font-size:clamp(23px,4vw,34px)}
+header p{margin:0;line-height:1.7}
+nav{max-width:1200px;margin:auto;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.btn{display:inline-block;border:0;border-radius:10px;padding:12px 18px;background:#2563eb;color:white;font-size:15px;font-weight:bold;text-decoration:none;cursor:pointer}
+.btn.light{background:white;color:#1d4ed8;box-shadow:0 3px 12px #0000000d}
+.btn.red{background:#dc2626}
+.btn.gray{background:#e2e8f0;color:#1e293b}
+button:disabled{opacity:.6}
+main{max-width:1200px;margin:auto;padding:10px 20px 40px}
+.welcome{display:none;background:white;border:1px solid #dbeafe;border-radius:15px;padding:18px;margin-bottom:22px}
+.welcome h2{margin:0 0 7px;color:#1d4ed8;font-size:22px}
+.welcome p{margin:6px 0;color:#475569;overflow-wrap:anywhere}
+.section-title{font-size:27px;margin:18px 0 8px}
+.description{color:#64748b;line-height:1.8;margin-bottom:24px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.card{background:white;border:1px solid #dbe5f2;border-radius:18px;padding:25px;box-shadow:0 7px 22px #0f172a08;display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.card .emoji{font-size:31px;margin-bottom:15px}
+.card h3{color:#1d4ed8;font-size:21px;line-height:1.5;margin:0 0 10px}
+.card p{color:#64748b;line-height:1.8;margin:0 0 15px}
+.tag{display:inline-block;border-radius:20px;padding:7px 12px;background:#e0f2fe;color:#0369a1;font-size:13px;margin-bottom:15px}
+.card .btn{margin-top:auto}
+.hidden{display:none!important}
+footer{text-align:center;color:#64748b;padding:22px;font-size:13px}
+.overlay{display:none;position:fixed;inset:0;background:#0f172acc;z-index:10;align-items:center;justify-content:center;padding:18px}
+.overlay.show{display:flex}
+.dialog{background:white;border-radius:18px;padding:25px;width:100%;max-width:420px;box-shadow:0 20px 70px #0004}
+.dialog h2{margin:0 0 10px;color:#1d4ed8}
+.dialog p{color:#64748b;line-height:1.7}
+.dialog-actions{display:grid;gap:10px;margin-top:18px}
+.close{float:right;background:#e2e8f0;color:#1e293b;padding:7px 12px;margin-left:10px}
+#status{color:#b91c1c;line-height:1.7;overflow-wrap:anywhere}
+@media(max-width:650px){
+ .grid{grid-template-columns:1fr}
+ main{padding:8px 14px 30px}
+ .card{padding:22px}
+ nav{padding:14px}
+ .section-title{font-size:24px}
+}
 </style>
 </head>
 <body>
-<header class="header"><h1>🎓 शिक्षण विभाग</h1><p>AI साथी | शिक्षण • व्यवस्थापन • मूल्यमापन</p></header>
-<main class="container">
-<a href="index.html" class="back">← मुख्य Dashboard</a>
-<div class="title"><h2>शिक्षण विभागातील सेवा</h2><p>शाळा व्यवस्थापन आणि शैक्षणिक कार्यासाठी डिजिटल सुविधा</p></div>
-<section class="grid">
-<article class="card pat">
-<div class="icon" aria-hidden="true">📝</div>
-<h3>PAT Smart Reporter – इयत्ता २ री ते ८ वी</h3>
-<span class="badge">अंतिम चाचणी सुरू</span>
-<p>संकलित मूल्यमापन १ • शैक्षणिक वर्ष २०२६–२७</p>
-<ul><li>इयत्ता २ री ते ७ वी : मराठी, गणित व इंग्रजी</li><li>इयत्ता ८ वी : मराठी (गणित व इंग्रजी लवकरच जोडण्यात येतील)</li><li>विद्यार्थी नोंदणी व मोबाईलवरून प्रश्ननिहाय गुणनोंद</li><li>अध्ययन निष्पत्ती विश्लेषण व गुणनोंद अहवाल</li><li>प्रिंट व PDF जतन करण्याची सुविधा</li></ul>
-<div class="price">₹५० <small>प्रति शाळा / वर्ष</small></div>
-<p>शुल्क मंजुरीनंतर प्रवेश. मोफत डेमो नाही.</p>
-<div class="actions"><a class="btn" href="https://ai-satha-pat-smart.hatchable.site/welcome.html">PAT प्रणाली उघडा →</a><a class="btn secondary" href="https://ai-satha-pat-smart.hatchable.site/login.html">शाळा लॉगिन</a></div>
-<p class="notice">सध्या प्रणाली खासगी चाचणीमध्ये आहे. सार्वजनिक प्रवेश अंतिम तपासणीनंतर सुरू होईल. तोपर्यंत शुल्क भरू नये.</p>
-</article>
-<div class="card"><div class="icon">🍱</div><h3>शालेय पोषण आहार व्यवस्थापन</h3><p>शालेय पोषण आहाराशी संबंधित दैनंदिन नोंदी, उपस्थिती, साठा आणि अहवाल व्यवस्थापनासाठी प्रणाली.</p><span class="badge">लवकरच उपलब्ध</span></div>
-<div class="card"><div class="icon">📊</div><h3>सातत्यपूर्ण सर्वंकष मूल्यमापन (CCE)</h3><p>विद्यार्थ्यांच्या सातत्यपूर्ण मूल्यमापनासाठी आणि शैक्षणिक प्रगतीच्या नोंदीसाठी डिजिटल प्रणाली.</p><span class="badge">लवकरच उपलब्ध</span></div>
-<div class="card"><div class="icon">📋</div><h3>समग्र प्रगती पत्रक</h3><p>Holistic Progress Card साठी विद्यार्थ्यांच्या सर्वांगीण प्रगतीचे डिजिटल व्यवस्थापन.</p><span class="badge">लवकरच उपलब्ध</span></div>
-<div class="card"><div class="icon">💻</div><h3>Digital School Management</h3><p>शाळेतील विविध प्रशासकीय आणि शैक्षणिक कामकाजाचे डिजिटल व्यवस्थापन.</p><span class="badge">लवकरच उपलब्ध</span></div>
-</section></main><footer class="footer">© 2026 AI साथी | Vilas Mulak</footer>
-</body></html>
+
+<header>
+  <h1>🎓 AI साथी — शिक्षण विभाग</h1>
+  <p>शाळा व्यवस्थापन व शैक्षणिक डिजिटल सेवा</p>
+</header>
+
+<nav>
+  <a class="btn light" href="index.html">← मुख्य Dashboard</a>
+  <div id="guestActions">
+    <a class="btn" href="login.html">Login करा</a>
+  </div>
+  <div id="userActions" class="hidden">
+    <button class="btn red" id="logoutBtn" type="button">Logout करा</button>
+  </div>
+</nav>
+
+<main>
+  <section id="welcome" class="welcome">
+    <h2>नमस्कार, <span id="teacherName">शिक्षक</span>!</h2>
+    <p>🏫 <strong>शाळा:</strong> <span id="schoolName">—</span></p>
+    <p>📍 <strong>तालुका / जिल्हा:</strong> <span id="location">—</span></p>
+    <p>✉️ <strong>ई-मेल:</strong> <span id="userEmail">—</span></p>
+    <p class="description" style="margin:8px 0 0">तुमच्या शाळेच्या डिजिटल सेवांमध्ये स्वागत आहे.</p>
+  </section>
+
+  <h2 class="section-title">शैक्षणिक सेवा</h2>
+  <p class="description" id="intro">
+    सेवा निवडा. वैयक्तिक माहिती आणि शाळेच्या सेवा वापरण्यासाठी नोंदणी किंवा लॉगिन करा.
+  </p>
+
+  <div id="serviceGrid" class="grid">
+
+    <article class="card hidden" id="schoolCard">
+      <div class="emoji">🏫</div>
+      <h3>शाळेची माहिती</h3>
+      <p>शाळेचे नाव, UDISE क्रमांक, केंद्रशाळा, तालुका, जिल्हा व संपर्क माहिती.</p>
+      <span class="tag">वैयक्तिक शाळा प्रोफाइल</span>
+      <a class="btn" href="school-profile.html">माहिती पाहा</a>
+    </article>
+
+    <article class="card" data-service="poshan">
+      <div class="emoji">🍱</div>
+      <h3>शालेय पोषण आहार व्यवस्थापन</h3>
+      <p>दैनिक नोंद, विद्यार्थी उपस्थिती, आहार नोंद, साठा आणि अहवाल.</p>
+      <span class="tag">PM POSHAN</span>
+      <button class="btn open-service" type="button" data-target="pm-poshan.html">मॉड्यूल उघडा</button>
+    </article>
+
+
+    <article class="card" data-service="pat" style="border-color:#93c5fd;background:linear-gradient(135deg,#fff,#eff6ff)">
+      <div class="emoji">📝</div>
+      <h3>PAT Smart Reporter – इयत्ता २ री ते ८ वी</h3>
+      <p>संकलित मूल्यमापन १ • २०२६–२७. विद्यार्थी नोंदणी, प्रश्ननिहाय गुणनोंद, अध्ययन निष्पत्ती, Excel व प्रिंट/PDF अहवाल.</p>
+      <p>इयत्ता २ री ते ७ वी: मराठी, गणित, इंग्रजी. इयत्ता ८ वी: मराठी.</p>
+      <span class="tag">₹५० प्रति शाळा / वर्ष • स्वतंत्र PAT Login</span>
+      <p>सध्या खासगी चाचणी सुरू आहे. सार्वजनिक प्रवेश सुरू होईपर्यंत शुल्क भरू नये.</p>
+      <a class="btn" href="https://ai-satha-pat-smart.hatchable.site/login.html">PAT शाळा Login करा →</a>
+    </article>
+
+    <article class="card" data-service="cce">
+      <div class="emoji">📊</div>
+      <h3>सातत्यपूर्ण सर्वंकष मूल्यमापन (CCE)</h3>
+      <p>विद्यार्थ्यांचे अध्ययन निष्पत्ती, मूल्यमापन आणि प्रगती नोंदी.</p>
+      <span class="tag">शैक्षणिक मूल्यमापन</span>
+      <button class="btn open-service" type="button" data-target="cce.html">मॉड्यूल उघडा</button>
+    </article>
+
+    <article class="card" data-service="hpc">
+      <div class="emoji">📋</div>
+      <h3>समग्र प्रगती पत्रक</h3>
+      <p>विद्यार्थ्यांच्या शैक्षणिक व सर्वांगीण विकासाच्या नोंदी.</p>
+      <span class="tag">HPC</span>
+      <button class="btn open-service" type="button" data-target="hpc.html">मॉड्यूल उघडा</button>
+    </article>
+
+    <article class="card" data-service="management">
+      <div class="emoji">💻</div>
+      <h3>Digital School Management</h3>
+      <p>शाळेचे वेळापत्रक, उपस्थिती, कर्मचारी आणि शैक्षणिक कामकाज.</p>
+      <span class="tag">शाळा व्यवस्थापन</span>
+      <button class="btn open-service" type="button" data-target="school-management.html">मॉड्यूल उघडा</button>
+    </article>
+
+  </div>
+
+  <p id="status" role="status" aria-live="polite"></p>
+</main>
+
+<footer>AI साथी | शाळा व्यवस्थापन व शैक्षणिक डिजिटल सेवा</footer>
+
+<div class="overlay" id="authDialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+  <div class="dialog">
+    <button class="btn close" id="closeDialog" type="button" aria-label="बंद करा">✕</button>
+    <h2 id="dialogTitle">लॉगिन आवश्यक आहे</h2>
+    <p id="dialogText">ही सेवा वापरण्यासाठी AI साथीमध्ये खाते तयार करा किंवा लॉगिन करा.</p>
+    <div class="dialog-actions">
+      <a class="btn" href="login.html">Login करा</a>
+      <a class="btn gray" href="signup.html">नवीन नोंदणी करा</a>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp, getApps, getApp }
+from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import {
+  getAuth, onAuthStateChanged, signOut
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import {
+  getFirestore, doc, getDoc
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAUh6tmbyQ3qvPHcCAvAVQSZGF-_k3cwDc",
+  authDomain: "ai-sathi-portal.firebaseapp.com",
+  projectId: "ai-sathi-portal",
+  storageBucket: "ai-sathi-portal.firebasestorage.app",
+  messagingSenderId: "87410372148",
+  appId: "1:87410372148:web:0063e6a3780f38f2f2e461",
+  measurementId: "G-7VPK79ZLDF"
+};
+
+const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const $ = id => document.getElementById(id);
+let signedIn = false;
+let authReady = false;
+
+const dialog = $("authDialog");
+
+function showDialog() {
+  $("dialogTitle").textContent = "लॉगिन आवश्यक आहे";
+  $("dialogText").textContent =
+    "ही शैक्षणिक सेवा वापरण्यासाठी प्रथम AI साथीमध्ये लॉगिन करा. नवीन खाते नसेल तर नोंदणी करा.";
+  dialog.classList.add("show");
+}
+function hideDialog() {
+  dialog.classList.remove("show");
+}
+
+$("closeDialog").addEventListener("click",hideDialog);
+dialog.addEventListener("click",e=>{
+  if(e.target === dialog) hideDialog();
+});
+
+$("logoutBtn").addEventListener("click",async()=>{
+  $("logoutBtn").disabled = true;
+  $("status").textContent = "Logout करत आहोत...";
+  try {
+    await signOut(auth);
+    $("status").textContent = "तुम्ही सुरक्षितपणे Logout झाला आहात.";
+    window.location.href = "login.html";
+  } catch(error) {
+    $("status").textContent = "Logout करता आला नाही. पुन्हा प्रयत्न करा.";
+    $("logoutBtn").disabled = false;
+  }
+});
+
+onAuthStateChanged(auth,async user=>{
+  authReady = true;
+  signedIn = !!user;
+
+  $("guestActions").classList.toggle("hidden",signedIn);
+  $("userActions").classList.toggle("hidden",!signedIn);
+  $("welcome").classList.toggle("hidden",!signedIn);
+  $("schoolCard").classList.toggle("hidden",!signedIn);
+
+  $("intro").textContent = signedIn
+    ? "स्वागत आहे! आवश्यक शैक्षणिक सेवा निवडा."
+    : "सेवा पाहण्यासाठी कार्ड निवडा. वैयक्तिक सेवा वापरण्यासाठी नोंदणी किंवा लॉगिन आवश्यक आहे.";
+
+  if(!user) {
+    $("teacherName").textContent = "शिक्षक";
+    $("schoolName").textContent = "—";
+    $("location").textContent = "—";
+    $("userEmail").textContent = "—";
+    return;
+  }
+
+  $("teacherName").textContent = user.displayName || "शिक्षक";
+  $("userEmail").textContent = user.email || "—";
+
+  try {
+    const snap = await getDoc(doc(db,"users",user.uid));
+    if(snap.exists()) {
+      const p = snap.data();
+      $("teacherName").textContent = p.teacherName || user.displayName || "शिक्षक";
+      $("schoolName").textContent = p.schoolName || "माहिती उपलब्ध नाही";
+      $("location").textContent =
+        [p.taluka,p.district].filter(Boolean).join(" / ") || "—";
+    } else {
+      $("schoolName").textContent = "शाळेची माहिती उपलब्ध नाही";
+      $("location").textContent = "—";
+    }
+  } catch(error) {
+    console.error("Profile read error:",error);
+    $("status").textContent =
+      "प्रोफाइल वाचता आले नाही. Firestore Security Rules तपासा.";
+  }
+});
+
+document.querySelectorAll(".open-service").forEach(button=>{
+  button.addEventListener("click",()=>{
+    if(!authReady) {
+      $("status").textContent = "लॉगिन तपासत आहोत. कृपया थोडा वेळ थांबा.";
+      return;
+    }
+    if(!signedIn) {
+      showDialog();
+      return;
+    }
+    window.location.href = button.dataset.target;
+  });
+});
+</script>
+</body>
+</html>
