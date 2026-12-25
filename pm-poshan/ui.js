@@ -1,0 +1,127 @@
+"use strict";
+const $=id=>document.getElementById(id),message=v=>$('msg').textContent=v;
+function options(el,list){el.replaceChildren(...list.map(v=>new Option(v,v)))}
+async function start(buf,initial,persist){
+ message('२४ शीट्सची गणना सुरू आहे…');
+ const b=await readBook(buf),names=b.map(h=>h.name),fields=new Map();
+ let page=0,queue=Promise.resolve(),pending=0,failed=false;
+ for(let [i,h] of b.entries()){
+  h.skip=new Set();h.links={};
+  for(let m of tags(h.doc,'mergeCell')){
+   let [a,z]=m.getAttribute('ref').split(':'),[x,y]=coords(a),[u,v]=coords(z);
+   if(h.cells[a])Object.assign(h.cells[a],{w:u-x+1,h:v-y+1});
+   for(let j=y;j<=v;j++)for(let l=x;l<=u;l++)if(j!==y||l!==x)h.skip.add(letter(l)+j)
+  }
+  for(let a of tags(h.doc,'hyperlink'))h.links[a.getAttribute('ref')]=names.indexOf((a.getAttribute('location')||'').split('!')[0].replaceAll("'",""));
+  for(let c of Object.values(h.cells))if(c.edit&&!h.skip.has(c.key))fields.set(i+'_'+c.key,c)
+ }
+ const value=c=>c?.f?c.val:c?.v,at=(i,k)=>value(b[i].cells[k]);
+ const sequence=(i,col,start,n)=>Array.from({length:n},(_,j)=>at(i,col+(j+start))).filter(Boolean);
+ const monthList=()=>sequence(2,'F',3,12);
+ function update(data){
+  let prev=[];
+  try{
+   for(let [key,v] of Object.entries(data)){
+    let c=fields.get(key);if(!c||!(v==null||typeof v==='string'||Number.isFinite(v)))throw Error(key);
+    prev.push([c,c.v]);c.v=v
+   }
+   b.calc()
+  }catch(e){for(let [c,v] of prev)c.v=v;b.calc();throw e}
+ }
+ update(initial||{});
+ function save(){
+  let data=Object.fromEntries([...fields].map(([k,c])=>[k,c.v]));
+  message('जतन करत आहोत…');pending++;
+  queue=queue.then(()=>persist(data)).then(()=>{failed=false}).catch(()=>{failed=true}).finally(()=>{
+   if(!--pending)message(failed?'जतन झाले नाही. Excel बॅकअप घ्या आणि पान पुन्हा उघडा.':'बदल जतन झाले.')
+  })
+ }
+ window.onbeforeunload=e=>{if(pending||failed){e.preventDefault();e.returnValue=true}};
+ function control(td,c){
+  let {key,x,y,v,fmt}=c,list,date=fmt===164||fmt===14||page===6&&x===2&&y<9||[4,5].includes(page)&&x===2;
+  if(page===0||page>=18)list=monthList();
+  if(page===6&&y>=13&&x>=2&&x<=7)list=['',...Array.from({length:20},(_,i)=>i+1)];
+  if(page===3&&x===6)list=['',...sequence(6,'P',5,20),'सुट्टी'];
+  if(page===4&&x===5||page===5&&x===3)list=['','इ.१-५','इ.६-८'];
+  if(page===5&&x===4)list=['','उसनवार/लोकसहभाग','परत/खराब'];
+  if(page===5&&x===5)list=['',...sequence(10,'B',6,20)];
+  let text=page===2&&(y<10||y>25)||page===3&&x===7||page===4&&[3,4,26].includes(x)||page===5&&x===7||page===7&&x===2||page===6&&x===3&&y<9;
+  let el=document.createElement(list?'select':'input'),label=document.createElement('span');
+  if(list)options(el,list.includes(v)||!v?list:[...list,v]);
+  else if(date)el.type='date';else if(!text)el.inputMode='decimal';
+  el.setAttribute('aria-label',b[page].name+' '+key);el.dataset.key=key;
+  el.value=date&&v?iso(v):typeof v==='number'?+v.toPrecision(13):v??'';
+  if(page===2&&key==='B10')el.disabled=true;
+  label.className='pv';label.textContent=el.value;td.append(el,label);
+  el.onchange=()=>{
+   let a=el.value.trim(),n=!a?null:(list&&page!==6)||text?a:date?serial(a):Number(a.replace(/[०-९]/g,d=>d.charCodeAt(0)-2406));
+   try{
+    if(typeof n==='number'&&(!Number.isFinite(n)||n<0||page===3&&!Number.isInteger(n))||page===2&&key==='B14'&&!(n>0))throw Error();
+    update({[page+'_'+key]:n});save();label.textContent=el.value;refresh()
+   }catch{message('नोंद तपासा. मागील मूल्य कायम ठेवले आहे.');el.value=date&&c.v?iso(c.v):c.v??''}
+  }
+ }
+ function display(c){
+  let v=value(c);
+  if(typeof v!=='number')return v??'';
+  if((c.fmt===164||c.fmt===14)&&v>0)return iso(v).split('-').reverse().join('-');
+  return c.fmt===165?v.toFixed(3):String(+v.toPrecision(12))
+ }
+ function refresh(){
+  let sh=b[page];
+  for(let el of $('pane').querySelectorAll('[data-output]'))el.textContent=display(sh.cells[el.dataset.output]);
+  $('stats').replaceChildren();
+  if(page===0)for(let [title,key] of [['चालू दिवस','B10'],['ताटे • इ. १–५','C10'],['ताटे • इ. ६–८','D10'],['तांदूळ (कि.ग्रॅ.)','E10'],['एकूण खर्च (₹)','D12']]){
+   let div=document.createElement('div'),n=document.createElement('strong');div.textContent=title;n.textContent=display(sh.cells[key]);div.append(n);$('stats').append(div)
+  }
+ }
+ function show(i){
+  page=i;let sh=b[i],w=sh.width,tab=document.createElement('table'),month=[3,8,9].includes(i);
+  $('months').hidden=!month;$('title').textContent=sh.name;$('sheets').selectedIndex=i;
+  let cg=document.createElement('colgroup'),size=0;
+  for(let x=i===0?2:1;x<=w;x++){
+   let col=document.createElement('col'),width=i===2&&x===1?310:i===2&&x===2?300:i===3&&x>=6?215:i===5&&x>=4?210:i===7&&x===2?250:w<=5?220:x===1?135:w>14?100:125;
+   col.style.width=width+'px';size+=width;cg.append(col)
+  }
+  tab.append(cg);tab.style.minWidth=size+'px';
+  let head=[3,8,9].includes(i)?4:[4,5].includes(i)?5:0;
+  for(let y=1;y<=sh.nr;y++){
+   if(month&&y>4&&$('months').selectedIndex&&at(i,'C'+y)!==$('months').selectedIndex)continue;
+   let tr=tab.insertRow();if(y>sh.height)tr.className='extra';if(y===head)tr.className='fixed';
+   for(let x=i===0?2:1;x<=w;x++){
+    let k=letter(x)+y;if(sh.skip.has(k))continue;
+    let td=tr.insertCell(),c=sh.cells[k];if(!c)continue;
+    td.colSpan=Math.min(c.w||1,w-x+1);td.rowSpan=c.h||1;td.className=y===1?'lead':'f'+c.fill;
+    if(c.edit)control(td,c);
+    else if(sh.links[k]>=0){let el=document.createElement('button');el.textContent=display(c);el.onclick=()=>show(sh.links[k]);td.append(el)}
+    else if(c.f)td.dataset.output=k;
+    else td.textContent=display(c)
+   }
+  }
+  $('pane').replaceChildren(tab);$('pane').scrollTo(0,0);refresh();
+  let wide=sh.doc.querySelector('pageSetup')?.getAttribute('orientation')==='landscape'||w>12;
+  $('paper').textContent='@page{size:A4 '+(wide?'landscape':'portrait')+';margin:7mm}@media print{table{font-size:'+(w>20?7:w>12?8:10)+'px}col{width:auto!important}}'
+ }
+ options($('sheets'),names);options($('months'),['संपूर्ण वर्ष',...monthList()]);
+ $('months').onchange=()=>show(page);$('home').onclick=()=>show(0);$('sheets').onchange=e=>show(e.target.selectedIndex);
+ document.querySelectorAll('[data-to]').forEach(el=>el.onclick=()=>show(+el.dataset.to));
+ $('print').onclick=()=>window.print();
+ $('export').onclick=async e=>{
+  let el=e.target;el.disabled=true;$('app').inert=true;
+  try{let a=document.createElement('a');a.href=URL.createObjectURL(await exportBook(b));a.download='PM_POSHAN_2026-27.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+  catch{message('Excel तयार झाले नाही. अद्ययावत Chrome वापरा.')}
+  finally{el.disabled=false;$('app').inert=false}
+ };
+ $('import').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  try{
+   if(file.size>5000000)throw Error();
+   let src=await readBook(await file.arrayBuffer(),true),data={};
+   if(src.some((h,i)=>h.name!==names[i]||!h.nr)||src[2].cells.B10.v!==46113)throw Error();
+   for(let k of fields.keys()){let [s,a]=k.split('_');data[k]=src[s].cells[a]?.v??null}
+   if(!confirm('सध्याच्या २४ शीट्समधील नोंदी या Excel मधील माहितीसह बदलायच्या का? आधी बॅकअप घ्या.'))return;
+   update(data);save();show(page)
+  }catch(err){console.error(err);message('आयात झाली नाही. २०२६-२७ ची मूळ Dashboard फाईल निवडा.')}
+ };
+ $('app').hidden=false;show(0);message('गणना तयार आहे. नवीन नोंदींसाठी सेटिंग उघडा किंवा भरलेली Dashboard फाईल आयात करा.')
+}
