@@ -1,0 +1,129 @@
+{
+  "title": "प्रधानमंत्री पोषण शक्ती योजना",
+  "year": "2026-27",
+  "source": "PM_POSHAN_Auto_Report_2026-27_Dashboard.xlsx",
+  "formulaCellCount": 39189,
+  "status": "inventory-only; calculation parity not verified",
+  "sheets": [
+    {
+      "name": "मुख्य पटल",
+      "formulaCells": 10,
+      "status": "pending parity test"
+    },
+    {
+      "name": "मार्गदर्शन",
+      "formulaCells": 0,
+      "status": "pending parity test"
+    },
+    {
+      "name": "सेटिंग",
+      "formulaCells": 18,
+      "status": "pending parity test"
+    },
+    {
+      "name": "उपस्थिती",
+      "formulaCells": 1466,
+      "status": "pending parity test"
+    },
+    {
+      "name": "पुरवठा पावती",
+      "formulaCells": 320,
+      "status": "pending parity test"
+    },
+    {
+      "name": "आवक नोंद",
+      "formulaCells": 4000,
+      "status": "pending parity test"
+    },
+    {
+      "name": "मेनू वेळापत्रक",
+      "formulaCells": 181,
+      "status": "pending parity test"
+    },
+    {
+      "name": "प्रमाण",
+      "formulaCells": 32,
+      "status": "pending parity test"
+    },
+    {
+      "name": "दैनंदिन इ.१-५",
+      "formulaCells": 12469,
+      "status": "pending parity test"
+    },
+    {
+      "name": "दैनंदिन इ.६-८",
+      "formulaCells": 12469,
+      "status": "pending parity test"
+    },
+    {
+      "name": "आवक इ.१-५",
+      "formulaCells": 825,
+      "status": "pending parity test"
+    },
+    {
+      "name": "आवक इ.६-८",
+      "formulaCells": 825,
+      "status": "pending parity test"
+    },
+    {
+      "name": "धान्यादी वार्षिक इ.१-५",
+      "formulaCells": 1456,
+      "status": "pending parity test"
+    },
+    {
+      "name": "धान्यादी वार्षिक इ.६-८",
+      "formulaCells": 1456,
+      "status": "pending parity test"
+    },
+    {
+      "name": "तांदूळ वार्षिक इ.१-५",
+      "formulaCells": 129,
+      "status": "pending parity test"
+    },
+    {
+      "name": "तांदूळ वार्षिक इ.६-८",
+      "formulaCells": 129,
+      "status": "pending parity test"
+    },
+    {
+      "name": "उपयोगिता इ.१-५",
+      "formulaCells": 155,
+      "status": "pending parity test"
+    },
+    {
+      "name": "उपयोगिता इ.६-८",
+      "formulaCells": 155,
+      "status": "pending parity test"
+    },
+    {
+      "name": "प्रपत्र ब इ.१-५",
+      "formulaCells": 209,
+      "status": "pending parity test"
+    },
+    {
+      "name": "प्रपत्र ब इ.६-८",
+      "formulaCells": 209,
+      "status": "pending parity test"
+    },
+    {
+      "name": "नोंदवही-१ इ.१-५",
+      "formulaCells": 383,
+      "status": "pending parity test"
+    },
+    {
+      "name": "नोंदवही-१ इ.६-८",
+      "formulaCells": 383,
+      "status": "pending parity test"
+    },
+    {
+      "name": "नोंदवही-२ इ.१-५",
+      "formulaCells": 955,
+      "status": "pending parity test"
+    },
+    {
+      "name": "नोंदवही-२ इ.६-८",
+      "formulaCells": 955,
+      "status": "pending parity test"
+    }
+  ]
+}
