@@ -243,6 +243,9 @@
       const params = new URLSearchParams(window.location.search);
       const next = params.get("next");
 
+      if (next === "cce.html") {
+        return "cce.html";
+      }
       if (next === "pm-poshan.html") {
         return "pm-poshan.html";
       }
