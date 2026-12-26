@@ -2,7 +2,7 @@ import {initializeApp,getApps,getApp} from 'https://www.gstatic.com/firebasejs/1
 import {getAuth,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import {getFirestore,doc,getDocFromServer} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 import {firebaseConfig} from './cce-config.js';
-import {serviceState,selectedLogin,accessUrl,servicesFor} from './education-hub-state.mjs?v=3';
+import {serviceState,selectedLogin,accessUrl,servicesFor} from './education-hub-state.mjs?v=4';
 const app=getApps().length?getApp():initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
 const states={},models={};
 let current=null,epoch=0,filter='all',lastChecked=0,loading=false;
