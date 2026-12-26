@@ -104,6 +104,7 @@ async function start(buf,initial,persist){
   tab.append(cg);tab.style.minWidth=size+'px';
   let head=[3,8,9].includes(i)?4:[4,5].includes(i)?5:0;
   for(let y=1;y<=sh.nr;y++){
+   if(sh.hiddenRows.has(y))continue;
    if(month&&y>4&&$('months').selectedIndex&&at(i,'C'+y)!==$('months').selectedIndex)continue;
    let tr=tab.insertRow();tr.dataset.row=y;if(month&&y>4&&!at(i,'A'+y))tr.className='extra';if(y===head)tr.className='fixed';
    for(let x=i===0?2:1;x<=w;x++){

@@ -55,7 +55,13 @@ async function readBook(buf,inputOnly=false){
   }
   let area=tags(wb,'definedName').find(e=>e.getAttribute('name')==='_xlnm.Print_Area'&&+e.getAttribute('localSheetId')===s);
   let [width,height]=area?coords(area.textContent.split(':').pop().replaceAll('$','')):[nc,nr];
-  return {cells,fs,name,doc,nr,nc,width,height,path:'xl/'+path+'.xml'}
+  // Form B keeps the transaction detail and formula in Excel, outside the printed report.
+  const hiddenRows=new Set();
+  if(/^प्रपत्र ब इ\.[१६]/.test(name)){
+   hiddenRows.add(16);
+   tags(doc,'row').find(r=>r.getAttribute('r')==='16')?.setAttribute('hidden','1')
+  }
+  return {hiddenRows,cells,fs,name,doc,nr,nc,width,height,path:'xl/'+path+'.xml'}
  });
  book.files=files;book.calc=calculator(book);return book
 }

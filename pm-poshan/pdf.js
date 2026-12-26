@@ -7,6 +7,7 @@ async function monthlyPDF(sh,display){
  const cols=Array(sh.width).fill(10),rows=Array(sh.height).fill(16);
  for(const c of tags(sh.doc,'col'))cols.fill(+c.getAttribute('width')||10,+c.getAttribute('min')-1,+c.getAttribute('max'));
  for(const r of tags(sh.doc,'row'))if(+r.getAttribute('r')<=sh.height&&r.getAttribute('ht'))rows[+r.getAttribute('r')-1]=+r.getAttribute('ht');
+ for(const y of sh.hiddenRows)rows[y-1]=0;
  const edges=(arr,n)=>{let sum=arr.reduce((a,b)=>a+b,0),v=0;return [15,...arr.map(a=>15+(n-30)*(v+=a)/sum)]};
  const xs=edges(cols,W),ys=edges(rows,H);
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=.45;ctx.strokeStyle='#546979';
@@ -21,7 +22,7 @@ async function monthlyPDF(sh,display){
   }return lines
  }
  for(let y=1;y<=sh.height;y++)for(let x=1;x<=sh.width;x++){
-  const k=letter(x)+y;if(sh.skip.has(k))continue;
+  const k=letter(x)+y;if(sh.hiddenRows.has(y)||sh.skip.has(k))continue;
   let c=sh.cells[k]||{},l=xs[x-1],t=ys[y-1],w=xs[Math.min(sh.width,x+(c.w||1)-1)]-l,h=ys[Math.min(sh.height,y+(c.h||1)-1)]-t;
   let header=y===1||[3,4].includes(c.fill),s=String(display(c)??'').trim();
   ctx.fillStyle=header?'#dbeaf4':[5,6].includes(c.fill)?'#edf6f5':'#fff';
