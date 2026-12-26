@@ -99,6 +99,20 @@ async function start(buf,initial,persist){
   if((c.fmt===164||c.fmt===14)&&v>0)return iso(v).split('-').reverse().join('-');
   return c.fmt===165?v.toFixed(3):String(+v.toPrecision(12))
  }
+ function monthChanges(){
+  const changes={},month=at(0,'D5');
+  for(let i=18;i<24;i++){
+   const key=i<20?'D7':'B3';
+   if(at(i,key)!==month)changes[i+'_'+key]=month
+  }
+  return changes
+ }
+ $('allMonths').onclick=()=>{
+  const changes=monthChanges();
+  if(!Object.keys(changes).length)return;
+  try{update(changes);save();refresh()}
+  catch{message('महिना बदलता आला नाही. अहवाल तपासा.')}
+ };
  function compareMonth(){
   const overview=at(0,'D5'),current=page>=18?at(page,page<20?'D7':'B3'):null;
   $('alignbar').hidden=!current||current===overview;
@@ -182,6 +196,9 @@ async function start(buf,initial,persist){
   $('stats').replaceChildren();
   if(page===0){
    $('period').value=at(0,'D5');
+   const different=Object.keys(monthChanges()).length;
+   $('allMonths').hidden=!different;
+   $('monthStatus').textContent=different?'६ पैकी '+different+' अहवालांचा महिना वेगळा आहे. निवडलेला महिना — '+at(0,'D5'):'प्रपत्र ब व दोन्ही नोंदवह्या • सर्व ६ अहवाल — '+at(0,'D5');
    $('school').textContent=at(2,'B3')||'शाळेची माहिती भरा';
    $('place').textContent=[at(2,'B4'),at(2,'B5'),at(2,'B6')].filter(Boolean).join('  •  ')||'सेटिंगमध्ये शाळा आणि केंद्राची नोंद करा'
   }
@@ -357,6 +374,7 @@ async function start(buf,initial,persist){
  window.onafterprint=()=>{if($('app').dataset.proof!=='yes')$('printed').replaceChildren()};
  $('print').onclick=()=>window.print();
  $('export').onclick=async e=>{
+  if(Object.keys(monthChanges()).length&&!confirm('काही अहवालांचा महिना मुख्य पटलापेक्षा वेगळा आहे. सध्याच्या निवडीनुसार डाउनलोड करायचे का? एकच महिना हवा असल्यास रद्द करून मुख्य पटलावर सहा अहवालांना महिना लागू करा.'))return;
   let el=e.target;el.disabled=true;$('app').inert=true;
   try{let a=document.createElement('a');a.href=URL.createObjectURL(await exportReports(b));a.download='PM_POSHAN_Reports_2026-27.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
   catch{message('Excel तयार झाले नाही. अद्ययावत Chrome वापरा.')}
