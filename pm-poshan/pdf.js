@@ -10,7 +10,24 @@ function reportCanvas(sh,display){
  for(const y of sh.hiddenRows)rows[y-1]=0;
  if(sh.formB){rows[2]=28;rows[6]=24;rows[47]=70;for(const y of [35,36,37])if(formSpace(sh,1,y))rows[y-1]=0;for(const y of [12,38,40,45,47])rows[y-1]=7}
  const edges=(arr,n)=>{let sum=arr.reduce((a,b)=>a+b,0),v=0;return [15,...arr.map(a=>15+(n-30)*(v+=a)/sum)]};
- const xs=edges(cols,W),ys=edges(rows,H);
+ const xs=edges(cols,W);
+ const receiptLines={};
+ if(sh.formB){
+  ctx.font='9px "Noto Sans Devanagari", "Nirmala UI", Mangal, "Noto Sans", sans-serif';
+  for(const y of [14,15]){
+   const text=String(sh.cells['D'+y]?.val||'');
+   if(!text)continue;
+   const lines=[];
+   for(const entry of text.split(/\s*\|\s*/)){
+    const joined=lines.at(-1)+' | '+entry;
+    if(lines.length&&ctx.measureText(joined).width<xs[sh.width]-xs[3]-7)lines[lines.length-1]=joined;
+    else lines.push(entry)
+   }
+   receiptLines[y]=lines.join('\n');
+   rows[y-1]=Math.max(rows[y-1],Math.min(150,lines.length*18+6))
+  }
+ }
+ const ys=edges(rows,H);
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=.45;ctx.strokeStyle='#333';
  function wrap(t,w){
   let lines=[];
@@ -45,13 +62,14 @@ function reportCanvas(sh,display){
   ctx.fillStyle='#fff';
   ctx.fillRect(l,t,w,h);ctx.strokeRect(l,t,w,h);
   if(!s)continue;
+  if(x===4&&receiptLines[y])s=receiptLines[y];
   if(/ {5,}/.test(s)){
    const parts=s.split(/ {5,}/),space=(w-8)/parts.length;
    ctx.fillStyle='#000';ctx.font='bold 8px "Noto Sans Devanagari", "Nirmala UI", Mangal, "Noto Sans", sans-serif';
    parts.forEach((part,j)=>ctx.fillText(part,l+4+(j+.5)*space,t+h/2,space-5));
    continue
   }
-  let size=y===1?12:wide?7.5:9.5,lines;
+  let size=y===1?12:wide?7.5:receiptLines[y]&&x===4?9:9.5,lines;
   for(;;){
    ctx.font=(header?'bold ':'')+size+'px "Noto Sans Devanagari", "Nirmala UI", Mangal, "Noto Sans", "DejaVu Sans", sans-serif';
    lines=wrap(s,w-3);
