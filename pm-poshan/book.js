@@ -105,6 +105,8 @@ function compactFormExport(sh,style){
   el.replaceChildren(formula,value);el.setAttribute('s',String(style));el.setAttribute('t','str')
  }
  put('G48','IF(सेटिंग!B9="","",सेटिंग!B9&" • ")&"मुख्याध्यापक"',signatureLabel(sh));
+ sh.cells.G48.el.setAttribute('s',String(style+1));
+ sh.cells.A48.el.setAttribute('s',String(style+2));
  sh.cells.D3.el.setAttribute('s',String(style));
  put('H3','"केंद्र शाळा: "&IF(D4=0,"",D4)',labels[1]);
  put('A7','"तालुका / जिल्हा: "&IF(D5=" / ","",D5)',labels[2]);
@@ -114,10 +116,13 @@ async function exportBook(book){
  let files=new Map(book.files);
  const styles=new DOMParser().parseFromString(decoder.decode(files.get('xl/styles.xml')),'application/xml');
  const formats=tags(styles,'cellXfs')[0],style=formats.children.length;
+ for(const side of ['center','right','left']){
  const xf=styles.createElementNS(formats.namespaceURI,'xf'),alignment=styles.createElementNS(formats.namespaceURI,'alignment');
  for(let [k,v] of Object.entries({fontId:0,numFmtId:0,fillId:0,borderId:0,xfId:0,applyAlignment:1}))xf.setAttribute(k,String(v));
- alignment.setAttribute('horizontal','center');alignment.setAttribute('vertical','center');alignment.setAttribute('shrinkToFit','1');
- xf.append(alignment);formats.append(xf);formats.setAttribute('count',String(style+1));
+ alignment.setAttribute('horizontal',side);alignment.setAttribute('vertical',side==='center'?'center':'bottom');alignment.setAttribute('shrinkToFit','1');
+ xf.append(alignment);formats.append(xf);
+ }
+ formats.setAttribute('count',String(formats.children.length));
  files.set('xl/styles.xml',encoder.encode(new XMLSerializer().serializeToString(styles)));
  for(let sh of book){
   for(let c of Object.values(sh.cells)){
