@@ -51,13 +51,14 @@ async function start(buf,initial,persist){
   else if(date)el.type='date';else if(!text)el.inputMode='decimal';
   el.setAttribute('aria-label',b[page].name+' '+key);el.dataset.key=key;
   el.value=date&&v?iso(v):typeof v==='number'?+v.toPrecision(13):v??'';
-  if(page===2&&key==='B10')el.disabled=true;
-  label.className='pv';label.textContent=el.value;td.append(el,label);
+  if(page===2&&key==='B10'||page===3&&y>4&&!at(3,'A'+y))el.disabled=true;
+  if(date&&[4,5].includes(page)){el.min='2026-04-01';el.max='2027-03-31'}
+  label.className='pv';label.textContent=date&&el.value?el.value.split('-').reverse().join('-'):el.value;td.append(el,label);
   el.onchange=()=>{
    let a=el.value.trim(),n=!a?null:(list&&page!==6)||text?a:date?serial(a):Number(a.replace(/[०-९]/g,d=>d.charCodeAt(0)-2406));
    try{
-    if(typeof n==='number'&&(!Number.isFinite(n)||n<0||page===3&&!Number.isInteger(n))||page===2&&key==='B14'&&!(n>0))throw Error();
-    update({[page+'_'+key]:n});save();label.textContent=el.value;refresh()
+    if(date&&a&&el.min&&(a<el.min||a>el.max)||page===6&&list&&n!=null&&(!Number.isInteger(n)||n<1||n>20)||typeof n==='number'&&(!Number.isFinite(n)||n<0||page===3&&!Number.isInteger(n))||page===2&&key==='B14'&&!(n>0))throw Error();
+    update({[page+'_'+key]:n});save();label.textContent=date&&el.value?el.value.split('-').reverse().join('-'):el.value;refresh()
    }catch{message('नोंद तपासा. मागील मूल्य कायम ठेवले आहे.');el.value=date&&c.v?iso(c.v):c.v??''}
   }
  }
@@ -69,6 +70,11 @@ async function start(buf,initial,persist){
  }
  function refresh(){
   let sh=b[page];
+  if(page===4||page===5){
+   let end=6;
+   for(let c of Object.values(sh.cells))if(c.edit&&c.v!=null&&c.v!=='')end=Math.max(end,c.y);
+   for(let row of $('pane').querySelectorAll('tr'))row.className=+row.dataset.row>end?'extra':+row.dataset.row===5?'fixed':'';
+  }
   for(let el of $('pane').querySelectorAll('[data-output]'))el.textContent=display(sh.cells[el.dataset.output]);
   $('stats').replaceChildren();
   if(page===0)for(let [title,key] of [['चालू दिवस','B10'],['ताटे • इ. १–५','C10'],['ताटे • इ. ६–८','D10'],['तांदूळ (कि.ग्रॅ.)','E10'],['एकूण खर्च (₹)','D12']]){
@@ -87,12 +93,13 @@ async function start(buf,initial,persist){
   let head=[3,8,9].includes(i)?4:[4,5].includes(i)?5:0;
   for(let y=1;y<=sh.nr;y++){
    if(month&&y>4&&$('months').selectedIndex&&at(i,'C'+y)!==$('months').selectedIndex)continue;
-   let tr=tab.insertRow();if(y>sh.height)tr.className='extra';if(y===head)tr.className='fixed';
+   let tr=tab.insertRow();tr.dataset.row=y;if(month&&y>4&&!at(i,'A'+y))tr.className='extra';if(y===head)tr.className='fixed';
    for(let x=i===0?2:1;x<=w;x++){
     let k=letter(x)+y;if(sh.skip.has(k))continue;
     let td=tr.insertCell(),c=sh.cells[k];if(!c)continue;
     td.colSpan=Math.min(c.w||1,w-x+1);td.rowSpan=c.h||1;td.className=y===1?'lead':'f'+c.fill;
-    if(c.edit)control(td,c);
+    if(month&&y===3&&x===1&&$('months').selectedIndex&&!c.f)td.textContent=display(c)+' (संपूर्ण वर्ष)';
+    else if(c.edit)control(td,c);
     else if(sh.links[k]>=0){let el=document.createElement('button');el.textContent=display(c);el.onclick=()=>show(sh.links[k]);td.append(el)}
     else if(c.f)td.dataset.output=k;
     else td.textContent=display(c)
@@ -115,13 +122,15 @@ async function start(buf,initial,persist){
  $('import').onchange=async e=>{
   const file=e.target.files[0];e.target.value='';if(!file)return;
   try{
+   $('app').inert=true;
    if(file.size>5000000)throw Error();
    let src=await readBook(await file.arrayBuffer(),true),data={};
    if(src.some((h,i)=>h.name!==names[i]||!h.nr)||src[2].cells.B10.v!==46113)throw Error();
    for(let k of fields.keys()){let [s,a]=k.split('_');data[k]=src[s].cells[a]?.v??null}
+   if(![0,18,19,20,21,22,23].every(i=>monthList().includes(data[i+'_'+(i===0?'D5':i<20?'D7':'B3')]))||!(data['2_B14']>0))throw Error('settings');
    if(!confirm('सध्याच्या २४ शीट्समधील नोंदी या Excel मधील माहितीसह बदलायच्या का? आधी बॅकअप घ्या.'))return;
    update(data);save();show(page)
-  }catch(err){console.error(err);message('आयात झाली नाही. २०२६-२७ ची मूळ Dashboard फाईल निवडा.')}
+  }catch(err){console.error(err);message('आयात झाली नाही. २०२६-२७ ची मूळ Dashboard फाईल निवडा.')}finally{$('app').inert=false}
  };
  $('app').hidden=false;show(0);message('गणना तयार आहे. नवीन नोंदींसाठी सेटिंग उघडा किंवा भरलेली Dashboard फाईल आयात करा.')
 }
