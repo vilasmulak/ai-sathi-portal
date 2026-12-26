@@ -7,7 +7,7 @@ const {doc,getDocFromServer,getFirestore,runTransaction,serverTimestamp,onSnapsh
 const app=getApps().length?getApp():initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const el=id=>document.getElementById(id);
 let active=false,uid=null,stop=[],timeout,session=0;
-function cleanup(){active=false;clearTimeout(timeout);stop.splice(0).forEach(x=>x());delete window.CCE_BRIDGE;delete window.CCE_OWNER;el('workspace').hidden=true;el('workspace').removeAttribute('srcdoc');el('gate').hidden=false;['login','verify','verifyAgain','verifyHelp','trial','payment','admin'].forEach(x=>el(x).hidden=true)}
+function cleanup(){active=false;clearTimeout(timeout);stop.splice(0).forEach(x=>x());delete window.CCE_BRIDGE;delete window.CCE_OWNER;el('workspace').hidden=true;el('workspace').removeAttribute('srcdoc');el('gate').hidden=false;['login','verify','verifyAgain','verifyHelp','verifyPreview','trial','payment','admin'].forEach(x=>el(x).hidden=true)}
 function status(s){el('status').textContent=s}
 function valid(p){return p?.trial===true?p.startsAt?.toMillis()+7*86400000>Date.now():p?.active===true&&p.expiresAt?.toMillis()>Date.now()}
 function lock(s){cleanup();status(s)}
@@ -33,8 +33,8 @@ async function updateGate(user){
  if(!user){status('AI साथीच्या विद्यमान खात्याने लॉगिन करा.');el('login').hidden=false;return}
  if(!user.emailVerified){
   const sent=el('verify'),again=el('verifyAgain'),help=el('verifyHelp');
-  const prompt='सुरक्षेसाठी ईमेल पडताळणी करा. पडताळणीनंतर ₹'+annualFee+' चा QR किंवा ७ दिवसांचा मोफत डेमो निवडता येईल.';
-  status(prompt);sent.hidden=false;again.hidden=false;help.hidden=false;sent.disabled=false;again.disabled=false;
+  const prompt='सुरक्षेसाठी ईमेल पडताळणी करा. खाली ₹'+annualFee+' वार्षिक शुल्काची झलक आहे. पेमेंट नोंदवण्यासाठी किंवा ७ दिवसांचा मोफत डेमो सुरू करण्यासाठी पडताळणी आवश्यक.';
+  status(prompt);sent.hidden=false;again.hidden=false;help.hidden=false;el('verifyPreview').hidden=false;sent.disabled=false;again.disabled=false;
   help.textContent='नोंदणीकृत ईमेल: '+(user.email||'तुमचा ईमेल')+' • Inbox किंवा Spam मधील लिंक उघडा आणि “पडताळणी झाली? तपासा” दाबा.';
   let busy=false;
   const same=()=>run===session&&auth.currentUser?.uid===user.uid;
