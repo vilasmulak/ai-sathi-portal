@@ -790,15 +790,25 @@ auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
    return;
  }
  const leavePoshan=()=>{document.body.classList.remove("auth-ok");window.location.replace("pm-poshan.html")};
- const membership=firestore.collection("pmPoshanSubscriptions").doc(user.uid);
+ let membership=firestore.collection("pmPoshanSubscriptions").doc(user.uid);
+ let ownerMode=false;
  let deadline;
  function verifyPoshan(snap){
-  const p=snap.data(),ms=p?.expiresAt?.toMillis?.()-Date.now();
-  if(auth.currentUser?.uid!==user.uid||p?.active!==true||!(ms>0)){leavePoshan();return false}
+  const p=snap.data();
+  if(ownerMode){
+   if(auth.currentUser?.uid===user.uid&&user.emailVerified&&user.email&&p?.email===user.email)return true;
+   leavePoshan();return false
+  }
+  const ms=(p?.trial===true&&user.emailVerified?p.startsAt?.toMillis?.()+604800000:p?.expiresAt?.toMillis?.())-Date.now();
+  if(auth.currentUser?.uid!==user.uid||(p?.active!==true&&p?.trial!==true)||!(ms>0)){leavePoshan();return false}
   clearTimeout(deadline);
   deadline=setTimeout(()=>verifyPoshan(snap),Math.min(ms,86400000));return true
  }
  try{
+  if(user.emailVerified&&user.email){
+   const role=firestore.collection("pmPoshanAdmins").doc(user.uid);
+   if((await role.get({source:'server'})).data()?.email===user.email){membership=role;ownerMode=true}
+  }
   if(!verifyPoshan(await membership.get({source:'server'})))return;
   membership.onSnapshot(s=>{if(!s.metadata.fromCache)verifyPoshan(s)},leavePoshan)
  }catch{leavePoshan();return}
