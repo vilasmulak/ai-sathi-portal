@@ -58,15 +58,51 @@ async function readBook(buf,inputOnly=false){
   // Form B keeps the transaction detail and formula in Excel, outside the printed report.
   const hiddenRows=new Set();
   if(/^प्रपत्र ब इ\.[१६]/.test(name)){
-   hiddenRows.add(16);
+   for(let y of [3,4,5,6,16])hiddenRows.add(y);
    tags(doc,'row').find(r=>r.getAttribute('r')==='16')?.setAttribute('hidden','1')
   }
-  return {hiddenRows,cells,fs,name,doc,nr,nc,width,height,path:'xl/'+path+'.xml'}
+  return {formB:hiddenRows.has(16),hiddenRows,cells,fs,name,doc,nr,nc,width,height,path:'xl/'+path+'.xml'}
  });
  book.files=files;book.calc=calculator(book);return book
 }
+function formIdentity(sh){
+ const get=k=>String(sh.cells[k].val||'').replace(/\s+/g,' ').trim();
+ return ['शाळेचे नाव: '+get('D3'),'केंद्र शाळा: '+get('D4'),'तालुका / जिल्हा: '+get('D5').replace(/^\/$/,''),'मोबाईल क्र.: '+get('D6'),'महिना: '+sh.cells.D7.v]
+}
+// Preserve the D7 validation and every calculation reference. Change only the exported layout.
+function compactFormExport(sh,style){
+ const make=(p,n)=>p.ownerDocument.createElementNS(p.namespaceURI,n);
+ const merges=tags(sh.doc,'mergeCells')[0],refs=tags(merges,'mergeCell');
+ const prev=refs.find(e=>e.getAttribute('ref')==='D7:G7');
+ if(prev){
+  prev.setAttribute('ref','D7:E7');
+  const group=make(merges,'mergeCell');group.setAttribute('ref','F7:K7');merges.append(group);
+  merges.setAttribute('count',String(refs.length+1))
+ }
+ for(let row of tags(sh.doc,'row')){
+  const y=+row.getAttribute('r');
+  if(sh.hiddenRows.has(y))row.setAttribute('hidden','1');
+  if(y===7){row.setAttribute('ht','25');row.setAttribute('customHeight','1')}
+ }
+ const labels=formIdentity(sh);
+ function put(k,f,text){
+  let el=sh.cells[k].el;
+  const formula=make(el,'f'),value=make(el,'v');
+  formula.textContent=f;value.textContent=text;
+  el.replaceChildren(formula,value);el.setAttribute('s',String(style));el.setAttribute('t','str')
+ }
+ put('A7','"शाळेचे नाव: "&IF(D3=0,"",D3)',labels[0]);
+ put('F7','"केंद्र शाळा: "&IF(D4=0,"",D4)&"  |  तालुका / जिल्हा: "&IF(D5=" / ","",D5)&"  |  मोबाईल क्र.: "&IF(D6=0,"",D6)',labels.slice(1,4).join('  |  '));
+}
 async function exportBook(book){
  let files=new Map(book.files);
+ const styles=new DOMParser().parseFromString(decoder.decode(files.get('xl/styles.xml')),'application/xml');
+ const formats=tags(styles,'cellXfs')[0],style=formats.children.length;
+ const xf=styles.createElementNS(formats.namespaceURI,'xf'),alignment=styles.createElementNS(formats.namespaceURI,'alignment');
+ for(let [k,v] of Object.entries({fontId:0,numFmtId:0,fillId:0,borderId:0,xfId:0,applyAlignment:1}))xf.setAttribute(k,String(v));
+ alignment.setAttribute('horizontal','center');alignment.setAttribute('vertical','center');alignment.setAttribute('shrinkToFit','1');
+ xf.append(alignment);formats.append(xf);formats.setAttribute('count',String(style+1));
+ files.set('xl/styles.xml',encoder.encode(new XMLSerializer().serializeToString(styles)));
  for(let sh of book){
   for(let c of Object.values(sh.cells)){
    if(!c.edit&&!c.f)continue;
@@ -82,6 +118,7 @@ async function exportBook(book){
    if(typeof v==='string')e.setAttribute('t','str');
    e.append(node)
   }
+  if(sh.formB)compactFormExport(sh,style);
   files.set(sh.path,encoder.encode(new XMLSerializer().serializeToString(sh.doc)))
  }
  return zip(files)

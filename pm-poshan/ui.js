@@ -107,6 +107,16 @@ async function start(buf,initial,persist){
    if(sh.hiddenRows.has(y))continue;
    if(month&&y>4&&$('months').selectedIndex&&at(i,'C'+y)!==$('months').selectedIndex)continue;
    let tr=tab.insertRow();tr.dataset.row=y;if(month&&y>4&&!at(i,'A'+y))tr.className='extra';if(y===head)tr.className='fixed';
+   if(sh.formB&&y===7){
+    const cell=tr.insertCell(),bar=document.createElement('div');
+    cell.colSpan=w;cell.className='identity';cell.append(bar);
+    for(const part of formIdentity(sh).slice(0,4)){
+     let el=document.createElement('span');el.textContent=part;bar.append(el)
+    }
+    const month=document.createElement('label'),caption=document.createElement('span');
+    caption.textContent='महिना: ';month.append(caption);control(month,sh.cells.D7);bar.append(month);
+    continue
+   }
    for(let x=i===0?2:1;x<=w;x++){
     let k=letter(x)+y;if(sh.skip.has(k))continue;
     let td=tr.insertCell(),c=sh.cells[k];if(!c)continue;
@@ -118,7 +128,9 @@ async function start(buf,initial,persist){
     else td.textContent=display(c)
    }
   }
-  $('pane').replaceChildren(tab);$('pane').scrollTo(0,0);refresh();
+  $('pane').replaceChildren(tab);
+  if(sh.formB&&tab.scrollWidth>size)tab.style.minWidth=(tab.scrollWidth+24)+'px';
+  $('pane').scrollTo(0,0);refresh();
   let wide=sh.doc.querySelector('pageSetup')?.getAttribute('orientation')==='landscape'||w>12;
   $('paper').textContent='@page{size:A4 '+(wide?'landscape':'portrait')+';margin:7mm}@media print{table{font-size:'+(w>20?7:w>12?8:10)+'px}col{width:auto!important}}'
  }
