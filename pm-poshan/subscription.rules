@@ -13,7 +13,8 @@ match /pmPoshanSubscriptions/{uid} {
 match /pmPoshanRequests/{uid} {
   allow get: if poshanOwner(uid);
   function pendingRequest() {
-    return poshanOwner(uid) && request.resource.data.keys().hasOnly(['status','requestedAt'])
+    return poshanOwner(uid) && request.resource.data.keys().hasOnly(['status','requestedAt','amountINR','months'])
+      && request.resource.data.amountINR == 299 && request.resource.data.months == 12
       && request.resource.data.status == 'pending' && request.resource.data.requestedAt == request.time;
   }
   allow create: if pendingRequest();
