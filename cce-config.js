@@ -7,4 +7,4 @@ export const firebaseConfig = {
   appId: "1:87410372148:web:0063e6a3780f38f2f2e461",
   measurementId: "G-7VPK79ZLDF"
 };
-export const annualFee = 399;
+export const annualFee = 299;

@@ -1,7 +1,7 @@
 import {initializeApp,getApps,getApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import {getAuth,onAuthStateChanged,signOut,sendEmailVerification} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import * as S from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
-import {firebaseConfig,annualFee} from './cce-config.js';
+import {firebaseConfig,annualFee} from './cce-config.js?v=299';
 import {makeCCEApi} from './cce-data.mjs';
 const {doc,getDocFromServer,getFirestore,runTransaction,serverTimestamp,onSnapshot}=S;
 const app=getApps().length?getApp():initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -44,8 +44,8 @@ onAuthStateChanged(auth,async user=>{
    if(!p.exists()){el('trial').hidden=false;el('trial').onclick=async()=>{el('trial').disabled=true;try{await runTransaction(db,async tx=>{if((await tx.get(ref)).exists())throw Error('Trial already used');tx.set(ref,{trial:true,startsAt:serverTimestamp()})});location.reload()}catch{status('डेमो सुरू झाला नाही. पुन्हा प्रयत्न करा.');el('trial').disabled=false}}}
    if(q.data()?.status==='pending'){status('पेमेंट विनंती पडताळणीसाठी प्रलंबित आहे. पुन्हा पैसे भरू नका.');return}
    if(offering.amountINR===annualFee&&typeof offering.upi==='string'&&/^[\w.\-]+@[\w.\-]+$/.test(offering.upi)){
-    el('payment').hidden=false;el('fee').textContent='₹'+annualFee+' प्रति शाळा / वर्ष';el('upi').textContent='UPI: '+offering.upi;
-    el('pay').onclick=()=>{location.href='upi://pay?pa='+encodeURIComponent(offering.upi)+'&pn='+encodeURIComponent(offering.payee||'AI Sathi')+'&am='+annualFee+'&cu=INR'};
+    el('payment').hidden=false;el('fee').textContent='₹'+annualFee+' प्रति शाळा / वर्ष';el('upi').textContent='प्राप्तकर्ता: '+(offering.payee||'')+' • UPI: '+offering.upi;el('cceQr').hidden=!(offering.upi==='9420474977-2@axl'&&offering.payee==='Nila Vilas Mulak'&&annualFee===299);
+    el('pay').onclick=()=>{location.href='upi://pay?pa='+encodeURIComponent(offering.upi)+'&pn='+encodeURIComponent(offering.payee||'AI Sathi')+'&am='+annualFee+'&cu=INR&tn=AI%20Sathi%20CCE%20Annual'};
     el('submit').onclick=async()=>{const utr=el('utr').value.trim().replace(/[०-९]/g,d=>d.charCodeAt(0)-2406);if(!/^\d{12}$/.test(utr)){status('१२ अंकी UTR तपासा.');return}el('submit').disabled=true;try{await runTransaction(db,async tx=>{if((await tx.get(req)).data()?.status==='pending')throw Error('Pending');tx.set(req,{utr,status:'pending',amountINR:annualFee,requestedAt:serverTimestamp()})});el('payment').hidden=true;status('विनंती प्रलंबित आहे. पुन्हा पैसे भरू नका.')}catch{status('विनंती जतन झाली नाही.');el('submit').disabled=false}};
    }return;
   }

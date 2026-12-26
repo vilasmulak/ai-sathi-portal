@@ -17,7 +17,6 @@ export function serviceState({service,user,plan,admin,request,offering,failed=fa
  if(request?.status==='declined')return {...common,kind:'declined',label:'मागील विनंती मंजूर नाही',detail:'संबंधित सेवेत विनंतीची स्थिती तपासा.',action:'स्थिती पाहा'};
  return {...common,kind:'available',label:'सदस्यत्व उपलब्ध',detail:'फक्त ही सुविधा निवडा. पात्र असल्यास ७ दिवस मोफत डेमो.',action:'डेमो / सदस्यत्व'};
 }
-export const accessUrl={poshan:'pm-poshan.html',cce:'cce.html?v=2'};
+export const accessUrl={poshan:'pm-poshan.html',cce:'cce.html?v=299'};
 export function selectedLogin(service){return 'login.html?next='+encodeURIComponent(accessUrl[service]||'education.html')}
 export function servicesFor(filter,states){return ['poshan','cce','pat','hpc','management'].filter(id=>filter==='all'||(filter==='active'&&states[id]?.active===true)||(filter==='other'&&states[id]?.active!==true))}
-
