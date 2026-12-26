@@ -27,10 +27,10 @@ main{width:96%}nav,section{gap:7px}nav select,section select{width:100%;min-widt
 <div id="stats"></div>
 <section><h2 id="title"></h2><select id="months" aria-label="दिसणारा महिना" hidden></select><small>पिवळ्या घरांत माहिती भरा. बदलानंतर Tab दाबा. प्रत्येक प्रपत्राचा महिना स्वतंत्र आहे.</small></section>
 <div id="pane"></div>
-<section><button class="primary" id="export">Excel बॅकअप (.xlsx)</button><label class="file">Excel आयात<input type="file" hidden id="import" accept=".xlsx"></label><button id="print">प्रिंट / PDF</button><button data-to="1">मार्गदर्शन</button><a id="legacy" href="pm-poshan-legacy.html">जुन्या नोंदी उघडा</a></section>
+<section><button class="primary" id="export">Excel बॅकअप (.xlsx)</button><label class="file">Excel आयात<input type="file" hidden id="import" accept=".xlsx"></label><button class="primary" hidden id="pdf">A4 PDF डाउनलोड</button><button id="print">प्रिंट / PDF</button><button data-to="1">मार्गदर्शन</button><a id="legacy" href="pm-poshan-legacy.html">जुन्या नोंदी उघडा</a></section>
 <small>मूळ Dashboard नमुन्यातील २४ शीट्स • नोंदी आपोआप जतन होतात. जुन्या प्रणालीतील नोंदी स्वतंत्र आहेत. अधिकृत वापरापूर्वी दर आणि नोंदी तपासा.</small>
 </main>
-<script src="pm-poshan/calc.js"></script><script src="pm-poshan/book.js"></script><script src="pm-poshan/ui.js"></script>
+<script src="pm-poshan/calc.js"></script><script src="pm-poshan/book.js"></script><script src="pm-poshan/pdf.js"></script><script src="pm-poshan/ui.js"></script>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import {getAuth,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';

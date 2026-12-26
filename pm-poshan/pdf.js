@@ -1,0 +1,63 @@
+"use strict";
+// One A4 page per monthly form. Draw locally so Marathi shaping uses the device fonts.
+async function monthlyPDF(sh,display){
+ const wide=sh.width>12,W=wide?842:595,H=wide?595:842;
+ const canvas=document.createElement('canvas');canvas.width=W*4;canvas.height=H*4;
+ const ctx=canvas.getContext('2d');ctx.scale(4,4);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+ const cols=Array(sh.width).fill(10),rows=Array(sh.height).fill(16);
+ for(const c of tags(sh.doc,'col'))cols.fill(+c.getAttribute('width')||10,+c.getAttribute('min')-1,+c.getAttribute('max'));
+ for(const r of tags(sh.doc,'row'))if(+r.getAttribute('r')<=sh.height&&r.getAttribute('ht'))rows[+r.getAttribute('r')-1]=+r.getAttribute('ht');
+ const edges=(arr,n)=>{let sum=arr.reduce((a,b)=>a+b,0),v=0;return [15,...arr.map(a=>15+(n-30)*(v+=a)/sum)]};
+ const xs=edges(cols,W),ys=edges(rows,H);
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=.45;ctx.strokeStyle='#546979';
+ function wrap(t,w){
+  let lines=[];
+  for(let p of t.split('\n')){
+   let line='';
+   for(let word of p.trim().split(/\s+/)){
+    let next=line?line+' '+word:word;
+    if(line&&ctx.measureText(next).width>w){lines.push(line);line=word}else line=next
+   }lines.push(line)
+  }return lines
+ }
+ for(let y=1;y<=sh.height;y++)for(let x=1;x<=sh.width;x++){
+  const k=letter(x)+y;if(sh.skip.has(k))continue;
+  let c=sh.cells[k]||{},l=xs[x-1],t=ys[y-1],w=xs[Math.min(sh.width,x+(c.w||1)-1)]-l,h=ys[Math.min(sh.height,y+(c.h||1)-1)]-t;
+  let header=y===1||[3,4].includes(c.fill),s=String(display(c)??'').trim();
+  ctx.fillStyle=header?'#dbeaf4':[5,6].includes(c.fill)?'#edf6f5':'#fff';
+  ctx.fillRect(l,t,w,h);ctx.strokeRect(l,t,w,h);
+  if(!s)continue;
+  if(/ {5,}/.test(s)){
+   const parts=s.split(/ {5,}/),space=(w-8)/parts.length;
+   ctx.fillStyle='#122938';ctx.font='bold 8px "Noto Sans Devanagari", "Nirmala UI", Mangal, "Noto Sans", sans-serif';
+   parts.forEach((part,j)=>ctx.fillText(part,l+4+(j+.5)*space,t+h/2,space-5));
+   continue
+  }
+  let size=y===1?12:wide?7.5:9.5,lines;
+  for(;;){
+   ctx.font=(header?'bold ':'')+size+'px "Noto Sans Devanagari", "Nirmala UI", Mangal, "Noto Sans", "DejaVu Sans", sans-serif';
+   lines=wrap(s,w-3);
+   if(lines.length*size*1.34<=h-1&&lines.every(v=>ctx.measureText(v).width<=w-3))break;
+   if(size<=4)throw Error(k);
+   size-=.25
+  }
+  ctx.fillStyle='#122938';
+  lines.forEach((v,j)=>ctx.fillText(v,l+w/2,t+h/2+(j-(lines.length-1)/2)*size*1.34+.3))
+ }
+ const jpeg=await new Promise((ok,fail)=>canvas.toBlob(v=>v?ok(v):fail(Error('JPEG')),'image/jpeg',.95));
+ const chunks=[],offsets=[0];let pos=0;
+ function add(v){if(typeof v==='string')v=encoder.encode(v);chunks.push(v);pos+=v.size??v.byteLength}
+ function object(n,s){offsets[n]=pos;add(n+' 0 obj\n'+s+'\n')}
+ add('%PDF-1.4\n');
+ object(1,'<< /Type /Catalog /Pages 2 0 R >>\nendobj');
+ object(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj');
+ object(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /XObject << /FormImage 4 0 R >> >> /Contents 5 0 R >>\nendobj');
+ object(4,'<< /Type /XObject /Subtype /Image /Width '+canvas.width+' /Height '+canvas.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpeg.size+' >>\nstream');
+ add(jpeg);add('\nendstream\nendobj\n');
+ const stream='q '+W+' 0 0 '+H+' 0 0 cm /FormImage Do Q\n';
+ object(5,'<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream\nendobj');
+ const start=pos;add('xref\n0 6\n0000000000 65535 f \n');
+ for(let off of offsets.slice(1))add(String(off).padStart(10,'0')+' 00000 n \n');
+ add('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF\n');
+ return new Blob(chunks,{type:'application/pdf'})
+}

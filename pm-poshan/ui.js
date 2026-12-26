@@ -12,6 +12,18 @@ async function start(buf,initial,persist){
    if(h.cells[a])Object.assign(h.cells[a],{w:u-x+1,h:v-y+1});
    for(let j=y;j<=v;j++)for(let l=x;l<=u;l++)if(j!==y||l!==x)h.skip.add(letter(l)+j)
   }
+  // Excel lets these labels overflow into the unoccupied cells to the right.
+  const labels=i<18?[]:i<20?['F10','A48','A49']:i<22?['A38','A39']:['A46'];
+  for(let k of labels){
+   const c=h.cells[k];if(!c)continue;
+   let end=c.x;
+   while(end<h.width){
+    let key=letter(end+1)+c.y,n=h.cells[key];
+    if(n&&(n.f||n.edit||n.v!=null))break;
+    h.skip.add(key);end++
+   }
+   c.w=end-c.x+1
+  }
   for(let a of tags(h.doc,'hyperlink'))h.links[a.getAttribute('ref')]=names.indexOf((a.getAttribute('location')||'').split('!')[0].replaceAll("'",""));
   for(let c of Object.values(h.cells))if(c.edit&&!h.skip.has(c.key))fields.set(i+'_'+c.key,c)
  }
@@ -82,7 +94,7 @@ async function start(buf,initial,persist){
   }
  }
  function show(i){
-  page=i;let sh=b[i],w=sh.width,tab=document.createElement('table'),month=[3,8,9].includes(i);
+  page=i;$('pdf').hidden=i<18;let sh=b[i],w=sh.width,tab=document.createElement('table'),month=[3,8,9].includes(i);
   $('months').hidden=!month;$('title').textContent=sh.name;$('sheets').selectedIndex=i;
   let cg=document.createElement('colgroup'),size=0;
   for(let x=i===0?2:1;x<=w;x++){
@@ -112,6 +124,16 @@ async function start(buf,initial,persist){
  options($('sheets'),names);options($('months'),['संपूर्ण वर्ष',...monthList()]);
  $('months').onchange=()=>show(page);$('home').onclick=()=>show(0);$('sheets').onchange=e=>show(e.target.selectedIndex);
  document.querySelectorAll('[data-to]').forEach(el=>el.onclick=()=>show(+el.dataset.to));
+ $('pdf').onclick=async()=>{
+  $('app').inert=true;
+  try{
+   const sh=b[page],month=at(page,page<20?'D7':'B3');
+   const file=await monthlyPDF(sh,display);
+   let a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=sh.name+' '+month+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+   return file
+  }catch(e){console.error(e);message('PDF तयार झाली नाही. प्रिंट / PDF वापरा.')}
+  finally{$('app').inert=false}
+ };
  $('print').onclick=()=>window.print();
  $('export').onclick=async e=>{
   let el=e.target;el.disabled=true;$('app').inert=true;
