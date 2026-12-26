@@ -197,7 +197,7 @@ async function start(buf,initial,persist){
   if(page===0){
    $('period').value=at(0,'D5');
    const different=Object.keys(monthChanges()).length;
-   $('allMonths').hidden=!different;
+   $('allMonths').hidden=!different;$('sixPDF').hidden=!!different;
    $('monthStatus').textContent=different?'६ पैकी '+different+' अहवालांचा महिना वेगळा आहे. निवडलेला महिना — '+at(0,'D5'):'प्रपत्र ब व दोन्ही नोंदवह्या • सर्व ६ अहवाल — '+at(0,'D5');
    $('school').textContent=at(2,'B3')||'शाळेची माहिती भरा';
    $('place').textContent=[at(2,'B4'),at(2,'B5'),at(2,'B6')].filter(Boolean).join('  •  ')||'सेटिंगमध्ये शाळा आणि केंद्राची नोंद करा'
@@ -346,6 +346,19 @@ async function start(buf,initial,persist){
  options($('sheets'),names);options($('months'),['संपूर्ण वर्ष',...monthList()]);
  $('months').onchange=()=>show(page);$('home').onclick=()=>show(0);$('sheets').onchange=e=>show(e.target.selectedIndex);
  document.querySelectorAll('[data-to]').forEach(el=>el.onclick=()=>show(+el.dataset.to));
+ $('sixPDF').onclick=async()=>{
+  if(Object.keys(monthChanges()).length)return;
+  const button=$('sixPDF'),label=button.textContent;
+  $('app').inert=true;button.textContent='६ पाने तयार होत आहेत…';
+  try{
+   const file=await monthlyPDF(b.slice(18,24),display);
+   const a=document.createElement('a');a.href=URL.createObjectURL(file);
+   a.download='PM_POSHAN_'+at(0,'D5')+'.pdf';a.click();
+   setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+   return file
+  }catch(e){message('एकत्रित PDF तयार झाली नाही. प्रत्येक अहवाल स्वतंत्रपणे डाउनलोड करा.')}
+  finally{button.textContent=label;$('app').inert=false}
+ };
  $('pdf').onclick=async()=>{
   $('app').inert=true;
   try{

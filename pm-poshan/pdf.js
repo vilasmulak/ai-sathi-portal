@@ -65,21 +65,27 @@ function reportCanvas(sh,display){
  return canvas
 }
 async function monthlyPDF(sh,display){
- const canvas=reportCanvas(sh,display),W=canvas.width/4,H=canvas.height/4;
- const jpeg=await new Promise((ok,fail)=>canvas.toBlob(v=>v?ok(v):fail(Error('JPEG')),'image/jpeg',.95));
+ const pages=Array.isArray(sh)?sh:[sh];
  const chunks=[],offsets=[0];let pos=0;
  function add(v){if(typeof v==='string')v=encoder.encode(v);chunks.push(v);pos+=v.size??v.byteLength}
  function object(n,s){offsets[n]=pos;add(n+' 0 obj\n'+s+'\n')}
  add('%PDF-1.4\n');
  object(1,'<< /Type /Catalog /Pages 2 0 R >>\nendobj');
- object(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj');
- object(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /XObject << /FormImage 4 0 R >> >> /Contents 5 0 R >>\nendobj');
- object(4,'<< /Type /XObject /Subtype /Image /Width '+canvas.width+' /Height '+canvas.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpeg.size+' >>\nstream');
+ object(2,'<< /Type /Pages /Kids ['+pages.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] /Count '+pages.length+' >>\nendobj');
+ for(const [i,sh] of pages.entries()){
+ const id=3+i*3;
+ const canvas=reportCanvas(sh,display),W=canvas.width/4,H=canvas.height/4;
+ const jpeg=await new Promise((ok,fail)=>canvas.toBlob(v=>v?ok(v):fail(Error('JPEG')),'image/jpeg',.95));
+
+ object(id,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /XObject << /FormImage '+(id+1)+' 0 R >> >> /Contents '+(id+2)+' 0 R >>\nendobj');
+ object(id+1,'<< /Type /XObject /Subtype /Image /Width '+canvas.width+' /Height '+canvas.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpeg.size+' >>\nstream');
  add(jpeg);add('\nendstream\nendobj\n');
  const stream='q '+W+' 0 0 '+H+' 0 0 cm /FormImage Do Q\n';
- object(5,'<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream\nendobj');
- const start=pos;add('xref\n0 6\n0000000000 65535 f \n');
+ object(id+2,'<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream\nendobj');
+ canvas.width=1;canvas.height=1;
+ }
+ const start=pos;add('xref\n0 '+offsets.length+'\n0000000000 65535 f \n');
  for(let off of offsets.slice(1))add(String(off).padStart(10,'0')+' 00000 n \n');
- add('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF\n');
+ add('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF\n');
  return new Blob(chunks,{type:'application/pdf'})
 }
