@@ -1,0 +1,87 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  match /users/{userId} {
+    allow create: if request.auth != null && request.auth.uid == userId;
+    allow read, update, delete: if request.auth != null && request.auth.uid == userId;
+  }
+function poshanOwner(uid) {
+  return request.auth != null && request.auth.uid == uid;
+}
+// Provision pmPoshanAdmins/{uid} with {email: verified Firebase email}
+// via trusted console only. No client write permission on this collection.
+match /pmPoshanAdmins/{uid} {
+  allow get: if poshanOwner(uid) && request.auth.token.email_verified == true;
+}
+function poshanAdmin() {
+  return request.auth != null && request.auth.token.email_verified == true
+    && exists(/databases/$(database)/documents/pmPoshanAdmins/$(request.auth.uid))
+    && get(/databases/$(database)/documents/pmPoshanAdmins/$(request.auth.uid)).data.email == request.auth.token.email;
+}
+function pendingPaid(uid,utr) {
+  let r = get(/databases/$(database)/documents/pmPoshanRequests/$(uid)).data;
+  return uid != request.auth.uid && r.status == 'pending' && r.amountINR == 299
+    && r.months == 12 && r.utr == utr && utr.matches('^[0-9]{12}$')
+    && getAfter(/databases/$(database)/documents/pmPoshanRequests/$(uid)).data.status == 'approved';
+}
+function newReceipt(uid,utr) {
+  return !exists(/databases/$(database)/documents/pmPoshanVerifiedPayments/$(utr))
+    && getAfter(/databases/$(database)/documents/pmPoshanVerifiedPayments/$(utr)).data.uid == uid;
+}
+match /pmPoshanVerifiedPayments/{utr} {
+  allow get: if poshanAdmin();
+  allow create: if poshanAdmin() && request.resource.data.amountINR == 299
+    && request.resource.data.verifiedAt == request.time && pendingPaid(request.resource.data.uid,utr);
+}
+function paidPoshan(uid) {
+  return exists(/databases/$(database)/documents/pmPoshanSubscriptions/$(uid)) && currentPlan(uid);
+}
+function currentPlan(uid) {
+  let p = get(/databases/$(database)/documents/pmPoshanSubscriptions/$(uid)).data;
+  return (p.get('trial',false) == true && request.auth.token.email_verified == true
+    && request.time < p.startsAt + duration.value(7,'d'))
+    || (p.get('active',false) == true && p.expiresAt is timestamp && request.time < p.expiresAt);
+}
+match /pmPoshanSubscriptions/{uid} {
+  allow get: if poshanOwner(uid) || poshanAdmin();
+  function annualGrant() {
+    let d = request.resource.data;
+    let utr = get(/databases/$(database)/documents/pmPoshanRequests/$(uid)).data.utr;
+    return d.active == true && d.months == 12 && d.amountINR == 299 && d.startsAt == request.time
+      && d.expiresAt >= request.time + duration.value(364,'d')
+      && d.expiresAt <= request.time + duration.value(367,'d')
+      && pendingPaid(uid,utr) && newReceipt(uid,utr);
+  }
+  allow create: if poshanOwner(uid) && request.auth.token.email_verified == true
+    && request.resource.data.keys().hasOnly(['trial','startsAt'])
+    && request.resource.data.trial == true && request.resource.data.startsAt == request.time;
+  allow create: if poshanAdmin() && annualGrant();
+  allow update: if poshanAdmin() && !paidPoshan(uid) && annualGrant();
+}
+match /pmPoshanRequests/{uid} {
+  allow get: if poshanOwner(uid) || poshanAdmin();
+  allow list: if poshanAdmin() && resource.data.status == 'pending';
+  allow update: if poshanAdmin() && uid != request.auth.uid && resource.data.status == 'pending'
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt','reviewedBy'])
+    && request.resource.data.reviewedBy == request.auth.uid && request.resource.data.reviewedAt == request.time
+    && (request.resource.data.status == 'declined' || (request.resource.data.status == 'approved'
+      && newReceipt(uid,resource.data.utr)
+      && getAfter(/databases/$(database)/documents/pmPoshanSubscriptions/$(uid)).data.startsAt == request.time));
+  function pendingRequest() {
+    return poshanOwner(uid) && request.resource.data.keys().hasOnly(['utr','status','requestedAt','amountINR','months'])
+      && request.resource.data.utr is string && request.resource.data.utr.matches('^[0-9]{12}$')
+      && request.resource.data.amountINR == 299 && request.resource.data.months == 12
+      && request.resource.data.status == 'pending' && request.resource.data.requestedAt == request.time;
+  }
+  allow create: if pendingRequest();
+  allow update: if pendingRequest() && resource.data.status in ['approved','declined'];
+}
+match /pmPoshanTemplates/year2026 {
+  allow get: if request.auth != null && (poshanAdmin() || paidPoshan(request.auth.uid));
+}
+match /users/{uid}/pmPoshan/{book} {
+  allow get, create, update: if poshanOwner(uid) && (poshanAdmin() || paidPoshan(uid)) && book in ['main','workbook2026'];
+}
+
+ }
+}

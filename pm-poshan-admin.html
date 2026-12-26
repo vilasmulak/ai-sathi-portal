@@ -1,0 +1,87 @@
+<!doctype html><html lang="mr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>पोषण आहार • सदस्यत्व मंजुरी</title>
+<style>body{background:#f1f6f7;color:#153450;max-width:960px;margin:auto;padding:24px;font:16px/1.6 system-ui}a{color:#125957}h1{font-size:26px}h2{font-size:19px;margin:0}#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:18px}article{background:white;padding:20px;border:1px solid #ccdedb;border-radius:16px;overflow-wrap:anywhere}label,input{display:block;margin:12px 0}input,button{font:inherit;padding:9px;border-radius:8px;border:1px solid #bcc}button{background:#075b53;color:white;cursor:pointer;margin:4px}.reject{background:white;color:#942c21}button:disabled{opacity:.5}@media print{body{display:none}}</style>
+<a href="pm-poshan.html">← पोषण आहार</a><h1>सदस्यत्व मंजुरी</h1><p>बँक खात्यात रक्कम जमा झाल्याची खात्री करूनच मंजुरी द्या. पैसे आपोआप तपासले जात नाहीत.</p><button hidden id="refresh">यादी पुन्हा तपासा</button><p id="notice" role="status">प्रवेश तपासत आहोत…</p><main id="list"></main>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import {getFirestore,doc,collection,query,where,getDocsFromServer,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+const fb=initializeApp({
+  apiKey: "AIzaSyAUh6tmbyQ3qvPHcCAvAVQSZGF-_k3cwDc",
+  authDomain: "ai-sathi-portal.firebaseapp.com",
+  projectId: "ai-sathi-portal",
+  storageBucket: "ai-sathi-portal.firebasestorage.app",
+  messagingSenderId: "87410372148",
+  appId: "1:87410372148:web:0063e6a3780f38f2f2e461",
+  measurementId: "G-7VPK79ZLDF"
+}
+),auth=getAuth(fb),db=getFirestore(fb);
+function expiryDate(now){
+ const shift=19800000,d=new Date(now+shift),m=d.getUTCMonth();
+ d.setUTCFullYear(d.getUTCFullYear()+1);
+ if(d.getUTCMonth()!==m)d.setUTCDate(0);
+ return new Date(+d-shift)
+}
+async function decide(uid,before,accept,input){
+ const user=auth.currentUser;
+ if(!user?.emailVerified||uid===user.uid)throw Error('denied');
+ const request=doc(db,'pmPoshanRequests',uid);
+ await runTransaction(db,async tx=>{
+  const current=(await tx.get(request)).data();
+  if(current?.status!=='pending'||current.utr!==before.utr||!current.requestedAt.isEqual(before.requestedAt))throw Error('changed');
+  if(accept){
+   if(!/^[0-9]{12}$/.test(input)||input!==current.utr||current.amountINR!==299||current.months!==12)throw Error('invalid');
+   const receipt=doc(db,'pmPoshanVerifiedPayments',input),sub=doc(db,'pmPoshanSubscriptions',uid);
+   if((await tx.get(receipt)).exists())throw Error('duplicate');
+   const old=(await tx.get(sub)).data();
+   if(old?.active&&old.expiresAt.toMillis()>Date.now())throw Error('active');
+   tx.set(receipt,{uid,verifiedAt:serverTimestamp(),amountINR:299});
+   tx.set(sub,{active:true,startsAt:serverTimestamp(),expiresAt:expiryDate(Date.now()),amountINR:299,months:12})
+  }
+  tx.update(request,{status:accept?'approved':'declined',reviewedAt:serverTimestamp(),reviewedBy:user.uid})
+ })
+}
+const field=id=>document.getElementById(id);
+let session=0;
+function clearList(){field('list').replaceChildren();field('refresh').hidden=true}
+function note(t){field('notice').textContent=t}
+function add(parent,tag,text){
+ const n=document.createElement(tag);n.textContent=text;parent.append(n);return n
+}
+async function refresh(){
+ const seq=++session;clearList();note('विनंत्या तपासत आहोत…');
+ const user=auth.currentUser;
+ if(!user?.emailVerified)return note('पडताळलेले व्यवस्थापक खाते आवश्यक आहे.');
+ try{
+  const result=await getDocsFromServer(query(collection(db,'pmPoshanRequests'),where('status','==','pending')));
+  if(seq!==session||auth.currentUser?.uid!==user.uid)return;
+  field('refresh').hidden=false;
+  note('प्रलंबित विनंत्या • '+result.size);
+  for(const snap of result.docs.sort((a,b)=>a.data().requestedAt.toMillis()-b.data().requestedAt.toMillis())){
+   const r=snap.data(),box=add(field('list'),'article','');
+   add(box,'h2','₹२९९ • १२ महिने');
+   add(box,'p','खाते क्रमांक (UID) • '+snap.id);
+   add(box,'p',r.requestedAt.toDate().toLocaleString('mr-IN',{timeZone:'Asia/Kolkata'}));
+   add(box,'strong','नोंदवलेला UTR • '+(r.utr||'उपलब्ध नाही'));
+   const label=add(box,'label','बँकेत जमा झालेल्या ₹२९९ चा UTR भरा');
+   const input=add(label,'input','');input.inputMode='numeric';input.autocomplete='off';
+   const yes=add(box,'button','रक्कम तपासली • मंजूर करा'),no=add(box,'button','नामंजूर करा'),info=add(box,'p','');
+   no.className='reject';info.setAttribute('role','status');
+   async function review(accept){
+    const value=input.value.trim().replace(/[०-९]/g,d=>d.charCodeAt(0)-2406);
+    if(accept&&(!/^[0-9]{12}$/.test(value)||value!==r.utr)){info.textContent='बँकेचा UTR जुळत नाही.';return}
+    if(!confirm(accept?'₹२९९ जमा झाले आहेत आणि या खात्याचे १२ महिन्यांचे सदस्यत्व सुरू करायचे आहे?':'ही विनंती नामंजूर करायची आहे?'))return;
+    yes.disabled=no.disabled=true;
+    try{await decide(snap.id,r,accept,value);if(seq===session)await refresh()}
+    catch(e){yes.disabled=no.disabled=false;info.textContent=({duplicate:'हा UTR आधी वापरला आहे.',changed:'विनंती बदलली आहे. यादी पुन्हा तपासा.',active:'सदस्यत्व आधीच सक्रिय आहे.',denied:'या खात्यावर ही कृती करता येत नाही.'})[e.message]||'निर्णय जतन झाला नाही. प्रवेश आणि नोंद तपासा.'}
+   }
+   yes.onclick=()=>review(true);no.onclick=()=>review(false)
+  }
+ }catch{if(seq===session){clearList();note('व्यवस्थापक प्रवेश किंवा इंटरनेट जोडणी तपासा.')}}
+}
+field('refresh').onclick=refresh;
+onAuthStateChanged(auth,user=>{
+ session++;clearList();
+ if(!user){location.replace('login.html?next=pm-poshan.html');return}
+ refresh()
+})
+</script></html>

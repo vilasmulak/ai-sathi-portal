@@ -1,0 +1,462 @@
+"use strict";
+const $=id=>document.getElementById(id),message=v=>$('msg').textContent=v;
+function options(el,list){el.replaceChildren(...list.map(v=>new Option(v,v)))}
+async function start(buf,initial,persist){
+ message('२४ शीट्सची गणना सुरू आहे…');
+ const b=await readBook(buf),names=b.map(h=>h.name),fields=new Map();
+ let page=0,queue=Promise.resolve(),pending=0,failed=false;
+ for(let [i,h] of b.entries()){
+  h.skip=new Set();h.links={};
+  for(let m of tags(h.doc,'mergeCell')){
+   let [a,z]=m.getAttribute('ref').split(':'),[x,y]=coords(a),[u,v]=coords(z);
+   if(h.cells[a])Object.assign(h.cells[a],{w:u-x+1,h:v-y+1});
+   for(let j=y;j<=v;j++)for(let l=x;l<=u;l++)if(j!==y||l!==x)h.skip.add(letter(l)+j)
+  }
+  // Excel lets these labels overflow into the unoccupied cells to the right.
+  const labels=i<18?[]:i<20?['F10','A48','A49']:i<22?['A38','A39']:['A46'];
+  for(let k of labels){
+   const c=h.cells[k];if(!c)continue;
+   let end=c.x;
+   while(end<h.width){
+    let key=letter(end+1)+c.y,n=h.cells[key];
+    if(n&&(n.f||n.edit||n.v!=null))break;
+    h.skip.add(key);end++
+   }
+   c.w=end-c.x+1
+  }
+  for(let a of tags(h.doc,'hyperlink'))h.links[a.getAttribute('ref')]=names.indexOf((a.getAttribute('location')||'').split('!')[0].replaceAll("'",""));
+  for(let c of Object.values(h.cells))if(c.edit&&!h.skip.has(c.key))fields.set(i+'_'+c.key,c)
+ }
+ const value=c=>c?.f?c.val:c?.v,at=(i,k)=>value(b[i].cells[k]);
+ const sequence=(i,col,start,n)=>Array.from({length:n},(_,j)=>at(i,col+(j+start))).filter(Boolean);
+ const monthList=()=>sequence(2,'F',3,12);
+ function update(data){
+  let prev=[];
+  try{
+   for(let [key,v] of Object.entries(data)){
+    let c=fields.get(key);if(!c||!(v==null||typeof v==='string'||Number.isFinite(v)))throw Error(key);
+    prev.push([c,c.v]);c.v=v
+   }
+   b.calc()
+  }catch(e){for(let [c,v] of prev)c.v=v;b.calc();throw e}
+ }
+ update(initial||{});
+ let conflict=false;
+ function save(){
+  let data=Object.fromEntries([...fields].map(([k,c])=>[k,c.v]));
+  pending++;
+  $('retry').hidden=true;
+  $('saveinfo').textContent='बदल जतन होत आहेत. पान बंद करू नका.';
+  $('savebar').dataset.state='pending';
+  message('जतन करत आहोत…');
+  const notice=setTimeout(()=>{if(pending)$('savebar').hidden=false},1800);
+  queue=queue.then(()=>{
+   if(conflict)throw Error('revision-conflict');
+   return persist(data)
+  }).then(()=>{failed=false}).catch(err=>{
+   failed=true;conflict=err?.message==='revision-conflict'
+  }).finally(()=>{
+   clearTimeout(notice);
+   if(--pending)return;
+   $('savebar').hidden=!failed;
+   $('retry').hidden=!failed||conflict;
+   $('savebar').dataset.state=failed?'error':'saved';
+   $('saveinfo').textContent=conflict?'दुसऱ्या ठिकाणी नोंदी बदलल्या आहेत. बदल स्वतंत्रपणे नोंदवा. अहवालातून मूळ नोंदी परत मिळणार नाहीत.':failed?'बदल जतन झाले नाहीत. पान बंद करू नका. पुन्हा प्रयत्न करा.':'';
+   message(failed?'बदल अजून जतन झालेले नाहीत.':'बदल जतन झाले.')
+  })
+ }
+ $('retry').onclick=()=>{if(!pending&&failed&&!conflict)save()};
+ $('safeCopy').onclick=()=>$('export').click();
+ window.onbeforeunload=e=>{if(pending||failed){e.preventDefault();e.returnValue=true}};
+ function control(td,c){
+  let {key,x,y,v,fmt}=c,list,date=fmt===164||fmt===14||page===6&&x===2&&y<9||[4,5].includes(page)&&x===2;
+  if(page===0||page>=18)list=monthList();
+  if(page===6&&y>=13&&x>=2&&x<=7)list=['',...Array.from({length:20},(_,i)=>i+1)];
+  if(page===3&&x===6)list=['',...sequence(6,'P',5,20),'सुट्टी'];
+  if(page===4&&x===5||page===5&&x===3)list=['','इ.१-५','इ.६-८'];
+  if(page===5&&x===4)list=['','उसनवार/लोकसहभाग','परत/खराब'];
+  if(page===5&&x===5)list=['',...sequence(10,'B',6,20)];
+  let text=page===2&&(y<10||y>25)||page===3&&x===7||page===4&&[3,4,26].includes(x)||page===5&&x===7||page===7&&x===2||page===6&&x===3&&y<9;
+  let el=document.createElement(list?'select':'input'),label=document.createElement('span');
+  if(list)options(el,list.includes(v)||!v?list:[...list,v]);
+  else if(date)el.type='date';else if(!text)el.inputMode='decimal';
+  el.setAttribute('aria-label',b[page].name+' '+key);el.dataset.key=key;
+  el.value=date&&v?iso(v):typeof v==='number'?+v.toPrecision(13):v??'';
+  if(page===2&&key==='B10'||page===3&&y>4&&!at(3,'A'+y))el.disabled=true;
+  if(date&&[4,5].includes(page)){el.min='2026-04-01';el.max='2027-03-31'}
+  label.className='pv';label.textContent=date&&el.value?el.value.split('-').reverse().join('-'):el.value;td.append(el,label);
+  el.onchange=()=>{
+   let a=el.value.trim(),n=!a?null:(list&&page!==6)||text?a:date?serial(a):Number(a.replace(/[०-९]/g,d=>d.charCodeAt(0)-2406));
+   try{
+    if(date&&a&&el.min&&(a<el.min||a>el.max)||page===6&&list&&n!=null&&(!Number.isInteger(n)||n<1||n>20)||typeof n==='number'&&(!Number.isFinite(n)||n<0||page===3&&!Number.isInteger(n))||page===2&&key==='B14'&&!(n>0))throw Error();
+    update({[page+'_'+key]:n});save();label.textContent=date&&el.value?el.value.split('-').reverse().join('-'):el.value;refresh()
+   }catch{message('नोंद तपासा. मागील मूल्य कायम ठेवले आहे.');el.value=date&&c.v?iso(c.v):c.v??''}
+  }
+ }
+ function display(c){
+  let v=value(c);
+  if(typeof v!=='number')return v??'';
+  if((c.fmt===164||c.fmt===14)&&v>0)return iso(v).split('-').reverse().join('-');
+  return c.fmt===165?v.toFixed(3):String(+v.toPrecision(12))
+ }
+ function monthChanges(){
+  const changes={},month=at(0,'D5');
+  for(let i=18;i<24;i++){
+   const key=i<20?'D7':'B3';
+   if(at(i,key)!==month)changes[i+'_'+key]=month
+  }
+  return changes
+ }
+ $('allMonths').onclick=()=>{
+  const changes=monthChanges();
+  if(!Object.keys(changes).length)return;
+  try{update(changes);save();refresh()}
+  catch{message('महिना बदलता आला नाही. अहवाल तपासा.')}
+ };
+ function compareMonth(){
+  const overview=at(0,'D5'),current=page>=18?at(page,page<20?'D7':'B3'):null;
+  $('alignbar').hidden=!current||current===overview;
+  $('compare').textContent=current?'या अहवालाचा महिना '+current+'  •  मुख्य पटलाचा महिना '+overview:''
+ }
+ $('useMonth').onclick=()=>{
+  if(page<18)return;
+  const k=page<20?'D7':'B3';
+  update({[page+'_'+k]:at(0,'D5')});save();show(page)
+ };
+ function openingCount(){
+  let n=0,total=0;
+  for(let y=6;y<=25;y++)if(at(10,'B'+y))for(let i of [10,11]){
+   total++;if(at(i,'C'+y)!=null&&at(i,'C'+y)!=='')n++
+  }
+  $('opening').dataset.complete=n===total?'yes':'no';
+  $('stockCount').textContent=n===total?'सर्व नोंदी पूर्ण':(total-n).toLocaleString('mr-IN')+' नोंदी बाकी'
+ }
+ let stockInputs=[];
+ $('openStock').onclick=()=>{
+  stockInputs=[];$('stockBody').replaceChildren();$('stockError').textContent='';
+  for(let y=6;y<=25;y++){
+   const name=at(10,'B'+y);if(!name)continue;
+   const row=$('stockBody').insertRow();row.insertCell().textContent=name;
+   for(const i of [10,11]){
+    const input=document.createElement('input'),key=i+'_C'+y;
+    input.inputMode='decimal';input.value=String(at(i,'C'+y)??'');input.placeholder='—';
+    input.setAttribute('aria-label',name+' '+(i===10?'इ.१–५':'इ.६–८'));
+    row.insertCell().append(input);stockInputs.push({key,input})
+   }
+  }
+  $('stockDialog').showModal()
+ };
+ $('cancelStock').onclick=()=>$('stockDialog').close();
+ $('saveStock').onclick=()=>{
+  const changes={};let replaced=0;
+  for(const {key,input} of stockInputs){
+   const text=input.value.trim().replace(/[०-९]/g,d=>d.charCodeAt(0)-2406);
+   if(text&&(!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(text)||!Number.isFinite(+text))){
+    $('stockError').textContent='शिल्लक शून्य किंवा त्यापेक्षा मोठ्या अंकांत लिहा. उदा. १२.५००';input.focus();return
+   }
+   const v=text===''?null:+text,old=fields.get(key).v;
+   if(v!==old){changes[key]=v;if(old!=null&&old!=='')replaced++}
+  }
+  if(replaced&&!confirm(replaced+' जुन्या नोंदी बदलतील. शिल्लक जतन करायची का?'))return;
+  try{
+   if(Object.keys(changes).length){update(changes);save();refresh()}
+   $('stockDialog').close()
+  }catch{$('stockError').textContent='शिल्लक तपासा. बदल लागू झाले नाहीत.'}
+ };
+ function balanceView(){
+  const m=monthList().indexOf(at(0,'D5')),body=$('balanceRows');
+  body.replaceChildren();if(m<0)return;
+  let negative=0;
+  for(let j=0;j<20;j++){
+   const item=at(10,'B'+(6+j));if(!item)continue;
+   const row=body.insertRow();row.insertCell().textContent=item;
+   for(const sheet of [12,13]){
+    const qty=k=>Number(at(sheet,letter(4+j)+(6+6*m+k)))||0;
+    const amounts=[qty(0),qty(1)+qty(2),qty(3)+qty(4),qty(5)];
+    amounts.forEach((v,k)=>{
+     const td=row.insertCell();td.textContent=(Math.round(v*1000)/1000).toFixed(3);
+     if(k===3){td.className='closing';if(v<-.0005){negative++;td.className='shortage'}}
+    })
+   }
+  }
+  $('balanceTitle').textContent='मासिक साठा • '+at(0,'D5')+'  —  '+(negative?negative+' ऋण शिल्लक नोंदी तपासा':'तपशील पहा');
+  $('balanceTitle').style.color=negative?'#9b2b19':'#075b53'
+ }
+ function refresh(){
+  if(page===0)balanceView();
+  openingCount();
+  compareMonth();
+  let sh=b[page];
+  if(page===4||page===5){
+   let end=6;
+   for(let c of Object.values(sh.cells))if(c.edit&&c.v!=null&&c.v!=='')end=Math.max(end,c.y);
+   for(let row of $('pane').querySelectorAll('tr'))row.className=+row.dataset.row>end?'extra':+row.dataset.row===5?'fixed':'';
+  }
+  for(let el of $('pane').querySelectorAll('[data-output]')){
+   const c=sh.cells[el.dataset.output];el.textContent=display(c);
+   if(sh.formB&&['D14','D15'].includes(c.key))el.className=c.val?'f'+c.fill:'blankSpace'
+  }
+  $('stats').replaceChildren();
+  if(page===0){
+   $('period').value=at(0,'D5');
+   const different=Object.keys(monthChanges()).length;
+   $('allMonths').hidden=!different;$('sixPDF').hidden=!!different;
+   $('monthStatus').textContent=different?'६ पैकी '+different+' अहवालांचा महिना वेगळा आहे. निवडलेला महिना — '+at(0,'D5'):'प्रपत्र ब व दोन्ही नोंदवह्या • सर्व ६ अहवाल — '+at(0,'D5');
+   $('school').textContent=at(2,'B3')||'शाळेची माहिती भरा';
+   $('place').textContent=[at(2,'B4'),at(2,'B5'),at(2,'B6')].filter(Boolean).join('  •  ')||'सेटिंगमध्ये शाळा आणि केंद्राची नोंद करा'
+  }
+  if(page===0)for(let [title,key] of [['चालू दिवस','B10'],['ताटे • इ. १–५','C10'],['ताटे • इ. ६–८','D10'],['तांदूळ (कि.ग्रॅ.)','E10'],['एकूण खर्च (₹)','D12']]){
+   let div=document.createElement('div'),n=document.createElement('strong');div.textContent=title;n.textContent=display(sh.cells[key]);div.append(n);$('stats').append(div)
+  }
+ }
+ function preview(on){
+  const previewBox=$('printed');
+  previewBox.replaceChildren();
+  if(on){
+   try{previewBox.append(reportCanvas(b[page],display))}
+   catch(e){message('पूर्वदृश्य तयार झाले नाही. माहिती तपासा किंवा प्रिंट वापरा.');on=false}
+  }
+  $('app').dataset.proof=on?'yes':'no';
+  $('proof').textContent=on?'नोंदींकडे परत':'छपाईपूर्वी पहा';
+  $('proof').setAttribute('aria-pressed',String(on));
+  $('zoom').hidden=!on;$('zoom').textContent='मोठे पहा';previewBox.dataset.large='no';
+  $('proofname').textContent=on?at(page,page<20?'D7':'B3')+'  •  A4  •  १ पान':'';
+  if(on)previewBox.scrollTo(0,0)
+ }
+ $('proof').onclick=()=>preview($('app').dataset.proof!=='yes');
+ $('zoom').onclick=()=>{
+  let large=$('printed').dataset.large!=='yes';
+  $('printed').dataset.large=large?'yes':'no';$('zoom').textContent=large?'पूर्ण पान पहा':'मोठे पहा'
+ };
+ let batch=null;
+ function resetBatch(){
+  batch=null;$('applyBatch').hidden=true;$('batchView').textContent=''
+ }
+ function attendanceBatch(){
+  const month=$('months').selectedIndex;
+  if(!month)throw Error('वरच्या यादीतून एक महिना निवडा.');
+  const rows=[];
+  for(let y=5;y<=370;y++)if(at(3,'C'+y)===month&&at(3,'A'+y))rows.push(y);
+  const lines=$('pasteData').value.replace(/\r\n?/g,'\n').replace(/[०-९]/g,d=>d.charCodeAt(0)-2406).split('\n');
+  while(lines.length&&!lines.at(-1).trim())lines.pop();
+  const cols=['DE','D','E'][$('pasteGroup').selectedIndex],dated=$('pasteDates').checked;
+  const data={},seen=new Set(),view=[],totals=[0,0];let overwrite=0;
+  for(let [i,line] of lines.entries()){
+   if(!line.trim())continue;
+   const values=line.split('\t').map(v=>v.trim());
+   const fail=t=>{throw Error('ओळ '+(i+1)+' — '+t)};
+   if(values.length!==cols.length+Number(dated))fail('निवडलेल्या पर्यायानुसार Excel मधील स्तंभ कॉपी करा.');
+   let day=i+1;
+   if(dated){
+    const d=values.shift(),parts=d.split(/[.\/-]/);
+    if(/^\d{1,2}$/.test(d))day=+d;
+    else if(parts.length===3&&parts.every(p=>/^\d+$/.test(p))){
+     const [dd,mm,yy]=parts[0].length===4?parts.reverse():parts;day=+dd;
+     if(!rows[day-1]||iso(at(3,'A'+rows[day-1]))!==[yy.length===2?'20'+yy:yy,mm.padStart(2,'0'),dd.padStart(2,'0')].join('-'))fail('तारीख निवडलेल्या महिन्यातील असावी.')
+    }else fail('पहिल्या स्तंभात दिनांक किंवा दिवस क्रमांक हवा.')
+   }
+   const y=rows[day-1];if(!y||seen.has(day))fail('दिवस चुकीचा किंवा दुबार आहे.');seen.add(day);
+   const pair=['—','—'];
+   for(let [j,v] of values.entries()){
+    if(!v)continue;
+    if(!/^\d+$/.test(v)||!Number.isSafeInteger(+v))fail('उपस्थिती पूर्ण अंकात भरा. सुट्टीसाठी ० वापरा.');
+    const col=cols[j],k=col+y,old=at(3,k),idx=col==='D'?0:1;
+    if(old!=null&&old!==''&&old!==+v){overwrite++;pair[idx]=old+' → '+v}else pair[idx]=v;
+    totals[idx]+=+v;data['3_'+k]=+v
+   }
+   if(values.some(Boolean))view.push(String(day).padStart(2,'0')+'     '+pair.join('     |     '))
+  }
+  if(!Object.keys(data).length)throw Error('Excel मधून शीर्षक व एकूण ओळ वगळून उपस्थिती पेस्ट करा.');
+  return {data,overwrite,text:monthList()[month-1]+' • '+view.length+' दिवस • बदलणाऱ्या जुन्या नोंदी '+overwrite+'\nदिनांक     इ.१–५  |  इ.६–८\n'+view.join('\n')+'\nपेस्ट केलेली बेरीज  '+totals.join('  |  ')}
+ }
+ $('pasteData').oninput=$('pasteDates').onchange=$('pasteGroup').onchange=resetBatch;
+ $('checkBatch').onclick=()=>{
+  resetBatch();
+  try{batch=attendanceBatch();$('batchView').textContent=batch.text;$('applyBatch').hidden=false}
+  catch(e){$('batchView').textContent=e.message}
+ };
+ $('applyBatch').onclick=()=>{
+  if(!batch||page!==3)return;
+  try{
+   const next=attendanceBatch();
+   if(JSON.stringify(next)!==JSON.stringify(batch)){resetBatch();$('batchView').textContent='नोंदी बदलल्या आहेत. पुन्हा तपासा.';return}
+   if(next.overwrite&&!confirm(next.overwrite+' जुन्या नोंदी बदलतील. पुढे जायचे का?'))return;
+   update(next.data);save();$('pasteData').value='';show(3);
+   $('batchView').textContent='उपस्थिती तक्त्यात भरली. जतन स्थिती वर पहा.'
+  }catch(e){resetBatch();$('batchView').textContent=e.message}
+ };
+ function show(i){
+  resetBatch();$('bulk').hidden=i!==3;
+  if(i!==3)$('pasteData').value='';
+
+  preview(false);$('proofbar').hidden=i<18;
+  $('app').dataset.home=i===0?'yes':'no';$('app').dataset.grid='no';
+  $('sheetToggle').textContent='मूळ तक्ता दाखवा';
+  for(const el of document.querySelectorAll('nav [data-to]'))el.setAttribute('aria-pressed',String(+el.dataset.to===i));
+  page=i;$('pdf').hidden=i<18;let sh=b[i],w=sh.width,tab=document.createElement('table'),month=[3,8,9].includes(i);
+  $('months').hidden=!month;$('title').textContent=sh.name;$('sheets').selectedIndex=i;
+  let cg=document.createElement('colgroup'),size=0;
+  for(let x=i===0?2:1;x<=w;x++){
+   let col=document.createElement('col'),width=i===2&&x===1?310:i===2&&x===2?300:i===3&&x>=6?215:i===5&&x>=4?210:i===7&&x===2?250:w<=5?220:x===1?135:w>14?100:125;
+   col.style.width=width+'px';size+=width;cg.append(col)
+  }
+  tab.append(cg);tab.style.minWidth=size+'px';
+  let head=[3,8,9].includes(i)?4:[4,5].includes(i)?5:0;
+  for(let y=1;y<=sh.nr;y++){
+   if(sh.hiddenRows.has(y)||(y>=35&&y<=37&&formSpace(sh,1,y)))continue;
+   if(month&&y>4&&$('months').selectedIndex&&at(i,'C'+y)!==$('months').selectedIndex)continue;
+   let tr=tab.insertRow();tr.dataset.row=y;if(month&&y>4&&!at(i,'A'+y))tr.className='extra';if(y===head)tr.className='fixed';
+   if(sh.formB&&y===48){
+    const td=tr.insertCell(),box=document.createElement('div');td.colSpan=w;
+    box.style.cssText='display:flex;justify-content:space-between;align-items:flex-end;padding:56px 16px 6px;font-weight:600';
+    for(const text of [sh.cells.A48.v,signatureLabel(sh)]){
+     const span=document.createElement('span');span.textContent=text;box.append(span)
+    }
+    td.append(box);continue
+   }
+   if(sh.formB&&(y===3||y===7)){
+    const cell=tr.insertCell(),bar=document.createElement('div');
+    cell.colSpan=w;cell.className='identity';cell.append(bar);
+    for(const part of formIdentity(sh).slice(y===3?0:2,y===3?2:4)){
+     let el=document.createElement('span');el.textContent=part;bar.append(el)
+    }
+    if(y===3)continue;
+    const month=document.createElement('label'),caption=document.createElement('span');
+    caption.textContent='महिना: ';month.append(caption);control(month,sh.cells.D7);bar.append(month);
+    continue
+   }
+   for(let x=i===0?2:1;x<=w;x++){
+    let k=letter(x)+y;if(sh.skip.has(k))continue;
+    let td=tr.insertCell(),c=sh.cells[k];
+    if(formSpace(sh,x,y)&&!['D14','D15'].includes(k)){td.className='blankSpace';td.colSpan=c?.w||1;continue}
+    if(!c)continue;
+    td.colSpan=Math.min(c.w||1,w-x+1);td.rowSpan=c.h||1;td.className=y===1?'lead':'f'+c.fill;
+    if(month&&y===3&&x===1&&$('months').selectedIndex&&!c.f)td.textContent=display(c)+' (संपूर्ण वर्ष)';
+    else if(c.edit)control(td,c);
+    else if(sh.links[k]>=0){let el=document.createElement('button');el.textContent=display(c);el.onclick=()=>show(sh.links[k]);td.append(el)}
+    else if(c.f)td.dataset.output=k;
+    else td.textContent=display(c)
+   }
+  }
+  if(head&&tab.createTHead){
+   const first=Array.from(tab.rows).slice(0,head);
+   tab.createTHead().append(...first)
+  }
+  $('pane').replaceChildren(tab);
+  if(sh.formB&&tab.scrollWidth>size)tab.style.minWidth=(tab.scrollWidth+24)+'px';
+  $('pane').scrollTo(0,0);refresh();
+  let wide=sh.doc.querySelector('pageSetup')?.getAttribute('orientation')==='landscape'||w>12;
+  $('paper').textContent='@page{size:A4 '+(wide?'landscape':'portrait')+';margin:7mm}@media print{table{font-size:'+(w>20?7:w>12?8:10)+'px}col{width:auto!important}#printed canvas{max-height:'+(wide?194:278)+'mm}}'
+ }
+ options($('sheets'),names);options($('months'),['संपूर्ण वर्ष',...monthList()]);
+ $('months').onchange=()=>show(page);$('home').onclick=()=>show(0);$('sheets').onchange=e=>show(e.target.selectedIndex);
+ document.querySelectorAll('[data-to]').forEach(el=>el.onclick=()=>show(+el.dataset.to));
+ $('sixPDF').onclick=async()=>{
+  if(Object.keys(monthChanges()).length)return;
+  const button=$('sixPDF'),label=button.textContent;
+  $('app').inert=true;button.textContent='६ पाने तयार होत आहेत…';
+  try{
+   const file=await monthlyPDF(b.slice(18,24),display);
+   const a=document.createElement('a');a.href=URL.createObjectURL(file);
+   a.download='PM_POSHAN_'+at(0,'D5')+'.pdf';a.click();
+   setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+   return file
+  }catch(e){message('एकत्रित PDF तयार झाली नाही. प्रत्येक अहवाल स्वतंत्रपणे डाउनलोड करा.')}
+  finally{button.textContent=label;$('app').inert=false}
+ };
+ $('pdf').onclick=async()=>{
+  $('app').inert=true;
+  try{
+   const sh=b[page],month=at(page,page<20?'D7':'B3');
+   const file=await monthlyPDF(sh,display);
+   let a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=sh.name+' '+month+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+   return file
+  }catch(e){console.error(e);message('PDF तयार झाली नाही. प्रिंट / PDF वापरा.')}
+  finally{$('app').inert=false}
+ };
+ options($('period'),monthList());
+ $('period').onchange=()=>{
+  const input=$('pane').querySelector('[data-key="D5"]');
+  input.value=$('period').value;input.onchange();$('period').value=at(0,'D5')
+ };
+ $('sheetToggle').onclick=()=>{
+  let visible=$('app').dataset.grid!=='yes';
+  $('app').dataset.grid=visible?'yes':'no';
+  $('sheetToggle').textContent=visible?'मूळ तक्ता लपवा':'मूळ तक्ता दाखवा'
+ };
+ window.onbeforeprint=()=>{
+  if($('app').dataset.proof==='yes')return;
+  $('printed').replaceChildren();
+  if(page>=18)try{$('printed').append(reportCanvas(b[page],display))}catch(e){console.warn(e)}
+ };
+ window.onafterprint=()=>{if($('app').dataset.proof!=='yes')$('printed').replaceChildren()};
+ $('print').onclick=()=>window.print();
+ $('export').onclick=async e=>{
+  if(Object.keys(monthChanges()).length&&!confirm('काही अहवालांचा महिना मुख्य पटलापेक्षा वेगळा आहे. सध्याच्या निवडीनुसार डाउनलोड करायचे का? एकच महिना हवा असल्यास रद्द करून मुख्य पटलावर सहा अहवालांना महिना लागू करा.'))return;
+  let el=e.target;el.disabled=true;$('app').inert=true;
+  try{let a=document.createElement('a');a.href=URL.createObjectURL(await exportReports(b));a.download='PM_POSHAN_Reports_2026-27.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+  catch{message('Excel तयार झाले नाही. अद्ययावत Chrome वापरा.')}
+  finally{el.disabled=false;$('app').inert=false}
+ };
+ $('import').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  try{
+   $('app').inert=true;
+   if(file.size>5000000)throw Error();
+   let src=await readBook(await file.arrayBuffer(),true),data={};
+   if(src.some((h,i)=>h.name!==names[i]||!h.nr)||src[2].cells.B10.v!==46113)throw Error();
+   for(let k of fields.keys()){let [s,a]=k.split('_');data[k]=src[s].cells[a]?.v??null}
+   if(![0,18,19,20,21,22,23].every(i=>monthList().includes(data[i+'_'+(i===0?'D5':i<20?'D7':'B3')]))||!(data['2_B14']>0))throw Error('settings');
+   if(!confirm('सध्याच्या २४ शीट्समधील नोंदी या Excel मधील माहितीसह बदलायच्या का? जुन्या नोंदी अहवालातून परत मिळणार नाहीत.'))return;
+   update(data);save();show(page)
+  }catch(err){console.error(err);message('आयात झाली नाही. २०२६-२७ ची मूळ Dashboard फाईल निवडा.')}finally{$('app').inert=false}
+ };
+ $('checkBrowser').onclick=async()=>{
+  const button=$('checkBrowser'),out=$('checkResults');
+  button.disabled=true;out.hidden=false;
+  const lines=[],log=line=>{lines.push(line);out.textContent=lines.join('\n')};
+  let stage='नमुना उघडणे';
+  const verify=ok=>{if(!ok)throw Error(stage)};
+  log('काल्पनिक नोंदींवर तपासणी सुरू आहे…');
+  try{
+   await new Promise(r=>setTimeout(r,40));
+   const sample=await readBook(buf);
+   verify(sample.length===24&&sample.reduce((n,s)=>n+s.fs.length,0)===39189);
+   log('✓ २४ शीट्स व ३९,१८९ सूत्रे');
+   stage='उपस्थिती व गणना';
+   sample[2].cells.B3.v='चाचणी शाळा';sample[2].cells.B9.v='अ. ब. पाटील';
+   sample[3].cells.D5.v=71;sample[3].cells.E5.v=38;
+   for(let i=18;i<24;i++)sample[i].cells[i<20?'D7':'B3'].v='एप्रिल 2026';
+   sample.calc();
+   verify(sample[8].cells.L5.val===7.1&&sample[9].cells.L5.val===5.7&&sample[18].cells.D9.val===71&&sample[19].cells.D9.val===38);
+   log('✓ दोन्ही गटांची उपस्थिती व तांदळाची गणना');
+   stage='PDF तयार करणे';
+   for(let i=8;i<24;i++){
+    const sh=sample[i];sh.skip=b[i].skip;
+    for(const c of Object.values(sh.cells)){
+     const ref=b[i].cells[c.key];c.w=ref.w;c.h=ref.h
+    }
+    if(i<18)continue;
+    const pdf=await monthlyPDF(sh,display);
+    verify(pdf.size>30000&&await pdf.slice(0,5).text()==='%PDF-');
+    await new Promise(r=>setTimeout(r,15))
+   }
+   log('✓ सहा मासिक PDF तयार झाल्या');
+   stage='Excel अहवाल तपासणी';
+   const file=await exportReports(sample),copy=await unzip(await file.arrayBuffer());
+   const reports=[...copy.keys()].filter(k=>k.startsWith('xl/worksheets/'));
+   verify(reports.length===16&&reports.every(k=>!/<f[ >]/.test(decoder.decode(copy.get(k)))));
+   log('✓ Excel मध्ये फक्त १६ अहवाल, सूत्रे नाहीत');
+  }catch(e){log('✗ तपासणी थांबली — '+stage)}
+  try{
+   const k='pm-check-'+Date.now()+'-'+Math.random();
+   localStorage.setItem(k,'test');
+   try{verify(localStorage.getItem(k)==='test')}finally{localStorage.removeItem(k)}
+   log('✓ ब्राउझरमध्ये तात्पुरती नोंद जतन करून वाचली')
+  }catch{log('✗ स्थानिक जतन उपलब्ध नाही. अहवाल स्वतंत्रपणे जतन करा.')}
+  lines[0]='ब्राउझर तपासणी • काल्पनिक नोंदी';
+  log('ऑनलाइन खाते आणि प्रत्यक्ष छपाई या चाचणीत समाविष्ट नाहीत.');
+  button.disabled=false
+ };
+ $('app').hidden=false;show(0);message('गणना तयार आहे. नवीन नोंदींसाठी सेटिंग उघडा किंवा भरलेली Dashboard फाईल आयात करा.')
+}
