@@ -1,9 +1,9 @@
 """Trusted administrator only. Use Application Default Credentials with google-cloud-firestore.
 Merge subscription.rules with existing rules before enabling access.
 Seed once using: python subscription-admin.py seed
-Review pmPoshanRequests in Firebase. After verifying payment independently:
-python subscription-admin.py approve UID 2027-12-31
-Expiry includes that date in India. Revoke with: python subscription-admin.py revoke UID
+Review pmPoshanRequests in Firebase. After verifying INR 299 payment independently:
+python subscription-admin.py approve UID
+Annual access starts at approval. Revoke with: python subscription-admin.py revoke UID
 No payment or renewal is automatic. Never upload credentials to the portal.
 """
 import argparse,datetime as dt,subprocess
@@ -11,10 +11,12 @@ from zoneinfo import ZoneInfo
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('action',choices=['seed','approve','revoke'])
 p.add_argument('uid',nargs='?')
-p.add_argument('end',nargs='?',type=dt.date.fromisoformat)
+def annual_end(start):
+    try:return start.replace(year=start.year+1)
+    except ValueError:return start.replace(year=start.year+1,day=28)
 a=p.parse_args()
 if a.action!='seed' and (not a.uid or '/' in a.uid):p.error('Firebase UID required')
-if a.action=='approve' and not a.end:p.error('End date required')
+
 from google.cloud import firestore
 db=firestore.Client(project='ai-sathi-portal')
 if a.action=='seed':
@@ -25,9 +27,15 @@ else:
     sub=db.collection('pmPoshanSubscriptions').document(a.uid)
     if a.action=='revoke':sub.update({'active':False})
     else:
-        end=dt.datetime.combine(a.end+dt.timedelta(days=1),dt.time.min,ZoneInfo('Asia/Kolkata'))
-        if end<=dt.datetime.now(dt.timezone.utc):p.error('Expired date')
-        batch=db.batch()
-        batch.set(sub,{'active':True,'expiresAt':end})
-        batch.set(db.collection('pmPoshanRequests').document(a.uid),{'status':'approved'},merge=True)
-        batch.commit()
+        request=db.collection('pmPoshanRequests').document(a.uid)
+        @firestore.transactional
+        def approve(tx):
+            info=request.get(transaction=tx).to_dict() or {}
+            if (info.get('status'),info.get('amountINR'),info.get('months'))!=('pending',299,12):
+                raise ValueError('Pending INR 299 annual request required')
+            start=dt.datetime.now(ZoneInfo('Asia/Kolkata'))
+            old=sub.get(transaction=tx).to_dict() or {}
+            if old.get('active') and old.get('expiresAt')>start:raise ValueError('Already active')
+            tx.set(sub,{'active':True,'startsAt':start,'expiresAt':annual_end(start),'amountINR':299,'months':12})
+            tx.update(request,{'status':'approved'})
+        approve(db.transaction())
