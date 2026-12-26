@@ -1,5 +1,5 @@
 export function serviceState({service,user,plan,admin,request,offering,failed=false,now=Date.now()}){
- const price=service==='poshan'?299:(offering?.enabled===true&&Number.isSafeInteger(offering.amountINR)&&offering.amountINR>0?offering.amountINR:null);
+ const price=service==='poshan'?299:(offering?.enabled===true&&Number.isSafeInteger(offering.amountINR)&&offering.amountINR>0?offering.amountINR:(!user||user.emailVerified!==true)?299:null);
  const common={price,active:false,owner:false,expires:null,action:'सेवा उघडा'};
  if(!user)return {...common,kind:'guest',label:'लॉगिन आवश्यक',detail:'एकाच AI साथी खात्यातून प्रवेश करा.',action:'लॉगिन करा'};
  if(failed)return {...common,kind:'unknown',label:'स्थिती तपासता आली नाही',detail:'नोंदी सुरक्षित आहेत. सेवेत जाऊन पुन्हा तपासा.',action:'स्थिती तपासा'};

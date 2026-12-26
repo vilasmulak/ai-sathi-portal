@@ -2,7 +2,7 @@ import {initializeApp,getApps,getApp} from 'https://www.gstatic.com/firebasejs/1
 import {getAuth,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import {getFirestore,doc,getDocFromServer} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 import {firebaseConfig} from './cce-config.js';
-import {serviceState,selectedLogin,accessUrl,servicesFor} from './education-hub-state.mjs?v=2';
+import {serviceState,selectedLogin,accessUrl,servicesFor} from './education-hub-state.mjs?v=3';
 const app=getApps().length?getApp():initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
 const states={},models={};
 let current=null,epoch=0,filter='all',lastChecked=0,loading=false;
@@ -41,7 +41,7 @@ function pending(){
   c.querySelector('[data-state]').textContent='स्थिती तपासत आहोत…';c.querySelector('[data-state]').className='badge special';
   c.querySelector('[data-action]').href=current?accessUrl[s]:selectedLogin(s);
   c.querySelector('[data-action]').textContent=current?'सेवा उघडा':'लॉगिन करा';
-  c.querySelector('[data-detail]').textContent='';c.querySelector('[data-price]').textContent=s==='poshan'?'₹299 / वर्ष':'शुल्क निश्चित होत आहे';
+  c.querySelector('[data-detail]').textContent='';c.querySelector('[data-price]').textContent='₹299 / वर्ष';
  }
  $('activeCount').textContent='—';
 }
