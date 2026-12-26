@@ -302,7 +302,16 @@ onAuthStateChanged(auth,async user=>{
   const ref=doc(db,'users',uid,'pmPoshan','workbook2026');
   const [snap,template]=await Promise.all([getDocFromServer(ref),getDocFromServer(doc(db,'pmPoshanTemplates','year2026'))]);
   if(auth.currentUser?.uid!==uid||!valid(p))return preview(uid,'सदस्यत्व पुन्हा तपासा.');
-  const bytes=template.data()?.workbook?.toUint8Array();
+  const settings=template.data();
+  let bytes=settings?.workbook?.toUint8Array();
+  if(!bytes&&settings?.accessKey){
+   const response=await fetch('pm-poshan/year2026.b64');
+   if(!response.ok)throw Error('template unavailable');
+   const file=Uint8Array.from(atob(await response.text()),c=>c.charCodeAt(0));
+   const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(settings.accessKey),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
+   bytes=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:file.slice(0,12)},key,file.slice(12)));
+   if(auth.currentUser?.uid!==uid||!valid(p))return lock('प्रवेश पुन्हा तपासा.')
+  }
   if(!bytes)throw Error('template');
   allowed=true;arm(p);
   unwatch=onSnapshot(pass,s=>{
