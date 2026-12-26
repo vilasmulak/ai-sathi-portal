@@ -1,5 +1,5 @@
 import {initializeApp,getApps,getApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
-import {getAuth,onAuthStateChanged,signOut,sendEmailVerification} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import {getAuth,onAuthStateChanged,signOut,sendEmailVerification,reload,getIdToken} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import * as S from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 import {firebaseConfig,annualFee} from './cce-config.js?v=299';
 import {makeCCEApi} from './cce-data.mjs';
@@ -7,7 +7,7 @@ const {doc,getDocFromServer,getFirestore,runTransaction,serverTimestamp,onSnapsh
 const app=getApps().length?getApp():initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const el=id=>document.getElementById(id);
 let active=false,uid=null,stop=[],timeout,session=0;
-function cleanup(){active=false;clearTimeout(timeout);stop.splice(0).forEach(x=>x());delete window.CCE_BRIDGE;delete window.CCE_OWNER;el('workspace').hidden=true;el('workspace').removeAttribute('srcdoc');el('gate').hidden=false;['login','verify','trial','payment','admin'].forEach(x=>el(x).hidden=true)}
+function cleanup(){active=false;clearTimeout(timeout);stop.splice(0).forEach(x=>x());delete window.CCE_BRIDGE;delete window.CCE_OWNER;el('workspace').hidden=true;el('workspace').removeAttribute('srcdoc');el('gate').hidden=false;['login','verify','verifyAgain','verifyHelp','trial','payment','admin'].forEach(x=>el(x).hidden=true)}
 function status(s){el('status').textContent=s}
 function valid(p){return p?.trial===true?p.startsAt?.toMillis()+7*86400000>Date.now():p?.active===true&&p.expiresAt?.toMillis()>Date.now()}
 function lock(s){cleanup();status(s)}
@@ -28,10 +28,32 @@ async function loadBundle(){
  if(digest!==manifest.sha256)throw Error('Protected bundle checksum mismatch');
  return new TextDecoder('utf-8',{fatal:true}).decode(plain);
 }
-onAuthStateChanged(auth,async user=>{
+async function updateGate(user){
  const run=++session;cleanup();uid=user?.uid||null;el('logout').hidden=!user;
  if(!user){status('AI साथीच्या विद्यमान खात्याने लॉगिन करा.');el('login').hidden=false;return}
- if(!user.emailVerified){status('सुरक्षेसाठी प्रथम ईमेल पडताळणी करा.');el('verify').hidden=false;el('verify').onclick=async()=>{await sendEmailVerification(user);status('पडताळणी लिंक पाठवली; ती उघडून पुन्हा लॉगिन करा.')};return}
+ if(!user.emailVerified){
+  const sent=el('verify'),again=el('verifyAgain'),help=el('verifyHelp');
+  const prompt='सुरक्षेसाठी ईमेल पडताळणी करा. पडताळणीनंतर ₹'+annualFee+' चा QR किंवा ७ दिवसांचा मोफत डेमो निवडता येईल.';
+  status(prompt);sent.hidden=false;again.hidden=false;help.hidden=false;sent.disabled=false;again.disabled=false;
+  help.textContent='नोंदणीकृत ईमेल: '+(user.email||'तुमचा ईमेल')+' • Inbox किंवा Spam मधील लिंक उघडा आणि “पडताळणी झाली? तपासा” दाबा.';
+  let busy=false;
+  const same=()=>run===session&&auth.currentUser?.uid===user.uid;
+  async function act(task){if(busy||!same())return;busy=true;sent.disabled=true;again.disabled=true;try{await task()}finally{busy=false;if(same()){sent.disabled=false;again.disabled=false}}}
+  sent.onclick=()=>act(async()=>{
+   status('ईमेल पडताळणी लिंक पाठवत आहोत…');
+   try{await sendEmailVerification(user);if(same())status('पडताळणी लिंक पाठवली. Inbox / Spam तपासा, लिंक उघडा आणि “पडताळणी झाली? तपासा” दाबा.')}
+   catch(e){if(same())status(e?.code==='auth/too-many-requests'?'अनेक प्रयत्न झाले. आधीची लिंक तपासा किंवा थोड्या वेळाने पुन्हा प्रयत्न करा.':e?.code==='auth/network-request-failed'?'इंटरनेट कनेक्शन तपासून पुन्हा प्रयत्न करा.':'ईमेल पाठवता आला नाही. ईमेल पत्ता तपासा आणि पुन्हा प्रयत्न करा.')}
+  });
+  async function check(show){return act(async()=>{
+   if(show)status('ईमेल पडताळणी तपासत आहोत…');
+   try{
+    await reload(user);if(!same())return;
+    if(!user.emailVerified){if(show)status('ईमेल अजून पडताळलेला नाही. Inbox / Spam मधील पडताळणी लिंक उघडा.');return}
+    await getIdToken(user,true);if(same())await updateGate(user);
+   }catch(e){if(same()&&show)status('पडताळणी तपासता आली नाही. इंटरनेट तपासा; आवश्यक असल्यास पुन्हा लॉगिन करा.')}
+  })}
+  again.onclick=()=>check(true);await check(false);return
+ }
  const ref=doc(db,'cceSubscriptions',uid),role=doc(db,'cceAdmins',uid),req=doc(db,'cceRequests',uid);
  try{
   const [r,p,off,q]=await Promise.all([getDocFromServer(role),getDocFromServer(ref),getDocFromServer(doc(db,'cceOffering','current')),getDocFromServer(req)]);
@@ -62,6 +84,7 @@ onAuthStateChanged(auth,async user=>{
   window.CCE_BRIDGE=makeCCEApi({S,db,auth,uid,isActive:()=>active&&run===session});
   el('workspace').srcdoc=bundle;el('workspace').hidden=false;el('gate').hidden=true;
  }catch{if(run===session)lock('सुरक्षित CCE आवृत्ती उपलब्ध नाही. पुन्हा प्रयत्न करा.')}
-});
+}
+onAuthStateChanged(auth,updateGate);
 window.addEventListener('pagehide',()=>{cleanup()});
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
