@@ -132,6 +132,7 @@ td button{padding:0;border:none}
 #pane td.blankSpace{border:none!important;background:white!important;padding:0!important;height:7px}
 </style><style id="paper"></style>
 <header><div>AI साथी &nbsp; / &nbsp; शिक्षण &nbsp; · &nbsp; सन २०२६-२७<h1>प्रधानमंत्री पोषण शक्ती योजना 1.0</h1></div><a href="education.html">← शिक्षण विभाग</a></header>
+<section id="verifyBox" hidden><button id="verifyEmail">ईमेल पडताळणीची लिंक पाठवा</button><span id="verifyInfo" role="status">व्यवस्थापक प्रवेशासाठी ईमेल पडताळणी आवश्यक आहे.</span></section>
 <a id="adminLink" hidden href="pm-poshan-admin.html" style="display:block;padding:10px 4%;color:#075b53">सदस्यत्व मंजुरी • व्यवस्थापक</a><div id="msg" role="status">प्रवेश तपासत आहोत…</div>
 <style>
 #preview{max-width:1180px;margin:20px auto;padding:0 16px}
@@ -185,7 +186,7 @@ td button{padding:0;border:none}
 <script src="pm-poshan/calc.js"></script><script src="pm-poshan/book.js"></script><script src="pm-poshan/pdf.js"></script><script src="pm-poshan/ui.js"></script>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
-import {getAuth,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import {getAuth,onAuthStateChanged,signOut,sendEmailVerification} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import {getFirestore,doc,getDocFromServer,runTransaction,serverTimestamp,onSnapshot} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 const fb=initializeApp({
   apiKey: "AIzaSyAUh6tmbyQ3qvPHcCAvAVQSZGF-_k3cwDc",
@@ -256,6 +257,17 @@ onAuthStateChanged(auth,async user=>{
  if(!user||active&&active!==user.uid){lock('लॉगिन आवश्यक आहे.');location.replace('login.html?next=pm-poshan.html');return}
  if(active)return;
  const uid=active=user.uid;reset();
+ if(user.emailVerified===false){
+  el('verifyBox').hidden=false;
+  el('verifyEmail').onclick=async()=>{
+   if(auth.currentUser?.uid!==uid)return;
+   el('verifyEmail').disabled=true;
+   try{
+    await sendEmailVerification(user);
+    el('verifyInfo').textContent='ईमेलमधील लिंक उघडून पडताळणी करा आणि हे पान पुन्हा उघडा.'
+   }catch{el('verifyInfo').textContent='लिंक पाठवता आली नाही. काही वेळाने पुन्हा प्रयत्न करा.';el('verifyEmail').disabled=false}
+  }
+ }
  if(user.emailVerified)getDocFromServer(doc(db,'pmPoshanAdmins',uid)).then(s=>{
   if(auth.currentUser?.uid===uid&&s.data()?.email===user.email)el('adminLink').hidden=false
  }).catch(()=>{});
