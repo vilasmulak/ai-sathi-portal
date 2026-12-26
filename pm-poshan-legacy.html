@@ -789,6 +789,19 @@ auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
    window.location.replace("login.html?next=pm-poshan.html");
    return;
  }
+ const leavePoshan=()=>{document.body.classList.remove("auth-ok");window.location.replace("pm-poshan.html")};
+ const membership=firestore.collection("pmPoshanSubscriptions").doc(user.uid);
+ let deadline;
+ function verifyPoshan(snap){
+  const p=snap.data(),ms=p?.expiresAt?.toMillis?.()-Date.now();
+  if(auth.currentUser?.uid!==user.uid||p?.active!==true||!(ms>0)){leavePoshan();return false}
+  clearTimeout(deadline);
+  deadline=setTimeout(()=>verifyPoshan(snap),Math.min(ms,86400000));return true
+ }
+ try{
+  if(!verifyPoshan(await membership.get({source:'server'})))return;
+  membership.onSnapshot(s=>{if(!s.metadata.fromCache)verifyPoshan(s)},leavePoshan)
+ }catch{leavePoshan();return}
  cloudUser=firestore.collection("users").doc(user.uid).collection("pmPoshan").doc("main");
  try{
    st("cloudStatus","☁ Cloud मधील डेटा तपासत आहे…");
