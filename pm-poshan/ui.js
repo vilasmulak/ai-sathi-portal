@@ -98,7 +98,27 @@ async function start(buf,initial,persist){
    let div=document.createElement('div'),n=document.createElement('strong');div.textContent=title;n.textContent=display(sh.cells[key]);div.append(n);$('stats').append(div)
   }
  }
+ function preview(on){
+  const previewBox=$('printed');
+  previewBox.replaceChildren();
+  if(on){
+   try{previewBox.append(reportCanvas(b[page],display))}
+   catch(e){message('पूर्वदृश्य तयार झाले नाही. माहिती तपासा किंवा प्रिंट वापरा.');on=false}
+  }
+  $('app').dataset.proof=on?'yes':'no';
+  $('proof').textContent=on?'नोंदींकडे परत':'छपाईपूर्वी पहा';
+  $('proof').setAttribute('aria-pressed',String(on));
+  $('zoom').hidden=!on;$('zoom').textContent='मोठे पहा';previewBox.dataset.large='no';
+  $('proofname').textContent=on?at(page,page<20?'D7':'B3')+'  •  A4  •  १ पान':'';
+  if(on)previewBox.scrollTo(0,0)
+ }
+ $('proof').onclick=()=>preview($('app').dataset.proof!=='yes');
+ $('zoom').onclick=()=>{
+  let large=$('printed').dataset.large!=='yes';
+  $('printed').dataset.large=large?'yes':'no';$('zoom').textContent=large?'पूर्ण पान पहा':'मोठे पहा'
+ };
  function show(i){
+  preview(false);$('proofbar').hidden=i<18;
   $('app').dataset.home=i===0?'yes':'no';$('app').dataset.grid='no';
   $('sheetToggle').textContent='मूळ तक्ता दाखवा';
   for(const el of document.querySelectorAll('nav [data-to]'))el.setAttribute('aria-pressed',String(+el.dataset.to===i));
@@ -179,10 +199,11 @@ async function start(buf,initial,persist){
   $('sheetToggle').textContent=visible?'मूळ तक्ता लपवा':'मूळ तक्ता दाखवा'
  };
  window.onbeforeprint=()=>{
+  if($('app').dataset.proof==='yes')return;
   $('printed').replaceChildren();
   if(page>=18)try{$('printed').append(reportCanvas(b[page],display))}catch(e){console.warn(e)}
  };
- window.onafterprint=()=>$('printed').replaceChildren();
+ window.onafterprint=()=>{if($('app').dataset.proof!=='yes')$('printed').replaceChildren()};
  $('print').onclick=()=>window.print();
  $('export').onclick=async e=>{
   let el=e.target;el.disabled=true;$('app').inert=true;
