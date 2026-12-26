@@ -148,6 +148,7 @@ td button{padding:0;border:none}
 <button id="request">सदस्यत्वासाठी विनंती करा</button><button id="refreshAccess">स्थिती पुन्हा तपासा</button>
 <div id="requestStatus" role="status"></div></section><div id="catalog"><article><h3>शाळा व नियोजन</h3><p>शाळेची माहिती, मेनू आणि धान्याचे प्रमाण</p><div>मुख्य पटल</div><div>मार्गदर्शन</div><div>सेटिंग</div><div>मेनू वेळापत्रक</div><div>प्रमाण</div></article><article><h3>दैनंदिन नोंदी</h3><p>३१ मार्चची शिल्लक, मासिक उपस्थिती आणि पुरवठा</p><div>उपस्थिती</div><div>पुरवठा पावती</div><div>आवक नोंद</div></article><article><h3>साठा व खर्च</h3><p>दोन्ही गटांचे दैनंदिन आणि वार्षिक हिशेब</p><div>दैनंदिन इ.१-५</div><div>दैनंदिन इ.६-८</div><div>आवक इ.१-५</div><div>आवक इ.६-८</div><div>धान्यादी वार्षिक इ.१-५</div><div>धान्यादी वार्षिक इ.६-८</div><div>तांदूळ वार्षिक इ.१-५</div><div>तांदूळ वार्षिक इ.६-८</div><div>उपयोगिता इ.१-५</div><div>उपयोगिता इ.६-८</div></article><article><h3>मासिक अहवाल</h3><p>A4 प्रिंट, PDF आणि Excel</p><div>प्रपत्र ब इ.१-५</div><div>प्रपत्र ब इ.६-८</div><div>नोंदवही-१ इ.१-५</div><div>नोंदवही-१ इ.६-८</div><div>नोंदवही-२ इ.१-५</div><div>नोंदवही-२ इ.६-८</div></article></div></div>
 <main hidden id="app">
+<div id="validUntil" style="background:#e2f6ef;color:#075b53;padding:9px 16px;border-radius:10px;font-weight:600" class="dash"></div>
 <section id="savebar" hidden><span id="saveinfo" role="status"></span><button id="retry" hidden>पुन्हा जतन करा</button><button id="safeCopy">अहवाल डाउनलोड करा</button></section>
 <div class="dash" id="opening"><div><b>३१ मार्च २०२६ ची अखेरची शिल्लक</b><br><small>१ एप्रिल २०२६ चा प्रारंभिक साठा • <span id="stockCount"></span></small></div><button class="primary" id="openStock">शिल्लक भरा / तपासा</button></div>
 <nav><button id="home">मुख्य पटल</button><select id="sheets" aria-label="सर्व शीट्स"></select><button data-to="2">सेटिंग</button><button data-to="3">उपस्थिती</button><button data-to="4">पुरवठा पावती</button><button data-to="5">आवक नोंद</button><button data-to="18">प्रपत्र ब</button></nav>
@@ -201,21 +202,39 @@ function lock(text){
  el('preview').hidden=true;message(text)
 }
 function valid(p){return p?.active===true && p.expiresAt?.toMillis?.()>Date.now()}
+function localExpiry(p){
+ return new Intl.DateTimeFormat('mr-IN',{dateStyle:'long',timeStyle:'short',timeZone:'Asia/Kolkata'}).format(p.expiresAt.toMillis())
+}
 function arm(p){
  clearTimeout(expiry);
  if(!valid(p)){lock('सदस्यत्व तपासत आहोत…');location.reload();return}
+ el('validUntil').textContent='सदस्यत्व सक्रिय • मुदत संपेल — '+localExpiry(p)+' (भारतीय वेळ)';
  expiry=setTimeout(()=>arm(p),Math.min(86400000,p.expiresAt.toMillis()-Date.now()))
 }
 el('refreshAccess').onclick=()=>location.reload();
-function preview(uid,text){
+async function preview(uid,text,p,failed=false){
  if(auth.currentUser?.uid!==uid)return;
  el('preview').hidden=false;message(text);
  const button=el('request'),status=el('requestStatus');
- button.onclick=async()=>{
+ button.disabled=true;
+ if(failed){status.textContent='पडताळणी पूर्ण होईपर्यंत नवीन विनंती थांबवली आहे.';return}
+ const ref=doc(db,'pmPoshanRequests',uid);
+ const pending='₹२९९ वार्षिक सदस्यत्वाची विनंती मंजुरीच्या प्रतीक्षेत आहे. विनंती केल्याने पैसे कापले जात नाहीत.';
+ try{
+  const previous=(await getDocFromServer(ref)).data();
   if(auth.currentUser?.uid!==uid)return;
+  if(previous?.status==='pending'){status.textContent=pending;return}
+  if(p?.expiresAt?.toMillis?.()<=Date.now()){
+   button.textContent='सदस्यत्वाचे नूतनीकरण करा';
+   status.textContent='मुदत संपली — '+localExpiry(p)+' (भारतीय वेळ).'
+  }
+  if(previous?.status==='declined')status.textContent='मागील विनंती मंजूर झाली नाही. पुन्हा विनंती करू शकता.'
+  button.disabled=false
+ }catch{status.textContent='मागील विनंतीची स्थिती मिळाली नाही. पुन्हा तपासा.';return}
+ button.onclick=async()=>{
+  if(button.disabled||auth.currentUser?.uid!==uid)return;
   button.disabled=true;
   try{
-   const ref=doc(db,'pmPoshanRequests',uid);
    await runTransaction(db,async tx=>{
     const prev=await tx.get(ref);
     if(prev.data()?.status!=='pending')tx.set(ref,{status:'pending',amountINR:299,months:12,requestedAt:serverTimestamp()})
@@ -231,7 +250,7 @@ onAuthStateChanged(auth,async user=>{
  const pass=doc(db,'pmPoshanSubscriptions',uid);
  try{
   const p=(await getDocFromServer(pass)).data();
-  if(!valid(p))return preview(uid,'पूर्ण वापरासाठी सदस्यत्व घ्या किंवा नूतनीकरण करा.');
+  if(!valid(p))return preview(uid,'पूर्ण वापरासाठी सदस्यत्व घ्या किंवा नूतनीकरण करा.',p);
   const ref=doc(db,'users',uid,'pmPoshan','workbook2026');
   const [snap,template]=await Promise.all([getDocFromServer(ref),getDocFromServer(doc(db,'pmPoshanTemplates','year2026'))]);
   if(auth.currentUser?.uid!==uid||!valid(p))return preview(uid,'सदस्यत्व पुन्हा तपासा.');
