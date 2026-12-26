@@ -113,19 +113,31 @@ async function exportReports(book){
    if(sh.hiddenRows.has(y)||([8,9].includes(j+8)&&y>4&&!sh.cells['A'+y]?.val))continue;
    row++;
    const special=sh.formB&&[3,7,48].includes(y);
-   xml+='<row r="'+row+'" ht="'+(special?(y===48?65:26):heights[y]||18)+'" customHeight="1">';
+   let height=special?(y===48?65:26):heights[y]||18;
+   const receipts=sh.formB&&[14,15].includes(y)&&sh.cells['D'+y]?.val;
+   const lines=[];
+   if(receipts){
+    const limit=Math.floor(widths.slice(3).reduce((a,b)=>a+b,0)*.92);
+    for(const entry of String(receipts).split(/\s*\|\s*/)){
+     const joined=lines.at(-1)+' | '+entry;
+     if(lines.length&&joined.length<=limit)lines[lines.length-1]=joined;
+     else lines.push(entry)
+    }
+    height=Math.min(409,Math.max(height,8+18*lines.reduce((n,l)=>n+Math.ceil(l.length/limit),0)))
+   }
+   xml+='<row r="'+row+'" ht="'+height+'" customHeight="1">';
    function cell(x,v,s,w=1,h=1){
     const ref=letter(x)+row;
     if(w>1||h>1)merge.push('<mergeCell ref="'+ref+':'+letter(x+w-1)+(row+h-1)+'"/>');
     xml+='<c r="'+ref+'" s="'+s+'"'+(v==null||v===''?'/>':typeof v==='number'?'><v>'+v+'</v></c>':' t="inlineStr"><is><t xml:space="preserve">'+esc(v)+'</t></is></c>')
    }
    if(special){
-    if(y===3){cell(1,labels[0],style,7);cell(8,labels[1],style,4)}
+    if(y===3){const split=labels[1].length>32?6:7;cell(1,labels[0],style,split);cell(split+1,labels[1],style,11-split)}
     if(y===7){cell(1,labels[2],style,5);cell(6,labels[3],style,3);cell(9,labels[4],style,3)}
     if(y===48){cell(1,sh.cells.A48.v,style+2,4);cell(7,signatureLabel(sh),style+1,5)}
    }else for(let x=1;x<=sh.width;x++){
     let k=letter(x)+y,c=sh.cells[k];if(!c||sh.skip.has(k)||formSpace(sh,x,y))continue;
-    cell(x,c.f?c.val:c.v,+c.el.getAttribute('s'),Math.min(c.w||1,sh.width-x+1),c.h||1)
+    cell(x,receipts&&x===4?lines.join('\n'):c.f?c.val:c.v,+c.el.getAttribute('s'),Math.min(c.w||1,sh.width-x+1),c.h||1)
    }
    xml+='</row>'
   }
