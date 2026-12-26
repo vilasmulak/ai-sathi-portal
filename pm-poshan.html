@@ -144,7 +144,7 @@ td button{padding:0;border:none}
 #requestStatus{width:100%}
 </style>
 <div id="preview" hidden><section><div style="flex:1 1 400px"><h2>पोषण आहार • २४ विभागांची झलक</h2>
-<p>नोंदी भरणे, गणना, अहवाल डाउनलोड आणि प्रिंट यांसाठी सक्रिय पोषण आहार सदस्यत्व आवश्यक आहे.</p></div>
+<p style="font-size:21px;color:#ffdc88"><strong>वार्षिक सदस्यत्व ₹२९९</strong> · मंजुरीपासून १२ महिने</p><p>नोंदी भरणे, गणना, अहवाल डाउनलोड आणि प्रिंट यांसाठी सक्रिय पोषण आहार सदस्यत्व आवश्यक आहे.</p></div>
 <button id="request">सदस्यत्वासाठी विनंती करा</button><button id="refreshAccess">स्थिती पुन्हा तपासा</button>
 <div id="requestStatus" role="status"></div></section><div id="catalog"><article><h3>शाळा व नियोजन</h3><p>शाळेची माहिती, मेनू आणि धान्याचे प्रमाण</p><div>मुख्य पटल</div><div>मार्गदर्शन</div><div>सेटिंग</div><div>मेनू वेळापत्रक</div><div>प्रमाण</div></article><article><h3>दैनंदिन नोंदी</h3><p>३१ मार्चची शिल्लक, मासिक उपस्थिती आणि पुरवठा</p><div>उपस्थिती</div><div>पुरवठा पावती</div><div>आवक नोंद</div></article><article><h3>साठा व खर्च</h3><p>दोन्ही गटांचे दैनंदिन आणि वार्षिक हिशेब</p><div>दैनंदिन इ.१-५</div><div>दैनंदिन इ.६-८</div><div>आवक इ.१-५</div><div>आवक इ.६-८</div><div>धान्यादी वार्षिक इ.१-५</div><div>धान्यादी वार्षिक इ.६-८</div><div>तांदूळ वार्षिक इ.१-५</div><div>तांदूळ वार्षिक इ.६-८</div><div>उपयोगिता इ.१-५</div><div>उपयोगिता इ.६-८</div></article><article><h3>मासिक अहवाल</h3><p>A4 प्रिंट, PDF आणि Excel</p><div>प्रपत्र ब इ.१-५</div><div>प्रपत्र ब इ.६-८</div><div>नोंदवही-१ इ.१-५</div><div>नोंदवही-१ इ.६-८</div><div>नोंदवही-२ इ.१-५</div><div>नोंदवही-२ इ.६-८</div></article></div></div>
 <main hidden id="app">
@@ -218,9 +218,9 @@ function preview(uid,text){
    const ref=doc(db,'pmPoshanRequests',uid);
    await runTransaction(db,async tx=>{
     const prev=await tx.get(ref);
-    if(prev.data()?.status!=='pending')tx.set(ref,{status:'pending',requestedAt:serverTimestamp()})
+    if(prev.data()?.status!=='pending')tx.set(ref,{status:'pending',amountINR:299,months:12,requestedAt:serverTimestamp()})
    });
-   status.textContent='विनंती नोंदवली आहे. सदस्यत्व मंजूर झाल्यावर स्थिती पुन्हा तपासा.'
+   status.textContent='₹२९९ वार्षिक सदस्यत्वाची विनंती नोंदवली आहे. या विनंतीमुळे पैसे कापले जात नाहीत. सदस्यत्व मंजूर झाल्यावर स्थिती पुन्हा तपासा.'
   }catch{button.disabled=false;status.textContent='विनंती नोंदवता आली नाही. कृपया पुन्हा प्रयत्न करा.'}
  }
 }
