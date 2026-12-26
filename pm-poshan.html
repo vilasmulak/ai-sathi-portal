@@ -68,9 +68,9 @@ nav [aria-pressed=true],#app[data-home=yes] #home,#print{background:#0b5b55;colo
 #pane .lead,.fixed td{background:#103f49}
 #pane td input,#pane td select{border:1px solid #ecd79a}
 #actions{padding:12px;background:white;border:1px solid #dbe6e4;border-radius:12px}
-#legacy{margin-left:auto;color:#28625c;font-size:14px}
+
 @media(max-width:1000px){#groups{grid-template-columns:1fr 1fr}.entry{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px}.entry h3{grid-column:1/-1;margin-bottom:0}#hero svg{display:none}#stats{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:650px){#groups{grid-template-columns:1fr}#hero{display:block;padding:18px}#hero label{display:block;margin-top:12px}#hero select{width:100%}#stats{grid-template-columns:1fr 1fr;gap:8px}#stats div{padding:10px}#stats div:last-child{grid-column:1/-1}#stats strong{font-size:21px}nav,#actions{gap:6px}#actions>*{flex:1 auto;text-align:center}.group{padding:13px}.entry button{font-size:14px}#legacy{margin:0}}
+@media(max-width:650px){#groups{grid-template-columns:1fr}#hero{display:block;padding:18px}#hero label{display:block;margin-top:12px}#hero select{width:100%}#stats{grid-template-columns:1fr 1fr;gap:8px}#stats div{padding:10px}#stats div:last-child{grid-column:1/-1}#stats strong{font-size:21px}nav,#actions{gap:6px}#actions>*{flex:1 auto;text-align:center}.group{padding:13px}.entry button{font-size:14px}}
 }
 @media print{
 .dash,#actions,#sheetbar{display:none!important}
@@ -179,9 +179,9 @@ td button{padding:0;border:none}
 <section id="alignbar" hidden><span id="compare"></span><button id="useMonth">आढाव्याचा महिना वापरा</button></section>
 <section id="proofbar" hidden><button id="proof" aria-pressed="false">छपाईपूर्वी पहा</button><button id="zoom" hidden>मोठे पहा</button><b id="proofname"></b></section>
 <div id="printed"></div><div id="pane"></div>
-<section id="actions"><button class="primary" id="export">सर्व १६ अहवाल (.xlsx)</button><label class="file">मूळ Excel आयात<input type="file" hidden id="import" accept=".xlsx"></label><button class="primary" hidden id="pdf">A4 PDF डाउनलोड</button><button id="print">प्रिंट / PDF</button><button data-to="1">मार्गदर्शन</button><a id="legacy" href="pm-poshan-legacy.html">जुन्या नोंदी उघडा</a></section>
+<section id="actions"><button class="primary" id="export">सर्व १६ अहवाल (.xlsx)</button><label class="file">मूळ Excel आयात<input type="file" hidden id="import" accept=".xlsx"></label><button class="primary" hidden id="pdf">A4 PDF डाउनलोड</button><button id="print">प्रिंट / PDF</button><button data-to="1">मार्गदर्शन</button></section>
 <section><button id="checkBrowser">ब्राउझर तपासणी</button><small>शाळेच्या नोंदी न बदलता नमुना गणना, PDF, Excel आणि स्थानिक जतन तपासा.</small><div role="status" hidden id="checkResults" style="white-space:pre-line;width:100%;background:white;border-radius:12px;padding:16px;line-height:1.9"></div></section>
-<small>डाउनलोडमध्ये फक्त अहवाल मिळतात. त्यातून नोंदी पुन्हा आयात करता येत नाहीत. • नोंदी आपोआप जतन होतात. जुन्या प्रणालीतील नोंदी स्वतंत्र आहेत. अधिकृत वापरापूर्वी दर आणि नोंदी तपासा.</small>
+<small>डाउनलोडमध्ये फक्त अहवाल मिळतात. त्यातून नोंदी पुन्हा आयात करता येत नाहीत. • नोंदी आपोआप जतन होतात. अधिकृत वापरापूर्वी दर आणि नोंदी तपासा.</small>
 </main>
 <script src="pm-poshan/calc.js"></script><script src="pm-poshan/book.js"></script><script src="pm-poshan/pdf.js"></script><script src="pm-poshan/ui.js"></script>
 <script type="module">
