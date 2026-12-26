@@ -133,6 +133,20 @@ td button{padding:0;border:none}
 </style><style id="paper"></style>
 <header><div>AI साथी &nbsp; / &nbsp; शिक्षण &nbsp; · &nbsp; सन २०२६-२७<h1>प्रधानमंत्री पोषण शक्ती योजना 1.0</h1></div><a href="education.html">← शिक्षण विभाग</a></header>
 <div id="msg" role="status">प्रवेश तपासत आहोत…</div>
+<style>
+#preview{max-width:1180px;margin:20px auto;padding:0 16px}
+#preview section{background:#104c48;color:white;border-radius:16px;padding:22px}
+#preview h2,#preview h3{margin:0}#preview p{margin:6px 0 14px}
+#catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(248px,100%),1fr));gap:14px;margin-top:16px}
+#catalog article{background:white;padding:18px;border:1px solid #d0e2df;border-radius:15px}
+#catalog h3{color:#11665d}#catalog article div{padding:7px 0;border-top:1px solid #e6edee}
+#preview button{background:white;color:#124e48}#preview #request{background:#ffdc88;color:#392d10}
+#requestStatus{width:100%}
+</style>
+<div id="preview" hidden><section><div style="flex:1 1 400px"><h2>पोषण आहार • २४ विभागांची झलक</h2>
+<p>नोंदी भरणे, गणना, अहवाल डाउनलोड आणि प्रिंट यांसाठी सक्रिय पोषण आहार सदस्यत्व आवश्यक आहे.</p></div>
+<button id="request">सदस्यत्वासाठी विनंती करा</button><button id="refreshAccess">स्थिती पुन्हा तपासा</button>
+<div id="requestStatus" role="status"></div></section><div id="catalog"><article><h3>शाळा व नियोजन</h3><p>शाळेची माहिती, मेनू आणि धान्याचे प्रमाण</p><div>मुख्य पटल</div><div>मार्गदर्शन</div><div>सेटिंग</div><div>मेनू वेळापत्रक</div><div>प्रमाण</div></article><article><h3>दैनंदिन नोंदी</h3><p>३१ मार्चची शिल्लक, मासिक उपस्थिती आणि पुरवठा</p><div>उपस्थिती</div><div>पुरवठा पावती</div><div>आवक नोंद</div></article><article><h3>साठा व खर्च</h3><p>दोन्ही गटांचे दैनंदिन आणि वार्षिक हिशेब</p><div>दैनंदिन इ.१-५</div><div>दैनंदिन इ.६-८</div><div>आवक इ.१-५</div><div>आवक इ.६-८</div><div>धान्यादी वार्षिक इ.१-५</div><div>धान्यादी वार्षिक इ.६-८</div><div>तांदूळ वार्षिक इ.१-५</div><div>तांदूळ वार्षिक इ.६-८</div><div>उपयोगिता इ.१-५</div><div>उपयोगिता इ.६-८</div></article><article><h3>मासिक अहवाल</h3><p>A4 प्रिंट, PDF आणि Excel</p><div>प्रपत्र ब इ.१-५</div><div>प्रपत्र ब इ.६-८</div><div>नोंदवही-१ इ.१-५</div><div>नोंदवही-१ इ.६-८</div><div>नोंदवही-२ इ.१-५</div><div>नोंदवही-२ इ.६-८</div></article></div></div>
 <main hidden id="app">
 <section id="savebar" hidden><span id="saveinfo" role="status"></span><button id="retry" hidden>पुन्हा जतन करा</button><button id="safeCopy">अहवाल डाउनलोड करा</button></section>
 <div class="dash" id="opening"><div><b>३१ मार्च २०२६ ची अखेरची शिल्लक</b><br><small>१ एप्रिल २०२६ चा प्रारंभिक साठा • <span id="stockCount"></span></small></div><button class="primary" id="openStock">शिल्लक भरा / तपासा</button></div>
@@ -164,7 +178,7 @@ td button{padding:0;border:none}
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import {getAuth,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
-import {getFirestore,doc,getDoc,runTransaction} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+import {getFirestore,doc,getDocFromServer,runTransaction,serverTimestamp,onSnapshot} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 const fb=initializeApp({
   apiKey: "AIzaSyAUh6tmbyQ3qvPHcCAvAVQSZGF-_k3cwDc",
   authDomain: "ai-sathi-portal.firebaseapp.com",
@@ -178,21 +192,67 @@ const fb=initializeApp({
 let active,timer;
 function reset(){clearTimeout(timer);timer=setTimeout(()=>signOut(auth),900000)}
 for(let e of ['keydown','pointerdown','scroll','input'])document.addEventListener(e,reset,true);
-onAuthStateChanged(auth,async user=>{
- if(!user||active&&active!==user.uid){document.getElementById('app').hidden=true;location.replace('login.html?next=pm-poshan.html');return}
- if(active)return;
- active=user.uid;reset();
- try{
-  const ref=doc(db,'users',active,'pmPoshan','workbook2026'),snap=await getDoc(ref);
-  let rev=snap.data()?.rev||0;
-  await start(await (await fetch('pm-poshan/blank.xlsx')).arrayBuffer(),snap.data()?.data,async data=>{
-   if(auth.currentUser?.uid!==active)throw Error();
+const el=id=>document.getElementById(id);
+let expiry,unwatch,allowed=false;
+function lock(text){
+ allowed=false;clearTimeout(expiry);unwatch?.();
+ el('app').hidden=true;el('app').inert=true;
+ document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+ el('preview').hidden=true;message(text)
+}
+function valid(p){return p?.active===true && p.expiresAt?.toMillis?.()>Date.now()}
+function arm(p){
+ clearTimeout(expiry);
+ if(!valid(p)){lock('सदस्यत्व तपासत आहोत…');location.reload();return}
+ expiry=setTimeout(()=>arm(p),Math.min(86400000,p.expiresAt.toMillis()-Date.now()))
+}
+el('refreshAccess').onclick=()=>location.reload();
+function preview(uid,text){
+ if(auth.currentUser?.uid!==uid)return;
+ el('preview').hidden=false;message(text);
+ const button=el('request'),status=el('requestStatus');
+ button.onclick=async()=>{
+  if(auth.currentUser?.uid!==uid)return;
+  button.disabled=true;
+  try{
+   const ref=doc(db,'pmPoshanRequests',uid);
    await runTransaction(db,async tx=>{
+    const prev=await tx.get(ref);
+    if(prev.data()?.status!=='pending')tx.set(ref,{status:'pending',requestedAt:serverTimestamp()})
+   });
+   status.textContent='विनंती नोंदवली आहे. सदस्यत्व मंजूर झाल्यावर स्थिती पुन्हा तपासा.'
+  }catch{button.disabled=false;status.textContent='विनंती नोंदवता आली नाही. कृपया पुन्हा प्रयत्न करा.'}
+ }
+}
+onAuthStateChanged(auth,async user=>{
+ if(!user||active&&active!==user.uid){lock('लॉगिन आवश्यक आहे.');location.replace('login.html?next=pm-poshan.html');return}
+ if(active)return;
+ const uid=active=user.uid;reset();
+ const pass=doc(db,'pmPoshanSubscriptions',uid);
+ try{
+  const p=(await getDocFromServer(pass)).data();
+  if(!valid(p))return preview(uid,'पूर्ण वापरासाठी सदस्यत्व घ्या किंवा नूतनीकरण करा.');
+  const ref=doc(db,'users',uid,'pmPoshan','workbook2026');
+  const [snap,template]=await Promise.all([getDocFromServer(ref),getDocFromServer(doc(db,'pmPoshanTemplates','year2026'))]);
+  if(auth.currentUser?.uid!==uid||!valid(p))return preview(uid,'सदस्यत्व पुन्हा तपासा.');
+  const bytes=template.data()?.workbook?.toUint8Array();
+  if(!bytes)throw Error('template');
+  allowed=true;arm(p);
+  unwatch=onSnapshot(pass,s=>{
+   if(s.metadata.fromCache)return;
+   if(!valid(s.data())){lock('सदस्यत्व संपले आहे.');location.reload()}else arm(s.data())
+  },()=>lock('सदस्यत्व तपासता आले नाही. पान पुन्हा उघडा.'));
+  let rev=snap.data()?.rev||0;
+  await start(bytes.slice().buffer,snap.data()?.data,async data=>{
+   if(!allowed||auth.currentUser?.uid!==uid)throw Error();
+   await runTransaction(db,async tx=>{
+    if(!valid((await tx.get(pass)).data()))throw Error('membership');
     const prev=await tx.get(ref);
     if((prev.data()?.rev||0)!==rev)throw Error('revision-conflict');
     tx.set(ref,{rev:rev+1,data})
    });rev++
-  })
- }catch(e){console.error(e);message('फाईल किंवा खात्याचा डेटा उघडला नाही. इंटरनेट आणि Firestore प्रवेश तपासा.')}
+  });
+  if(!allowed||auth.currentUser?.uid!==uid)lock('प्रवेश बंद आहे.')
+ }catch(e){console.error(e);lock('पडताळणी अपूर्ण');preview(uid,'सदस्यत्व किंवा डेटा तपासता आला नाही. स्थिती पुन्हा तपासा.')}
 })
 </script></html>
