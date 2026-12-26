@@ -145,7 +145,14 @@ td button{padding:0;border:none}
 </style>
 <div id="preview" hidden><section><div style="flex:1 1 400px"><h2>पोषण आहार • २४ विभागांची झलक</h2>
 <p style="font-size:21px;color:#ffdc88"><strong>वार्षिक सदस्यत्व ₹२९९</strong> · मंजुरीपासून १२ महिने</p><p>नोंदी भरणे, गणना, अहवाल डाउनलोड आणि प्रिंट यांसाठी सक्रिय पोषण आहार सदस्यत्व आवश्यक आहे.</p></div>
-<button id="request">सदस्यत्वासाठी विनंती करा</button><button id="refreshAccess">स्थिती पुन्हा तपासा</button>
+<div id="payPanel" hidden style="width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:18px">
+<img width="212" height="212" alt="₹२९९ भरण्यासाठी UPI QR कोड" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAagAAAGoAQAAAAA7yUxtAAADcElEQVR4nO1c0W7cMAwjh/v/X+YeJMpOb9iAoosdn9IizeVC1IIgmaLlUPjG8es7oEY1qlGNalSjfgz1AgDGtQiIAgUQkL8RBVB+6uYRNmo+XgDCByAAQYQoiqAoKP6Amp56gF2nosJfDqf0GXwzgioibnrqAXZ9BEqQBBIEJEEgIIKonLl4hI2aP9A5ESJJJ0FC/AvqzhF+PCrzofJMSoxpTAApEDl7YcqU+9t1KgqS7Ab942cA9rfrVBT15VMweIeV+QdxeW5/u05FRXw5xCrtjZCLZyCfO76WophVsYvjDCYqpq74RfJEmdDvb9epKOfDSoM+J5lPZ2bRnN57gF2nol6+sKQR1bEVKPsppjJ5HtvfrqNRHL6Rsgpj+A5FOcJbaj1qF9SQB0URoErxhTyjseNrKSr4hswnIhnmBaGS6tNtC0bYqHcUhRFfBCAWZ0xXYsqVj7HrUFSEj52WQhSSbKTiq/y68+FSVKxXJp9AZsH4lKw+0yUBlNv2t+tUVPB5jgnKLsl74b0slCny9hE2aj7SNy6ER3mcxRZN6Dk7c3+7TkUNfggM/ndd8cr+AIyCeX+7TkV5/csqYWbAWqi0dJiX7H6AHVCsU/qJTEdZ0pCpfvP5DVCqEwmFsOHkGMIUMcLuOXadhxr9URFjxQaTCVroxSjRbh5ho95Qyn4oAKNpTSXw0vdkFvIQuw5EuV/UulNQeVnsYIkcbhq9fYSNmo+ql8f6pEDBNyormuR3/bUeRVBgKU6w/pSCIsl8pPXDLVCKxkMx17x8EALLSRFjzeeXopwPSyocNHDatRISVckgD7DrcBQBL2+Fa5CbUwB4VpPY9dcmKOUKZQq6yqV/ZTlGiOHD1uc3QVFRIk9bh0KWgtumpj0qD7LrSJSs9ipnLlda2fw7+GL3R61FDWoxWkNHO2+tN9Pqfc9fa1HuB2BlQpnGR1TR65bxZc9fa1F8q7emLo7Rne2O3+4/XIy6vB8gJ6hMg6FKUQ4ub967eYSNmo/r+wGSstMq/awoDmc+wa5TUV/eDxD1luj1r9A96E3nrR+uRr3+dNNt2VCuXY4ut46vjVAaXVDTHr5cqYxXBiwe4cejLu8HADA6NaZFMFhZNDPZ365TUd4PC7i4klNhbfwqHlKf97frVNT1/QD/9381qlGNalSjGvVTqN+T8NNHJF0qQwAAAABJRU5ErkJggg==">
+<div style="flex:1 1 250px"><strong>Nila Vilas Mulak</strong> · 9420474977-2@axl
+<p>QR स्कॅन करा किंवा मोबाईलवर खालील बटण वापरा. नाव आणि रक्कम तपासून एकदाच पैसे भरा.</p>
+<a id="upi" href="upi://pay?pa=9420474977-2%40axl&amp;pn=Nila%20Vilas%20Mulak&amp;am=299.00&amp;cu=INR&amp;tn=AI%20Sathi%20Poshan%20Annual" style="display:inline-block;background:#ffdc88;color:#34290d;border-radius:10px;padding:10px 16px;font-weight:bold">UPI ने ₹२९९ भरा</a>
+<p>आधीच पैसे भरले असल्यास पुन्हा भरू नका. यशस्वी व्यवहाराच्या पावतीवरील UTR नोंदवा. PIN किंवा OTP देऊ नका.</p>
+<label>१२ अंकी UTR <input id="utr" inputmode="numeric" autocomplete="off" style="width:155px;font:inherit;padding:8px"></label>
+<button id="request">पडताळणीसाठी पाठवा</button></div></div><button id="refreshAccess">स्थिती पुन्हा तपासा</button>
 <div id="requestStatus" role="status"></div></section><div id="catalog"><article><h3>शाळा व नियोजन</h3><p>शाळेची माहिती, मेनू आणि धान्याचे प्रमाण</p><div>मुख्य पटल</div><div>मार्गदर्शन</div><div>सेटिंग</div><div>मेनू वेळापत्रक</div><div>प्रमाण</div></article><article><h3>दैनंदिन नोंदी</h3><p>३१ मार्चची शिल्लक, मासिक उपस्थिती आणि पुरवठा</p><div>उपस्थिती</div><div>पुरवठा पावती</div><div>आवक नोंद</div></article><article><h3>साठा व खर्च</h3><p>दोन्ही गटांचे दैनंदिन आणि वार्षिक हिशेब</p><div>दैनंदिन इ.१-५</div><div>दैनंदिन इ.६-८</div><div>आवक इ.१-५</div><div>आवक इ.६-८</div><div>धान्यादी वार्षिक इ.१-५</div><div>धान्यादी वार्षिक इ.६-८</div><div>तांदूळ वार्षिक इ.१-५</div><div>तांदूळ वार्षिक इ.६-८</div><div>उपयोगिता इ.१-५</div><div>उपयोगिता इ.६-८</div></article><article><h3>मासिक अहवाल</h3><p>A4 प्रिंट, PDF आणि Excel</p><div>प्रपत्र ब इ.१-५</div><div>प्रपत्र ब इ.६-८</div><div>नोंदवही-१ इ.१-५</div><div>नोंदवही-१ इ.६-८</div><div>नोंदवही-२ इ.१-५</div><div>नोंदवही-२ इ.६-८</div></article></div></div>
 <main hidden id="app">
 <div id="validUntil" style="background:#e2f6ef;color:#075b53;padding:9px 16px;border-radius:10px;font-weight:600" class="dash"></div>
@@ -219,27 +226,29 @@ async function preview(uid,text,p,failed=false){
  button.disabled=true;
  if(failed){status.textContent='पडताळणी पूर्ण होईपर्यंत नवीन विनंती थांबवली आहे.';return}
  const ref=doc(db,'pmPoshanRequests',uid);
- const pending='₹२९९ वार्षिक सदस्यत्वाची विनंती मंजुरीच्या प्रतीक्षेत आहे. विनंती केल्याने पैसे कापले जात नाहीत.';
+ const pending='₹२९९ वार्षिक सदस्यत्वाची विनंती पडताळणीसाठी नोंदवली आहे. पुन्हा पैसे भरू नका. मंजुरीनंतर स्थिती पुन्हा तपासा.';
  try{
   const previous=(await getDocFromServer(ref)).data();
   if(auth.currentUser?.uid!==uid)return;
   if(previous?.status==='pending'){status.textContent=pending;return}
   if(p?.expiresAt?.toMillis?.()<=Date.now()){
-   button.textContent='सदस्यत्वाचे नूतनीकरण करा';
+   button.textContent='नूतनीकरणासाठी UTR पाठवा';
    status.textContent='मुदत संपली — '+localExpiry(p)+' (भारतीय वेळ).'
   }
   if(previous?.status==='declined')status.textContent='मागील विनंती मंजूर झाली नाही. पुन्हा विनंती करू शकता.'
-  button.disabled=false
+  el('payPanel').hidden=false;button.disabled=false
  }catch{status.textContent='मागील विनंतीची स्थिती मिळाली नाही. पुन्हा तपासा.';return}
  button.onclick=async()=>{
   if(button.disabled||auth.currentUser?.uid!==uid)return;
+  const utr=String(el('utr').value||'').trim().replace(/[०-९]/g,d=>d.charCodeAt(0)-2406);
+  if(!/^[0-9]{12}$/.test(utr)){status.textContent='पावतीवरील १२ अंकी UTR तपासा.';return}
   button.disabled=true;
   try{
    await runTransaction(db,async tx=>{
     const prev=await tx.get(ref);
-    if(prev.data()?.status!=='pending')tx.set(ref,{status:'pending',amountINR:299,months:12,requestedAt:serverTimestamp()})
+    if(prev.data()?.status!=='pending')tx.set(ref,{utr,status:'pending',amountINR:299,months:12,requestedAt:serverTimestamp()})
    });
-   status.textContent='₹२९९ वार्षिक सदस्यत्वाची विनंती नोंदवली आहे. या विनंतीमुळे पैसे कापले जात नाहीत. सदस्यत्व मंजूर झाल्यावर स्थिती पुन्हा तपासा.'
+   el('payPanel').hidden=true;el('utr').value='';status.textContent=pending
   }catch{button.disabled=false;status.textContent='विनंती नोंदवता आली नाही. कृपया पुन्हा प्रयत्न करा.'}
  }
 }
