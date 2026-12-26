@@ -431,11 +431,12 @@ async function start(buf,initial,persist){
    verify(sample[8].cells.L5.val===7.1&&sample[9].cells.L5.val===5.7&&sample[18].cells.D9.val===71&&sample[19].cells.D9.val===38);
    log('✓ दोन्ही गटांची उपस्थिती व तांदळाची गणना');
    stage='PDF तयार करणे';
-   for(let i=18;i<24;i++){
+   for(let i=8;i<24;i++){
     const sh=sample[i];sh.skip=b[i].skip;
     for(const c of Object.values(sh.cells)){
      const ref=b[i].cells[c.key];c.w=ref.w;c.h=ref.h
     }
+    if(i<18)continue;
     const pdf=await monthlyPDF(sh,display);
     verify(pdf.size>30000&&await pdf.slice(0,5).text()==='%PDF-');
     await new Promise(r=>setTimeout(r,15))
