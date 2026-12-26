@@ -130,7 +130,7 @@
     <div class="logo">🤖</div>
     <h1>AI साथी</h1>
     <p class="subtitle">
-      शिक्षण विभाग आणि PM POSHAN<br>
+      शिक्षण विभाग • सर्व शैक्षणिक सेवा<br>
       आपल्या खात्याद्वारे लॉगिन करा
     </p>
 
@@ -243,14 +243,14 @@
       const params = new URLSearchParams(window.location.search);
       const next = params.get("next");
 
-      if (next === "cce.html") {
-        return "cce.html";
+      if (next === "cce.html" || next === "cce.html?v=2") {
+        return "cce.html?v=2";
       }
       if (next === "pm-poshan.html") {
         return "pm-poshan.html";
       }
 
-      return "education-dashboard.html";
+      return "education.html";
     }
 
     document.getElementById("loginForm").addEventListener(
@@ -318,3 +318,4 @@ await auth.signInWithEmailAndPassword(email, password);
   </script>
 </body>
 </html>
+
