@@ -74,73 +74,57 @@ function formIdentity(sh){
  return ['शाळेचे नाव: '+get('D3'),'केंद्र शाळा: '+get('D4'),'तालुका / जिल्हा: '+get('D5').replace(/^\/$/,''),'मोबाईल क्र.: '+get('D6'),'महिना: '+sh.cells.D7.v]
 }
 // Preserve the D7 validation and every calculation reference. Change only the exported layout.
-function compactFormExport(sh,style){
- const make=(p,n)=>p.ownerDocument.createElementNS(p.namespaceURI,n);
- const merges=tags(sh.doc,'mergeCells')[0],refs=tags(merges,'mergeCell');
- const prev=refs.find(e=>e.getAttribute('ref')==='D7:G7');
- if(prev){
-  prev.setAttribute('ref','D7:E7');
-  const group=make(merges,'mergeCell');group.setAttribute('ref','F7:K7');merges.append(group);
-  const centre=make(merges,'mergeCell');centre.setAttribute('ref','H3:K3');merges.append(centre);
-  for(const area of ['A48:D48','G48:K48']){const m=make(merges,'mergeCell');m.setAttribute('ref',area);merges.append(m)}
-  merges.setAttribute('count',String(refs.length+4))
- }
- for(let row of tags(sh.doc,'row')){
-  const y=+row.getAttribute('r');
-  if(sh.hiddenRows.has(y))row.setAttribute('hidden','1');
-  if(y===48){
-   row.setAttribute('ht','65');row.setAttribute('customHeight','1');
-   if(!sh.cells.G48){const el=make(row,'c');el.setAttribute('r','G48');row.append(el);sh.cells.G48={el}}
-  }
-  if(y===3&&!sh.cells.H3){
-   const el=make(row,'c');el.setAttribute('r','H3');row.append(el);sh.cells.H3={el}
-  }
-  if(y===3||y===7){row.setAttribute('ht','25');row.setAttribute('customHeight','1')}
- }
- const labels=formIdentity(sh);
- function put(k,f,text){
-  let el=sh.cells[k].el;
-  const formula=make(el,'f'),value=make(el,'v');
-  formula.textContent=f;value.textContent=text;
-  el.replaceChildren(formula,value);el.setAttribute('s',String(style));el.setAttribute('t','str')
- }
- put('G48','IF(सेटिंग!B9="","",सेटिंग!B9&" • ")&"मुख्याध्यापक"',signatureLabel(sh));
- sh.cells.G48.el.setAttribute('s',String(style+1));
- sh.cells.A48.el.setAttribute('s',String(style+2));
- sh.cells.D3.el.setAttribute('s',String(style));
- put('H3','"केंद्र शाळा: "&IF(D4=0,"",D4)',labels[1]);
- put('A7','"तालुका / जिल्हा: "&IF(D5=" / ","",D5)',labels[2]);
- put('F7','"मोबाईल क्र.: "&IF(D6=0,"",D6)',labels[3]);
-}
-async function exportBook(book){
- let files=new Map(book.files);
- const styles=new DOMParser().parseFromString(decoder.decode(files.get('xl/styles.xml')),'application/xml');
+async function exportReports(book){
+ const files=new Map(),put=(p,s)=>files.set(p,encoder.encode(s));
+ const esc=s=>String(s).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+ const ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main',rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships',pack='http://schemas.openxmlformats.org/package/2006/relationships',mime='application/vnd.openxmlformats-officedocument.spreadsheetml.';
+ let types='<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/xl/workbook.xml" ContentType="'+mime+'sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="'+mime+'styles+xml"/>';
+ put('_rels/.rels','<Relationships xmlns="'+pack+'"><Relationship Id="rId1" Type="'+rel+'/officeDocument" Target="xl/workbook.xml"/></Relationships>');
+ let links='<Relationships xmlns="'+pack+'"><Relationship Id="styles" Type="'+rel+'/styles" Target="styles.xml"/>',sheets='';
+ const styles=new DOMParser().parseFromString(decoder.decode(book.files.get('xl/styles.xml')),'application/xml');
  const formats=tags(styles,'cellXfs')[0],style=formats.children.length;
  for(const side of ['center','right','left']){
- const xf=styles.createElementNS(formats.namespaceURI,'xf'),alignment=styles.createElementNS(formats.namespaceURI,'alignment');
- for(let [k,v] of Object.entries({fontId:0,numFmtId:0,fillId:0,borderId:0,xfId:0,applyAlignment:1}))xf.setAttribute(k,String(v));
- alignment.setAttribute('horizontal',side);alignment.setAttribute('vertical',side==='center'?'center':'bottom');alignment.setAttribute('shrinkToFit','1');
- xf.append(alignment);formats.append(xf);
+  const xf=styles.createElementNS(formats.namespaceURI,'xf'),a=styles.createElementNS(formats.namespaceURI,'alignment');
+  for(let [k,v] of Object.entries({fontId:0,numFmtId:0,fillId:0,borderId:0,xfId:0,applyAlignment:1}))xf.setAttribute(k,String(v));
+  a.setAttribute('horizontal',side);a.setAttribute('vertical',side==='center'?'center':'bottom');a.setAttribute('shrinkToFit','1');xf.append(a);formats.append(xf)
  }
  formats.setAttribute('count',String(formats.children.length));
- files.set('xl/styles.xml',encoder.encode(new XMLSerializer().serializeToString(styles)));
- for(let sh of book){
-  for(let c of Object.values(sh.cells)){
-   if(!c.edit&&!c.f)continue;
-   let v=c.f?c.val:c.v,e=c.el;
-   e.querySelector('is')?.remove();e.querySelector('v')?.remove();e.removeAttribute('t');
-   if(v==null)continue;
-   if(!c.f&&typeof v==='string'){
-    let make=name=>e.ownerDocument.createElementNS(e.namespaceURI,name),is=make('is'),t=make('t');
-    t.setAttributeNS('http://www.w3.org/XML/1998/namespace','xml:space','preserve');
-    t.textContent=v;is.append(t);e.setAttribute('t','inlineStr');e.append(is);continue
+ put('xl/styles.xml',new XMLSerializer().serializeToString(styles));
+ for(const [j,sh] of book.slice(8).entries()){
+  const id=j+1,path='worksheets/sheet'+id+'.xml',wide=sh.doc.querySelector('pageSetup')?.getAttribute('orientation')==='landscape';
+  sheets+='<sheet name="'+esc(sh.name)+'" sheetId="'+id+'" r:id="r'+id+'"/>';
+  links+='<Relationship Id="r'+id+'" Type="'+rel+'/worksheet" Target="'+path+'"/>';
+  types+='<Override PartName="/xl/'+path+'" ContentType="'+mime+'worksheet+xml"/>';
+  const widths=Array(sh.width).fill(12),heights={};
+  for(const c of tags(sh.doc,'col'))widths.fill(+c.getAttribute('width')||12,+c.getAttribute('min')-1,+c.getAttribute('max'));
+  for(const r of tags(sh.doc,'row'))heights[r.getAttribute('r')]=+r.getAttribute('ht')||18;
+  let xml='<worksheet xmlns="'+ns+'"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><cols>'+widths.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols><sheetData>';
+  const merge=[],labels=sh.formB?formIdentity(sh):[];
+  let row=0;
+  for(let y=1;y<=Math.min(sh.nr,sh.height);y++){
+   if(sh.hiddenRows.has(y)||([8,9].includes(j+8)&&y>4&&!sh.cells['A'+y]?.val))continue;
+   row++;
+   const special=sh.formB&&[3,7,48].includes(y);
+   xml+='<row r="'+row+'" ht="'+(special?(y===48?65:26):heights[y]||18)+'" customHeight="1">';
+   function cell(x,v,s,w=1,h=1){
+    const ref=letter(x)+row;
+    if(w>1||h>1)merge.push('<mergeCell ref="'+ref+':'+letter(x+w-1)+(row+h-1)+'"/>');
+    xml+='<c r="'+ref+'" s="'+s+'"'+(v==null||v===''?'/>':typeof v==='number'?'><v>'+v+'</v></c>':' t="inlineStr"><is><t xml:space="preserve">'+esc(v)+'</t></is></c>')
    }
-   let node=e.ownerDocument.createElementNS(e.namespaceURI,'v');node.textContent=v;
-   if(typeof v==='string')e.setAttribute('t','str');
-   e.append(node)
+   if(special){
+    if(y===3){cell(1,labels[0],style,7);cell(8,labels[1],style,4)}
+    if(y===7){cell(1,labels[2],style,5);cell(6,labels[3],style,3);cell(9,labels[4],style,3)}
+    if(y===48){cell(1,sh.cells.A48.v,style+2,4);cell(7,signatureLabel(sh),style+1,5)}
+   }else for(let x=1;x<=sh.width;x++){
+    let k=letter(x)+y,c=sh.cells[k];if(!c||sh.skip.has(k))continue;
+    cell(x,c.f?c.val:c.v,+c.el.getAttribute('s'),Math.min(c.w||1,sh.width-x+1),c.h||1)
+   }
+   xml+='</row>'
   }
-  if(sh.formB)compactFormExport(sh,style);
-  files.set(sh.path,encoder.encode(new XMLSerializer().serializeToString(sh.doc)))
+  xml+='</sheetData>'+(merge.length?'<mergeCells count="'+merge.length+'">'+merge.join('')+'</mergeCells>':'');
+  put('xl/'+path,xml+'<pageMargins left="0.25" right="0.25" top="0.3" bottom="0.3" header="0" footer="0"/><pageSetup paperSize="9" orientation="'+(wide?'landscape':'portrait')+'" fitToWidth="1" fitToHeight="'+(id<=6?0:1)+'"/></worksheet>')
  }
+ put('xl/workbook.xml','<workbook xmlns="'+ns+'" xmlns:r="'+rel+'"><sheets>'+sheets+'</sheets></workbook>');
+ put('xl/_rels/workbook.xml.rels',links+'</Relationships>');put('[Content_Types].xml',types+'</Types>');
  return zip(files)
 }

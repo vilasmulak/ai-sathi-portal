@@ -61,7 +61,7 @@ async function start(buf,initial,persist){
    $('savebar').hidden=!failed;
    $('retry').hidden=!failed||conflict;
    $('savebar').dataset.state=failed?'error':'saved';
-   $('saveinfo').textContent=conflict?'दुसऱ्या ठिकाणी नोंदी बदलल्या आहेत. या पानाची Excel प्रत घेऊन मग पान पुन्हा उघडा.':failed?'बदल जतन झाले नाहीत. पान बंद करण्यापूर्वी Excel प्रत घ्या.':'';
+   $('saveinfo').textContent=conflict?'दुसऱ्या ठिकाणी नोंदी बदलल्या आहेत. बदल स्वतंत्रपणे नोंदवा. अहवालातून मूळ नोंदी परत मिळणार नाहीत.':failed?'बदल जतन झाले नाहीत. पान बंद करू नका. पुन्हा प्रयत्न करा.':'';
    message(failed?'बदल अजून जतन झालेले नाहीत.':'बदल जतन झाले.')
   })
  }
@@ -237,7 +237,7 @@ async function start(buf,initial,persist){
  $('print').onclick=()=>window.print();
  $('export').onclick=async e=>{
   let el=e.target;el.disabled=true;$('app').inert=true;
-  try{let a=document.createElement('a');a.href=URL.createObjectURL(await exportBook(b));a.download='PM_POSHAN_2026-27.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+  try{let a=document.createElement('a');a.href=URL.createObjectURL(await exportReports(b));a.download='PM_POSHAN_Reports_2026-27.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
   catch{message('Excel तयार झाले नाही. अद्ययावत Chrome वापरा.')}
   finally{el.disabled=false;$('app').inert=false}
  };
@@ -250,7 +250,7 @@ async function start(buf,initial,persist){
    if(src.some((h,i)=>h.name!==names[i]||!h.nr)||src[2].cells.B10.v!==46113)throw Error();
    for(let k of fields.keys()){let [s,a]=k.split('_');data[k]=src[s].cells[a]?.v??null}
    if(![0,18,19,20,21,22,23].every(i=>monthList().includes(data[i+'_'+(i===0?'D5':i<20?'D7':'B3')]))||!(data['2_B14']>0))throw Error('settings');
-   if(!confirm('सध्याच्या २४ शीट्समधील नोंदी या Excel मधील माहितीसह बदलायच्या का? आधी बॅकअप घ्या.'))return;
+   if(!confirm('सध्याच्या २४ शीट्समधील नोंदी या Excel मधील माहितीसह बदलायच्या का? जुन्या नोंदी अहवालातून परत मिळणार नाहीत.'))return;
    update(data);save();show(page)
   }catch(err){console.error(err);message('आयात झाली नाही. २०२६-२७ ची मूळ Dashboard फाईल निवडा.')}finally{$('app').inert=false}
  };
@@ -284,17 +284,18 @@ async function start(buf,initial,persist){
     await new Promise(r=>setTimeout(r,15))
    }
    log('✓ सहा मासिक PDF तयार झाल्या');
-   stage='Excel निर्यात व पुन्हा आयात';
-   const file=await exportBook(sample),copy=await readBook(await file.arrayBuffer(),true);
-   verify(copy[2].cells.B3.v==='चाचणी शाळा'&&copy[3].cells.D5.v===71&&copy[3].cells.E5.v===38);
-   log('✓ Excel बॅकअप पुन्हा वाचला');
+   stage='Excel अहवाल तपासणी';
+   const file=await exportReports(sample),copy=await unzip(await file.arrayBuffer());
+   const reports=[...copy.keys()].filter(k=>k.startsWith('xl/worksheets/'));
+   verify(reports.length===16&&reports.every(k=>!/<f[ >]/.test(decoder.decode(copy.get(k)))));
+   log('✓ Excel मध्ये फक्त १६ अहवाल, सूत्रे नाहीत');
   }catch(e){log('✗ तपासणी थांबली — '+stage)}
   try{
    const k='pm-check-'+Date.now()+'-'+Math.random();
    localStorage.setItem(k,'test');
    try{verify(localStorage.getItem(k)==='test')}finally{localStorage.removeItem(k)}
    log('✓ ब्राउझरमध्ये तात्पुरती नोंद जतन करून वाचली')
-  }catch{log('✗ स्थानिक जतन उपलब्ध नाही. Excel प्रत घ्या.')}
+  }catch{log('✗ स्थानिक जतन उपलब्ध नाही. अहवाल स्वतंत्रपणे जतन करा.')}
   lines[0]='ब्राउझर तपासणी • काल्पनिक नोंदी';
   log('ऑनलाइन खाते आणि प्रत्यक्ष छपाई या चाचणीत समाविष्ट नाहीत.');
   button.disabled=false
