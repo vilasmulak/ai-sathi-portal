@@ -192,7 +192,10 @@ async function start(buf,initial,persist){
    for(let c of Object.values(sh.cells))if(c.edit&&c.v!=null&&c.v!=='')end=Math.max(end,c.y);
    for(let row of $('pane').querySelectorAll('tr'))row.className=+row.dataset.row>end?'extra':+row.dataset.row===5?'fixed':'';
   }
-  for(let el of $('pane').querySelectorAll('[data-output]'))el.textContent=display(sh.cells[el.dataset.output]);
+  for(let el of $('pane').querySelectorAll('[data-output]')){
+   const c=sh.cells[el.dataset.output];el.textContent=display(c);
+   if(sh.formB&&['D14','D15'].includes(c.key))el.className=c.val?'f'+c.fill:'blankSpace'
+  }
   $('stats').replaceChildren();
   if(page===0){
    $('period').value=at(0,'D5');
@@ -300,7 +303,7 @@ async function start(buf,initial,persist){
   tab.append(cg);tab.style.minWidth=size+'px';
   let head=[3,8,9].includes(i)?4:[4,5].includes(i)?5:0;
   for(let y=1;y<=sh.nr;y++){
-   if(sh.hiddenRows.has(y))continue;
+   if(sh.hiddenRows.has(y)||(y>=35&&y<=37&&formSpace(sh,1,y)))continue;
    if(month&&y>4&&$('months').selectedIndex&&at(i,'C'+y)!==$('months').selectedIndex)continue;
    let tr=tab.insertRow();tr.dataset.row=y;if(month&&y>4&&!at(i,'A'+y))tr.className='extra';if(y===head)tr.className='fixed';
    if(sh.formB&&y===48){
@@ -324,7 +327,9 @@ async function start(buf,initial,persist){
    }
    for(let x=i===0?2:1;x<=w;x++){
     let k=letter(x)+y;if(sh.skip.has(k))continue;
-    let td=tr.insertCell(),c=sh.cells[k];if(!c)continue;
+    let td=tr.insertCell(),c=sh.cells[k];
+    if(formSpace(sh,x,y)&&!['D14','D15'].includes(k)){td.className='blankSpace';td.colSpan=c?.w||1;continue}
+    if(!c)continue;
     td.colSpan=Math.min(c.w||1,w-x+1);td.rowSpan=c.h||1;td.className=y===1?'lead':'f'+c.fill;
     if(month&&y===3&&x===1&&$('months').selectedIndex&&!c.f)td.textContent=display(c)+' (संपूर्ण वर्ष)';
     else if(c.edit)control(td,c);

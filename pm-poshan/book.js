@@ -69,6 +69,14 @@ function signatureLabel(sh){
  const name=String(sh.cells.A49.val||'').split(' (मुख्याध्यापक)')[0].trim();
  return (name?name+' • ':'')+'मुख्याध्यापक'
 }
+function formSpace(sh,x,y){
+ if(!sh.formB)return false;
+ if(y>=35&&y<=37)return !sh.cells['B'+y]?.val;
+ if([12,38,40,45,47].includes(y))return true;
+ if(y>=8&&y<=11&&x>4)return !(y===10&&x===6);
+ if((y===14||y===15)&&x>=4)return !sh.cells['D'+y]?.val;
+ return y>=42&&y<=44&&x>7
+}
 function formIdentity(sh){
  const get=k=>String(sh.cells[k].val||'').replace(/\s+/g,' ').trim();
  return ['शाळेचे नाव: '+get('D3'),'केंद्र शाळा: '+get('D4'),'तालुका / जिल्हा: '+get('D5').replace(/^\/$/,''),'मोबाईल क्र.: '+get('D6'),'महिना: '+sh.cells.D7.v]
@@ -116,7 +124,7 @@ async function exportReports(book){
     if(y===7){cell(1,labels[2],style,5);cell(6,labels[3],style,3);cell(9,labels[4],style,3)}
     if(y===48){cell(1,sh.cells.A48.v,style+2,4);cell(7,signatureLabel(sh),style+1,5)}
    }else for(let x=1;x<=sh.width;x++){
-    let k=letter(x)+y,c=sh.cells[k];if(!c||sh.skip.has(k))continue;
+    let k=letter(x)+y,c=sh.cells[k];if(!c||sh.skip.has(k)||formSpace(sh,x,y))continue;
     cell(x,c.f?c.val:c.v,+c.el.getAttribute('s'),Math.min(c.w||1,sh.width-x+1),c.h||1)
    }
    xml+='</row>'
