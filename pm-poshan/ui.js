@@ -147,7 +147,67 @@ async function start(buf,initial,persist){
   let large=$('printed').dataset.large!=='yes';
   $('printed').dataset.large=large?'yes':'no';$('zoom').textContent=large?'पूर्ण पान पहा':'मोठे पहा'
  };
+ let batch=null;
+ function resetBatch(){
+  batch=null;$('applyBatch').hidden=true;$('batchView').textContent=''
+ }
+ function attendanceBatch(){
+  const month=$('months').selectedIndex;
+  if(!month)throw Error('वरच्या यादीतून एक महिना निवडा.');
+  const rows=[];
+  for(let y=5;y<=370;y++)if(at(3,'C'+y)===month&&at(3,'A'+y))rows.push(y);
+  const lines=$('pasteData').value.replace(/\r\n?/g,'\n').replace(/[०-९]/g,d=>d.charCodeAt(0)-2406).split('\n');
+  while(lines.length&&!lines.at(-1).trim())lines.pop();
+  const cols=['DE','D','E'][$('pasteGroup').selectedIndex],dated=$('pasteDates').checked;
+  const data={},seen=new Set(),view=[],totals=[0,0];let overwrite=0;
+  for(let [i,line] of lines.entries()){
+   if(!line.trim())continue;
+   const values=line.split('\t').map(v=>v.trim());
+   const fail=t=>{throw Error('ओळ '+(i+1)+' — '+t)};
+   if(values.length!==cols.length+Number(dated))fail('निवडलेल्या पर्यायानुसार Excel मधील स्तंभ कॉपी करा.');
+   let day=i+1;
+   if(dated){
+    const d=values.shift(),parts=d.split(/[.\/-]/);
+    if(/^\d{1,2}$/.test(d))day=+d;
+    else if(parts.length===3&&parts.every(p=>/^\d+$/.test(p))){
+     const [dd,mm,yy]=parts[0].length===4?parts.reverse():parts;day=+dd;
+     if(!rows[day-1]||iso(at(3,'A'+rows[day-1]))!==[yy.length===2?'20'+yy:yy,mm.padStart(2,'0'),dd.padStart(2,'0')].join('-'))fail('तारीख निवडलेल्या महिन्यातील असावी.')
+    }else fail('पहिल्या स्तंभात दिनांक किंवा दिवस क्रमांक हवा.')
+   }
+   const y=rows[day-1];if(!y||seen.has(day))fail('दिवस चुकीचा किंवा दुबार आहे.');seen.add(day);
+   const pair=['—','—'];
+   for(let [j,v] of values.entries()){
+    if(!v)continue;
+    if(!/^\d+$/.test(v)||!Number.isSafeInteger(+v))fail('उपस्थिती पूर्ण अंकात भरा. सुट्टीसाठी ० वापरा.');
+    const col=cols[j],k=col+y,old=at(3,k),idx=col==='D'?0:1;
+    if(old!=null&&old!==''&&old!==+v){overwrite++;pair[idx]=old+' → '+v}else pair[idx]=v;
+    totals[idx]+=+v;data['3_'+k]=+v
+   }
+   if(values.some(Boolean))view.push(String(day).padStart(2,'0')+'     '+pair.join('     |     '))
+  }
+  if(!Object.keys(data).length)throw Error('Excel मधून शीर्षक व एकूण ओळ वगळून उपस्थिती पेस्ट करा.');
+  return {data,overwrite,text:monthList()[month-1]+' • '+view.length+' दिवस • बदलणाऱ्या जुन्या नोंदी '+overwrite+'\nदिनांक     इ.१–५  |  इ.६–८\n'+view.join('\n')+'\nपेस्ट केलेली बेरीज  '+totals.join('  |  ')}
+ }
+ $('pasteData').oninput=$('pasteDates').onchange=$('pasteGroup').onchange=resetBatch;
+ $('checkBatch').onclick=()=>{
+  resetBatch();
+  try{batch=attendanceBatch();$('batchView').textContent=batch.text;$('applyBatch').hidden=false}
+  catch(e){$('batchView').textContent=e.message}
+ };
+ $('applyBatch').onclick=()=>{
+  if(!batch||page!==3)return;
+  try{
+   const next=attendanceBatch();
+   if(JSON.stringify(next)!==JSON.stringify(batch)){resetBatch();$('batchView').textContent='नोंदी बदलल्या आहेत. पुन्हा तपासा.';return}
+   if(next.overwrite&&!confirm(next.overwrite+' जुन्या नोंदी बदलतील. पुढे जायचे का?'))return;
+   update(next.data);save();$('pasteData').value='';show(3);
+   $('batchView').textContent='उपस्थिती तक्त्यात भरली. जतन स्थिती वर पहा.'
+  }catch(e){resetBatch();$('batchView').textContent=e.message}
+ };
  function show(i){
+  resetBatch();$('bulk').hidden=i!==3;
+  if(i!==3)$('pasteData').value='';
+
   preview(false);$('proofbar').hidden=i<18;
   $('app').dataset.home=i===0?'yes':'no';$('app').dataset.grid='no';
   $('sheetToggle').textContent='मूळ तक्ता दाखवा';
