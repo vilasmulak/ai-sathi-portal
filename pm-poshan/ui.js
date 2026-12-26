@@ -114,7 +114,8 @@ async function start(buf,initial,persist){
   for(let y=6;y<=25;y++)if(at(10,'B'+y))for(let i of [10,11]){
    total++;if(at(i,'C'+y)!=null&&at(i,'C'+y)!=='')n++
   }
-  $('stockCount').textContent=n+' / '+total+' नोंदी भरल्या'
+  $('opening').dataset.complete=n===total?'yes':'no';
+  $('stockCount').textContent=n===total?'सर्व नोंदी पूर्ण':(total-n).toLocaleString('mr-IN')+' नोंदी बाकी'
  }
  let stockInputs=[];
  $('openStock').onclick=()=>{

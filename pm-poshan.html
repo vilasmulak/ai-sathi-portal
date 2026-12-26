@@ -111,18 +111,26 @@ td button{padding:0;border:none}
 #stockError{color:#982d19}
 }
 @media print{#stockDialog{display:none!important}}
+@media screen{
+#opening{background:#fff5d9;border:1px solid #e4b955;border-left:6px solid #cb7900;margin:8px 0 12px}
+#opening b{font-size:clamp(18px,2vw,22px)}
+#stockCount{font-weight:700;color:#873e00}
+#opening[data-complete=yes]{background:#e4f4ee;border-color:#26836b}
+#opening[data-complete=yes] #stockCount{color:#075b46}
+@media(max-width:640px){#opening{padding:12px;gap:8px}#openStock{width:100%}}
+}
 </style><style id="paper"></style>
 <header><div>AI साथी &nbsp; / &nbsp; शिक्षण &nbsp; · &nbsp; सन २०२६-२७<h1>प्रधानमंत्री पोषण शक्ती योजना 1.0</h1></div><a href="education.html">← शिक्षण विभाग</a></header>
 <div id="msg" role="status">प्रवेश तपासत आहोत…</div>
 <main hidden id="app">
 <section id="savebar" hidden><span id="saveinfo" role="status"></span><button id="retry" hidden>पुन्हा जतन करा</button><button id="safeCopy">अहवाल डाउनलोड करा</button></section>
+<div class="dash" id="opening"><div><b>३१ मार्च २०२६ ची अखेरची शिल्लक</b><br><small>१ एप्रिल २०२६ चा प्रारंभिक साठा • <span id="stockCount"></span></small></div><button class="primary" id="openStock">शिल्लक भरा / तपासा</button></div>
 <nav><button id="home">मुख्य पटल</button><select id="sheets" aria-label="सर्व शीट्स"></select><button data-to="2">सेटिंग</button><button data-to="3">उपस्थिती</button><button data-to="4">पुरवठा पावती</button><button data-to="5">आवक नोंद</button><button data-to="18">प्रपत्र ब</button></nav>
 <div class="dash" id="hero">
 <svg viewBox="0 0 240 170" aria-hidden="true" fill="none" stroke="#b3edce" stroke-width="3" stroke-linecap="round"><path d="M30 87Q120 115 210 87Q188 150 120 150T30 87ZM52 91Q120 64 188 91M88 68C62 41 106 40 85 14M123 64C97 37 143 36 122 10M158 68C133 42 176 38 157 15M62 158H179"/></svg>
 <div><b>मासिक आढावा</b><button id="school" data-to="2"></button><div id="place"></div></div>
 <label>आढाव्याचा महिना<select id="period"></select></label></div>
-<div class="dash" id="stats"></div><div class="dash" id="opening"><div><b>३१ मार्च २०२६ ची अखेरची शिल्लक</b><br><small>१ एप्रिल २०२६ चा प्रारंभिक साठा • <span id="stockCount"></span></small></div><button class="primary" id="openStock">शिल्लक भरा / तपासा</button></div>
-<dialog id="stockDialog" aria-labelledby="stockTitle"><h2 id="stockTitle">३१ मार्च २०२६ ची शिल्लक</h2><p>तेल लिटरमध्ये व इतर वस्तू किलोमध्ये भरा. साठा नसल्यास ० लिहा.</p>
+<div class="dash" id="stats"></div><dialog id="stockDialog" aria-labelledby="stockTitle"><h2 id="stockTitle">३१ मार्च २०२६ ची शिल्लक</h2><p>तेल लिटरमध्ये व इतर वस्तू किलोमध्ये भरा. साठा नसल्यास ० लिहा.</p>
 <div class="stockScroll"><table><thead><tr><th>वस्तू</th><th>इ. १–५</th><th>इ. ६–८</th></tr></thead><tbody id="stockBody"></tbody></table></div>
 <div role="alert" id="stockError"></div><section><button class="primary" id="saveStock">शिल्लक जतन करा</button><button id="cancelStock">रद्द करा</button></section></dialog>
 <div class="dash" id="groups"><div class="group entry"><h3><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h4"/></svg>नोंदी व नियोजन</h3><button data-to="2">शाळेची माहिती</button><button data-to="3">दैनिक उपस्थिती</button><button data-to="4">पुरवठा पावती</button><button data-to="5">आवक नोंद</button><button data-to="6">मेनू वेळापत्रक</button><button data-to="7">पाककृती प्रमाण</button></div><div class="group "><h3><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 6h18v15H3z M3 11h18 M8 3v6 M16 3v6 M8 15h3 M14 15h2"/></svg>मासिक अहवाल</h3><div class="pair"><span>प्रपत्र ब</span><button data-to="18" aria-label="प्रपत्र ब इयत्ता १ ते ५">इ. १–५</button><button data-to="19" aria-label="प्रपत्र ब इयत्ता ६ ते ८">इ. ६–८</button></div><div class="pair"><span>नोंदवही १</span><button data-to="20" aria-label="नोंदवही १ इयत्ता १ ते ५">इ. १–५</button><button data-to="21" aria-label="नोंदवही १ इयत्ता ६ ते ८">इ. ६–८</button></div><div class="pair"><span>नोंदवही २</span><button data-to="22" aria-label="नोंदवही २ इयत्ता १ ते ५">इ. १–५</button><button data-to="23" aria-label="नोंदवही २ इयत्ता ६ ते ८">इ. ६–८</button></div><div class="pair"><span>दैनंदिन वापर</span><button data-to="8" aria-label="दैनंदिन वापर इयत्ता १ ते ५">इ. १–५</button><button data-to="9" aria-label="दैनंदिन वापर इयत्ता ६ ते ८">इ. ६–८</button></div><small>प्रपत्रात महिना स्वतंत्रपणे निवडा.</small></div><div class="group "><h3><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 20h18 M6 16v-5 M12 16V4 M18 16V8"/></svg>साठा व वार्षिक अहवाल</h3><div class="pair"><span>माल आवक</span><button data-to="10" aria-label="माल आवक इयत्ता १ ते ५">इ. १–५</button><button data-to="11" aria-label="माल आवक इयत्ता ६ ते ८">इ. ६–८</button></div><div class="pair"><span>धान्यादी</span><button data-to="12" aria-label="धान्यादी इयत्ता १ ते ५">इ. १–५</button><button data-to="13" aria-label="धान्यादी इयत्ता ६ ते ८">इ. ६–८</button></div><div class="pair"><span>तांदूळ</span><button data-to="14" aria-label="तांदूळ इयत्ता १ ते ५">इ. १–५</button><button data-to="15" aria-label="तांदूळ इयत्ता ६ ते ८">इ. ६–८</button></div><div class="pair"><span>उपयोगिता</span><button data-to="16" aria-label="उपयोगिता इयत्ता १ ते ५">इ. १–५</button><button data-to="17" aria-label="उपयोगिता इयत्ता ६ ते ८">इ. ६–८</button></div></div></div><button class="dash" id="sheetToggle">मूळ तक्ता दाखवा</button>
