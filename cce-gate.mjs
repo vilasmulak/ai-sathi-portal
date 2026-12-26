@@ -7,7 +7,7 @@ const {doc,getDocFromServer,getFirestore,runTransaction,serverTimestamp,onSnapsh
 const app=getApps().length?getApp():initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const el=id=>document.getElementById(id);
 let active=false,uid=null,stop=[],timeout,session=0;
-function cleanup(){active=false;clearTimeout(timeout);stop.splice(0).forEach(x=>x());delete window.CCE_BRIDGE;el('workspace').hidden=true;el('workspace').removeAttribute('srcdoc');el('gate').hidden=false;['login','verify','trial','payment','admin'].forEach(x=>el(x).hidden=true)}
+function cleanup(){active=false;clearTimeout(timeout);stop.splice(0).forEach(x=>x());delete window.CCE_BRIDGE;delete window.CCE_OWNER;el('workspace').hidden=true;el('workspace').removeAttribute('srcdoc');el('gate').hidden=false;['login','verify','trial','payment','admin'].forEach(x=>el(x).hidden=true)}
 function status(s){el('status').textContent=s}
 function valid(p){return p?.trial===true?p.startsAt?.toMillis()+7*86400000>Date.now():p?.active===true&&p.expiresAt?.toMillis()>Date.now()}
 function lock(s){cleanup();status(s)}
@@ -15,7 +15,8 @@ el('logout').onclick=async()=>{cleanup();await signOut(auth);location.replace('e
 async function loadBundle(){
  const manifest=(await getDocFromServer(doc(db,'ccePremiumAssets','manifest'))).data();
  if(manifest?.format!=='aes256gcm-gzip-v1'||typeof manifest.key!=='string'||!(/^[a-f0-9]{64}$/).test(manifest.sha256))throw Error('Protected bundle unavailable');
- const response=await fetch('cce-assets.b64?v='+encodeURIComponent(manifest.version),{cache:'no-store'});
+ const asset=manifest.version==='134.0-multi-2'?'cce-assets-v2.b64':'cce-assets.b64';
+ const response=await fetch(asset+'?v='+encodeURIComponent(manifest.version),{cache:'no-store'});
  if(!response.ok)throw Error('Protected asset missing');
  const keyBytes=Uint8Array.from(atob(manifest.key), c=>c.charCodeAt(0));
  const file=Uint8Array.from(atob((await response.text()).trim()),c=>c.charCodeAt(0));
@@ -57,6 +58,7 @@ onAuthStateChanged(auth,async user=>{
   const gateRef=owner?role:ref;
   stop.push(onSnapshot(gateRef,s=>{if(s.metadata.fromCache)return;if(owner?s.data()?.email!==user.email:!valid(s.data()))lock('प्रवेश बंद झाला. नोंदी सुरक्षित आहेत.')},()=>lock('सदस्यत्व तपासता आले नाही.')));
   const bundle=await loadBundle();if(run!==session||!active||auth.currentUser?.uid!==uid)return;
+  window.CCE_OWNER=owner;
   window.CCE_BRIDGE=makeCCEApi({S,db,auth,uid,isActive:()=>active&&run===session});
   el('workspace').srcdoc=bundle;el('workspace').hidden=false;el('gate').hidden=true;
  }catch{if(run===session)lock('सुरक्षित CCE आवृत्ती उपलब्ध नाही. पुन्हा प्रयत्न करा.')}
