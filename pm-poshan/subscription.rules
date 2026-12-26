@@ -1,0 +1,27 @@
+// Merge inside match /databases/{database}/documents. Remove any broader
+// matching grants first, including recursive users/{uid}/{path=**} grants.
+function poshanOwner(uid) {
+  return request.auth != null && request.auth.uid == uid;
+}
+function paidPoshan(uid) {
+  let p = get(/databases/$(database)/documents/pmPoshanSubscriptions/$(uid)).data;
+  return p.active == true && p.expiresAt is timestamp && request.time < p.expiresAt;
+}
+match /pmPoshanSubscriptions/{uid} {
+  allow get: if poshanOwner(uid);
+}
+match /pmPoshanRequests/{uid} {
+  allow get: if poshanOwner(uid);
+  function pendingRequest() {
+    return poshanOwner(uid) && request.resource.data.keys().hasOnly(['status','requestedAt'])
+      && request.resource.data.status == 'pending' && request.resource.data.requestedAt == request.time;
+  }
+  allow create: if pendingRequest();
+  allow update: if pendingRequest() && resource.data.status in ['approved','declined'];
+}
+match /pmPoshanTemplates/year2026 {
+  allow get: if request.auth != null && paidPoshan(request.auth.uid);
+}
+match /users/{uid}/pmPoshan/{book} {
+  allow get, create, update: if poshanOwner(uid) && paidPoshan(uid) && book in ['main','workbook2026'];
+}
