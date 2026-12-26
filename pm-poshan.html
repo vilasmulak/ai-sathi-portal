@@ -93,10 +93,18 @@ td button{padding:0;border:none}
 #printed[data-large=yes] canvas{width:160%;max-width:none;min-width:950px}
 }
 @media print{#proofbar{display:none!important}}
+@media screen{
+#savebar,#alignbar{border-radius:10px;padding:10px 14px;background:#fff4da;color:#644000;font-weight:600}
+#savebar{position:sticky;top:0;z-index:8;box-shadow:0 2px 10px #0001}
+#savebar[data-state=error]{background:#fff0ed;color:#94271c;border:1px solid #e0ada8}
+#saveinfo,#compare{flex:1 1 240px}
+#savebar button,#alignbar button{padding:6px 12px;font-size:14px}
+}
 </style><style id="paper"></style>
 <header><div>AI साथी &nbsp; / &nbsp; शिक्षण &nbsp; · &nbsp; सन २०२६-२७<h1>प्रधानमंत्री पोषण शक्ती योजना 1.0</h1></div><a href="education.html">← शिक्षण विभाग</a></header>
 <div id="msg" role="status">प्रवेश तपासत आहोत…</div>
 <main hidden id="app">
+<section id="savebar" hidden><span id="saveinfo" role="status"></span><button id="retry" hidden>पुन्हा जतन करा</button><button id="safeCopy">Excel प्रत घ्या</button></section>
 <nav><button id="home">मुख्य पटल</button><select id="sheets" aria-label="सर्व शीट्स"></select><button data-to="2">सेटिंग</button><button data-to="3">उपस्थिती</button><button data-to="4">पुरवठा पावती</button><button data-to="5">आवक नोंद</button><button data-to="18">प्रपत्र ब</button></nav>
 <div class="dash" id="hero">
 <svg viewBox="0 0 240 170" aria-hidden="true" fill="none" stroke="#b3edce" stroke-width="3" stroke-linecap="round"><path d="M30 87Q120 115 210 87Q188 150 120 150T30 87ZM52 91Q120 64 188 91M88 68C62 41 106 40 85 14M123 64C97 37 143 36 122 10M158 68C133 42 176 38 157 15M62 158H179"/></svg>
@@ -104,6 +112,7 @@ td button{padding:0;border:none}
 <label>आढाव्याचा महिना<select id="period"></select></label></div>
 <div class="dash" id="stats"></div><div class="dash" id="groups"><div class="group entry"><h3><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h4"/></svg>नोंदी व नियोजन</h3><button data-to="2">शाळेची माहिती</button><button data-to="3">दैनिक उपस्थिती</button><button data-to="4">पुरवठा पावती</button><button data-to="5">आवक नोंद</button><button data-to="6">मेनू वेळापत्रक</button><button data-to="7">पाककृती प्रमाण</button></div><div class="group "><h3><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 6h18v15H3z M3 11h18 M8 3v6 M16 3v6 M8 15h3 M14 15h2"/></svg>मासिक अहवाल</h3><div class="pair"><span>प्रपत्र ब</span><button data-to="18" aria-label="प्रपत्र ब इयत्ता १ ते ५">इ. १–५</button><button data-to="19" aria-label="प्रपत्र ब इयत्ता ६ ते ८">इ. ६–८</button></div><div class="pair"><span>नोंदवही १</span><button data-to="20" aria-label="नोंदवही १ इयत्ता १ ते ५">इ. १–५</button><button data-to="21" aria-label="नोंदवही १ इयत्ता ६ ते ८">इ. ६–८</button></div><div class="pair"><span>नोंदवही २</span><button data-to="22" aria-label="नोंदवही २ इयत्ता १ ते ५">इ. १–५</button><button data-to="23" aria-label="नोंदवही २ इयत्ता ६ ते ८">इ. ६–८</button></div><div class="pair"><span>दैनंदिन वापर</span><button data-to="8" aria-label="दैनंदिन वापर इयत्ता १ ते ५">इ. १–५</button><button data-to="9" aria-label="दैनंदिन वापर इयत्ता ६ ते ८">इ. ६–८</button></div><small>प्रपत्रात महिना स्वतंत्रपणे निवडा.</small></div><div class="group "><h3><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 20h18 M6 16v-5 M12 16V4 M18 16V8"/></svg>साठा व वार्षिक अहवाल</h3><div class="pair"><span>माल आवक</span><button data-to="10" aria-label="माल आवक इयत्ता १ ते ५">इ. १–५</button><button data-to="11" aria-label="माल आवक इयत्ता ६ ते ८">इ. ६–८</button></div><div class="pair"><span>धान्यादी</span><button data-to="12" aria-label="धान्यादी इयत्ता १ ते ५">इ. १–५</button><button data-to="13" aria-label="धान्यादी इयत्ता ६ ते ८">इ. ६–८</button></div><div class="pair"><span>तांदूळ</span><button data-to="14" aria-label="तांदूळ इयत्ता १ ते ५">इ. १–५</button><button data-to="15" aria-label="तांदूळ इयत्ता ६ ते ८">इ. ६–८</button></div><div class="pair"><span>उपयोगिता</span><button data-to="16" aria-label="उपयोगिता इयत्ता १ ते ५">इ. १–५</button><button data-to="17" aria-label="उपयोगिता इयत्ता ६ ते ८">इ. ६–८</button></div></div></div><button class="dash" id="sheetToggle">मूळ तक्ता दाखवा</button>
 <section id="sheetbar"><h2 id="title"></h2><select id="months" aria-label="दिसणारा महिना" hidden></select><small>पिवळ्या घरांत माहिती भरा. बदलानंतर Tab दाबा. प्रत्येक प्रपत्राचा महिना स्वतंत्र आहे.</small></section>
+<section id="alignbar" hidden><span id="compare"></span><button id="useMonth">आढाव्याचा महिना वापरा</button></section>
 <section id="proofbar" hidden><button id="proof" aria-pressed="false">छपाईपूर्वी पहा</button><button id="zoom" hidden>मोठे पहा</button><b id="proofname"></b></section>
 <div id="printed"></div><div id="pane"></div>
 <section id="actions"><button class="primary" id="export">Excel बॅकअप (.xlsx)</button><label class="file">Excel आयात<input type="file" hidden id="import" accept=".xlsx"></label><button class="primary" hidden id="pdf">A4 PDF डाउनलोड</button><button id="print">प्रिंट / PDF</button><button data-to="1">मार्गदर्शन</button><a id="legacy" href="pm-poshan-legacy.html">जुन्या नोंदी उघडा</a></section>
@@ -138,7 +147,7 @@ onAuthStateChanged(auth,async user=>{
    if(auth.currentUser?.uid!==active)throw Error();
    await runTransaction(db,async tx=>{
     const prev=await tx.get(ref);
-    if((prev.data()?.rev||0)!==rev)throw Error();
+    if((prev.data()?.rev||0)!==rev)throw Error('revision-conflict');
     tx.set(ref,{rev:rev+1,data})
    });rev++
   })

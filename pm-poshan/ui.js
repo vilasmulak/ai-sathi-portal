@@ -41,13 +41,32 @@ async function start(buf,initial,persist){
   }catch(e){for(let [c,v] of prev)c.v=v;b.calc();throw e}
  }
  update(initial||{});
+ let conflict=false;
  function save(){
   let data=Object.fromEntries([...fields].map(([k,c])=>[k,c.v]));
-  message('जतन करत आहोत…');pending++;
-  queue=queue.then(()=>persist(data)).then(()=>{failed=false}).catch(()=>{failed=true}).finally(()=>{
-   if(!--pending)message(failed?'जतन झाले नाही. Excel बॅकअप घ्या आणि पान पुन्हा उघडा.':'बदल जतन झाले.')
+  pending++;
+  $('retry').hidden=true;
+  $('saveinfo').textContent='बदल जतन होत आहेत. पान बंद करू नका.';
+  $('savebar').dataset.state='pending';
+  message('जतन करत आहोत…');
+  const notice=setTimeout(()=>{if(pending)$('savebar').hidden=false},1800);
+  queue=queue.then(()=>{
+   if(conflict)throw Error('revision-conflict');
+   return persist(data)
+  }).then(()=>{failed=false}).catch(err=>{
+   failed=true;conflict=err?.message==='revision-conflict'
+  }).finally(()=>{
+   clearTimeout(notice);
+   if(--pending)return;
+   $('savebar').hidden=!failed;
+   $('retry').hidden=!failed||conflict;
+   $('savebar').dataset.state=failed?'error':'saved';
+   $('saveinfo').textContent=conflict?'दुसऱ्या ठिकाणी नोंदी बदलल्या आहेत. या पानाची Excel प्रत घेऊन मग पान पुन्हा उघडा.':failed?'बदल जतन झाले नाहीत. पान बंद करण्यापूर्वी Excel प्रत घ्या.':'';
+   message(failed?'बदल अजून जतन झालेले नाहीत.':'बदल जतन झाले.')
   })
  }
+ $('retry').onclick=()=>{if(!pending&&failed&&!conflict)save()};
+ $('safeCopy').onclick=()=>$('export').click();
  window.onbeforeunload=e=>{if(pending||failed){e.preventDefault();e.returnValue=true}};
  function control(td,c){
   let {key,x,y,v,fmt}=c,list,date=fmt===164||fmt===14||page===6&&x===2&&y<9||[4,5].includes(page)&&x===2;
@@ -80,7 +99,18 @@ async function start(buf,initial,persist){
   if((c.fmt===164||c.fmt===14)&&v>0)return iso(v).split('-').reverse().join('-');
   return c.fmt===165?v.toFixed(3):String(+v.toPrecision(12))
  }
+ function compareMonth(){
+  const overview=at(0,'D5'),current=page>=18?at(page,page<20?'D7':'B3'):null;
+  $('alignbar').hidden=!current||current===overview;
+  $('compare').textContent=current?'या अहवालाचा महिना '+current+'  •  मुख्य पटलाचा महिना '+overview:''
+ }
+ $('useMonth').onclick=()=>{
+  if(page<18)return;
+  const k=page<20?'D7':'B3';
+  update({[page+'_'+k]:at(0,'D5')});save();show(page)
+ };
  function refresh(){
+  compareMonth();
   let sh=b[page];
   if(page===4||page===5){
    let end=6;
