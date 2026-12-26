@@ -254,5 +254,50 @@ async function start(buf,initial,persist){
    update(data);save();show(page)
   }catch(err){console.error(err);message('आयात झाली नाही. २०२६-२७ ची मूळ Dashboard फाईल निवडा.')}finally{$('app').inert=false}
  };
+ $('checkBrowser').onclick=async()=>{
+  const button=$('checkBrowser'),out=$('checkResults');
+  button.disabled=true;out.hidden=false;
+  const lines=[],log=line=>{lines.push(line);out.textContent=lines.join('\n')};
+  let stage='नमुना उघडणे';
+  const verify=ok=>{if(!ok)throw Error(stage)};
+  log('काल्पनिक नोंदींवर तपासणी सुरू आहे…');
+  try{
+   await new Promise(r=>setTimeout(r,40));
+   const sample=await readBook(buf);
+   verify(sample.length===24&&sample.reduce((n,s)=>n+s.fs.length,0)===39189);
+   log('✓ २४ शीट्स व ३९,१८९ सूत्रे');
+   stage='उपस्थिती व गणना';
+   sample[2].cells.B3.v='चाचणी शाळा';sample[2].cells.B9.v='अ. ब. पाटील';
+   sample[3].cells.D5.v=71;sample[3].cells.E5.v=38;
+   for(let i=18;i<24;i++)sample[i].cells[i<20?'D7':'B3'].v='एप्रिल 2026';
+   sample.calc();
+   verify(sample[8].cells.L5.val===7.1&&sample[9].cells.L5.val===5.7&&sample[18].cells.D9.val===71&&sample[19].cells.D9.val===38);
+   log('✓ दोन्ही गटांची उपस्थिती व तांदळाची गणना');
+   stage='PDF तयार करणे';
+   for(let i=18;i<24;i++){
+    const sh=sample[i];sh.skip=b[i].skip;
+    for(const c of Object.values(sh.cells)){
+     const ref=b[i].cells[c.key];c.w=ref.w;c.h=ref.h
+    }
+    const pdf=await monthlyPDF(sh,display);
+    verify(pdf.size>30000&&await pdf.slice(0,5).text()==='%PDF-');
+    await new Promise(r=>setTimeout(r,15))
+   }
+   log('✓ सहा मासिक PDF तयार झाल्या');
+   stage='Excel निर्यात व पुन्हा आयात';
+   const file=await exportBook(sample),copy=await readBook(await file.arrayBuffer(),true);
+   verify(copy[2].cells.B3.v==='चाचणी शाळा'&&copy[3].cells.D5.v===71&&copy[3].cells.E5.v===38);
+   log('✓ Excel बॅकअप पुन्हा वाचला');
+  }catch(e){log('✗ तपासणी थांबली — '+stage)}
+  try{
+   const k='pm-check-'+Date.now()+'-'+Math.random();
+   localStorage.setItem(k,'test');
+   try{verify(localStorage.getItem(k)==='test')}finally{localStorage.removeItem(k)}
+   log('✓ ब्राउझरमध्ये तात्पुरती नोंद जतन करून वाचली')
+  }catch{log('✗ स्थानिक जतन उपलब्ध नाही. Excel प्रत घ्या.')}
+  lines[0]='ब्राउझर तपासणी • काल्पनिक नोंदी';
+  log('ऑनलाइन खाते आणि प्रत्यक्ष छपाई या चाचणीत समाविष्ट नाहीत.');
+  button.disabled=false
+ };
  $('app').hidden=false;show(0);message('गणना तयार आहे. नवीन नोंदींसाठी सेटिंग उघडा किंवा भरलेली Dashboard फाईल आयात करा.')
 }
