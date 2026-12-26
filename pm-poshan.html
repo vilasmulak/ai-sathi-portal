@@ -132,7 +132,7 @@ td button{padding:0;border:none}
 #pane td.blankSpace{border:none!important;background:white!important;padding:0!important;height:7px}
 </style><style id="paper"></style>
 <header><div>AI साथी &nbsp; / &nbsp; शिक्षण &nbsp; · &nbsp; सन २०२६-२७<h1>प्रधानमंत्री पोषण शक्ती योजना 1.0</h1></div><a href="education.html">← शिक्षण विभाग</a></header>
-<div id="msg" role="status">प्रवेश तपासत आहोत…</div>
+<a id="adminLink" hidden href="pm-poshan-admin.html" style="display:block;padding:10px 4%;color:#075b53">सदस्यत्व मंजुरी • व्यवस्थापक</a><div id="msg" role="status">प्रवेश तपासत आहोत…</div>
 <style>
 #preview{max-width:1180px;margin:20px auto;padding:0 16px}
 #preview section{background:#104c48;color:white;border-radius:16px;padding:22px}
@@ -256,6 +256,9 @@ onAuthStateChanged(auth,async user=>{
  if(!user||active&&active!==user.uid){lock('लॉगिन आवश्यक आहे.');location.replace('login.html?next=pm-poshan.html');return}
  if(active)return;
  const uid=active=user.uid;reset();
+ if(user.emailVerified)getDocFromServer(doc(db,'pmPoshanAdmins',uid)).then(s=>{
+  if(auth.currentUser?.uid===uid&&s.data()?.email===user.email)el('adminLink').hidden=false
+ }).catch(()=>{});
  const pass=doc(db,'pmPoshanSubscriptions',uid);
  try{
   const p=(await getDocFromServer(pass)).data();
