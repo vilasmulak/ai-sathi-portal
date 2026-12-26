@@ -1,0 +1,20 @@
+const vm=require('vm'),assert=require('assert').strict
+const src=require('fs').readFileSync('pm-poshan.html','utf8').split('<script type="module">')[1].split('</script>')[0].replace(/^import .*$/gm,'')
+async function check(mode){
+ const nodes={},el=id=>nodes[id]??={hidden:true},auth={currentUser:{uid:'test'}}
+ let login,watch,save,requests=0,reads=0,rev=0,redirect
+ let pass={active:mode!=='inactive',expiresAt:{toMillis:()=>Date.now()+(mode==='expired'?-1:60000)}}
+ const snap=k=>({data:()=>k.startsWith('pmPoshanSubscriptions')?(mode==='none'?undefined:pass):k.startsWith('pmPoshanTemplates')?{workbook:{toUint8Array:()=>new Uint8Array([1])}}:{rev}})
+ const c={console:{error(){}},document:{addEventListener(){},getElementById:el,querySelectorAll:()=>[]},message(){},initializeApp(){},getAuth:()=>auth,getFirestore(){},clearTimeout(){},setTimeout(){},location:{replace:x=>redirect=x,reload(){}},doc:(_, ...p)=>p.join('/'),onAuthStateChanged:(_,f)=>login=f,onSnapshot:(_,f)=>{watch=f;return ()=>{}},getDocFromServer:async k=>{if(mode==='error')throw Error();if(!k.startsWith('pmPoshanSubscriptions'))reads++;return snap(k)},serverTimestamp:()=>1,runTransaction:(_,f)=>f({get:snap,set(k,v){if(k==='pmPoshanRequests/test'){assert.equal(v.status,'pending');requests++}else{assert.equal(k,'users/test/pmPoshan/workbook2026');rev=v.rev}}}),start:async(b,d,f)=>{save=f;el('app').hidden=false}}
+ vm.runInNewContext(src,c)
+ await login(mode==='guest'?null:auth.currentUser)
+ if(mode==='guest')assert.equal(redirect,'login.html?next=pm-poshan.html')
+ else if(mode==='paid'){
+  assert.equal(reads,2);await save({});assert.equal(rev,1)
+  pass.active=false;await assert.rejects(save({}));watch({...snap('pmPoshanSubscriptions'),metadata:{fromCache:false}});assert(el('app').hidden);assert.equal(rev,1)
+ }else{
+  assert.equal(reads,0);assert(!save);assert.equal(el('preview').hidden,false);await el('request').onclick();assert.equal(requests,1)
+ }
+ console.log(mode,'PASS')
+}
+;(async()=>{for(let m of ['guest','none','inactive','expired','error','paid'])await check(m)})()
