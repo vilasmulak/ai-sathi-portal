@@ -149,7 +149,27 @@ async function start(buf,initial,persist){
    $('stockDialog').close()
   }catch{$('stockError').textContent='शिल्लक तपासा. बदल लागू झाले नाहीत.'}
  };
+ function balanceView(){
+  const m=monthList().indexOf(at(0,'D5')),body=$('balanceRows');
+  body.replaceChildren();if(m<0)return;
+  let negative=0;
+  for(let j=0;j<20;j++){
+   const item=at(10,'B'+(6+j));if(!item)continue;
+   const row=body.insertRow();row.insertCell().textContent=item;
+   for(const sheet of [12,13]){
+    const qty=k=>Number(at(sheet,letter(4+j)+(6+6*m+k)))||0;
+    const amounts=[qty(0),qty(1)+qty(2),qty(3)+qty(4),qty(5)];
+    amounts.forEach((v,k)=>{
+     const td=row.insertCell();td.textContent=(Math.round(v*1000)/1000).toFixed(3);
+     if(k===3){td.className='closing';if(v<-.0005){negative++;td.className='shortage'}}
+    })
+   }
+  }
+  $('balanceTitle').textContent='मासिक साठा • '+at(0,'D5')+'  —  '+(negative?negative+' ऋण शिल्लक नोंदी तपासा':'तपशील पहा');
+  $('balanceTitle').style.color=negative?'#9b2b19':'#075b53'
+ }
  function refresh(){
+  if(page===0)balanceView();
   openingCount();
   compareMonth();
   let sh=b[page];
