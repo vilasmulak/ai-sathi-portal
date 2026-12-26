@@ -107,6 +107,14 @@ async function start(buf,initial,persist){
    if(sh.hiddenRows.has(y))continue;
    if(month&&y>4&&$('months').selectedIndex&&at(i,'C'+y)!==$('months').selectedIndex)continue;
    let tr=tab.insertRow();tr.dataset.row=y;if(month&&y>4&&!at(i,'A'+y))tr.className='extra';if(y===head)tr.className='fixed';
+   if(sh.formB&&y===48){
+    const td=tr.insertCell(),box=document.createElement('div');td.colSpan=w;
+    box.style.cssText='display:flex;justify-content:space-between;align-items:flex-end;padding:56px 16px 6px;font-weight:600';
+    for(const text of [sh.cells.A48.v,signatureLabel(sh)]){
+     const span=document.createElement('span');span.textContent=text;box.append(span)
+    }
+    td.append(box);continue
+   }
    if(sh.formB&&(y===3||y===7)){
     const cell=tr.insertCell(),bar=document.createElement('div');
     cell.colSpan=w;cell.className='identity';cell.append(bar);

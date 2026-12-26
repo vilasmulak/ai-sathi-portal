@@ -58,12 +58,16 @@ async function readBook(buf,inputOnly=false){
   // Form B keeps the transaction detail and formula in Excel, outside the printed report.
   const hiddenRows=new Set();
   if(/^प्रपत्र ब इ\.[१६]/.test(name)){
-   for(let y of [4,5,6,16])hiddenRows.add(y);
+   for(let y of [4,5,6,16,49])hiddenRows.add(y);
    tags(doc,'row').find(r=>r.getAttribute('r')==='16')?.setAttribute('hidden','1')
   }
   return {formB:hiddenRows.has(16),hiddenRows,cells,fs,name,doc,nr,nc,width,height,path:'xl/'+path+'.xml'}
  });
  book.files=files;book.calc=calculator(book);return book
+}
+function signatureLabel(sh){
+ const name=String(sh.cells.A49.val||'').split(' (मुख्याध्यापक)')[0].trim();
+ return (name?name+' • ':'')+'मुख्याध्यापक'
 }
 function formIdentity(sh){
  const get=k=>String(sh.cells[k].val||'').replace(/\s+/g,' ').trim();
@@ -78,11 +82,16 @@ function compactFormExport(sh,style){
   prev.setAttribute('ref','D7:E7');
   const group=make(merges,'mergeCell');group.setAttribute('ref','F7:K7');merges.append(group);
   const centre=make(merges,'mergeCell');centre.setAttribute('ref','H3:K3');merges.append(centre);
-  merges.setAttribute('count',String(refs.length+2))
+  for(const area of ['A48:D48','G48:K48']){const m=make(merges,'mergeCell');m.setAttribute('ref',area);merges.append(m)}
+  merges.setAttribute('count',String(refs.length+4))
  }
  for(let row of tags(sh.doc,'row')){
   const y=+row.getAttribute('r');
   if(sh.hiddenRows.has(y))row.setAttribute('hidden','1');
+  if(y===48){
+   row.setAttribute('ht','65');row.setAttribute('customHeight','1');
+   if(!sh.cells.G48){const el=make(row,'c');el.setAttribute('r','G48');row.append(el);sh.cells.G48={el}}
+  }
   if(y===3&&!sh.cells.H3){
    const el=make(row,'c');el.setAttribute('r','H3');row.append(el);sh.cells.H3={el}
   }
@@ -95,6 +104,7 @@ function compactFormExport(sh,style){
   formula.textContent=f;value.textContent=text;
   el.replaceChildren(formula,value);el.setAttribute('s',String(style));el.setAttribute('t','str')
  }
+ put('G48','IF(सेटिंग!B9="","",सेटिंग!B9&" • ")&"मुख्याध्यापक"',signatureLabel(sh));
  sh.cells.D3.el.setAttribute('s',String(style));
  put('H3','"केंद्र शाळा: "&IF(D4=0,"",D4)',labels[1]);
  put('A7','"तालुका / जिल्हा: "&IF(D5=" / ","",D5)',labels[2]);

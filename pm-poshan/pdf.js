@@ -8,7 +8,7 @@ async function monthlyPDF(sh,display){
  for(const c of tags(sh.doc,'col'))cols.fill(+c.getAttribute('width')||10,+c.getAttribute('min')-1,+c.getAttribute('max'));
  for(const r of tags(sh.doc,'row'))if(+r.getAttribute('r')<=sh.height&&r.getAttribute('ht'))rows[+r.getAttribute('r')-1]=+r.getAttribute('ht');
  for(const y of sh.hiddenRows)rows[y-1]=0;
- if(sh.formB){rows[2]=28;rows[6]=24}
+ if(sh.formB){rows[2]=28;rows[6]=24;rows[47]=70}
  const edges=(arr,n)=>{let sum=arr.reduce((a,b)=>a+b,0),v=0;return [15,...arr.map(a=>15+(n-30)*(v+=a)/sum)]};
  const xs=edges(cols,W),ys=edges(rows,H);
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=.45;ctx.strokeStyle='#546979';
@@ -23,6 +23,13 @@ async function monthlyPDF(sh,display){
   }return lines
  }
  for(let y=1;y<=sh.height;y++)for(let x=1;x<=sh.width;x++){
+  if(sh.formB&&y===48){
+   if(x!==1)continue;
+   ctx.save();ctx.fillStyle='#122938';ctx.font='bold 10px "Noto Sans Devanagari", "Nirmala UI", Mangal, "Noto Sans", sans-serif';
+   ctx.textAlign='left';ctx.fillText(sh.cells.A48.v,xs[0]+8,ys[48]-10,195);
+   ctx.textAlign='right';ctx.fillText(signatureLabel(sh),xs[sh.width]-8,ys[48]-10,310);
+   ctx.restore();continue
+  }
   if(sh.formB&&(y===3||y===7)){
    if(x!==1)continue;
    const line=formIdentity(sh).slice(y===3?0:2,y===3?2:5).join('   |   '),l=xs[0],t=ys[y-1],w=xs[sh.width]-l,h=ys[y]-t;
