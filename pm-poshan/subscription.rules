@@ -10,6 +10,7 @@ match /pmPoshanAdmins/{uid} {
 }
 function poshanAdmin() {
   return request.auth != null && request.auth.token.email_verified == true
+    && exists(/databases/$(database)/documents/pmPoshanAdmins/$(request.auth.uid))
     && get(/databases/$(database)/documents/pmPoshanAdmins/$(request.auth.uid)).data.email == request.auth.token.email;
 }
 function pendingPaid(uid,utr) {
@@ -29,7 +30,9 @@ match /pmPoshanVerifiedPayments/{utr} {
 }
 function paidPoshan(uid) {
   let p = get(/databases/$(database)/documents/pmPoshanSubscriptions/$(uid)).data;
-  return p.active == true && p.expiresAt is timestamp && request.time < p.expiresAt;
+  return (p.get('trial',false) == true && request.auth.token.email_verified == true
+    && request.time < p.startsAt + duration.value(7,'d'))
+    || (p.get('active',false) == true && p.expiresAt is timestamp && request.time < p.expiresAt);
 }
 match /pmPoshanSubscriptions/{uid} {
   allow get: if poshanOwner(uid) || poshanAdmin();
@@ -41,6 +44,9 @@ match /pmPoshanSubscriptions/{uid} {
       && d.expiresAt <= request.time + duration.value(367,'d')
       && pendingPaid(uid,utr) && newReceipt(uid,utr);
   }
+  allow create: if poshanOwner(uid) && request.auth.token.email_verified == true
+    && request.resource.data.keys().hasOnly(['trial','startsAt'])
+    && request.resource.data.trial == true && request.resource.data.startsAt == request.time;
   allow create: if poshanAdmin() && annualGrant();
   allow update: if poshanAdmin() && !paidPoshan(uid) && annualGrant();
 }
@@ -63,8 +69,8 @@ match /pmPoshanRequests/{uid} {
   allow update: if pendingRequest() && resource.data.status in ['approved','declined'];
 }
 match /pmPoshanTemplates/year2026 {
-  allow get: if request.auth != null && paidPoshan(request.auth.uid);
+  allow get: if request.auth != null && (poshanAdmin() || paidPoshan(request.auth.uid));
 }
 match /users/{uid}/pmPoshan/{book} {
-  allow get, create, update: if poshanOwner(uid) && paidPoshan(uid) && book in ['main','workbook2026'];
+  allow get, create, update: if poshanOwner(uid) && (poshanAdmin() || paidPoshan(uid)) && book in ['main','workbook2026'];
 }
