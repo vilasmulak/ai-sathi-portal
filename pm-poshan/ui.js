@@ -109,7 +109,47 @@ async function start(buf,initial,persist){
   const k=page<20?'D7':'B3';
   update({[page+'_'+k]:at(0,'D5')});save();show(page)
  };
+ function openingCount(){
+  let n=0,total=0;
+  for(let y=6;y<=25;y++)if(at(10,'B'+y))for(let i of [10,11]){
+   total++;if(at(i,'C'+y)!=null&&at(i,'C'+y)!=='')n++
+  }
+  $('stockCount').textContent=n+' / '+total+' नोंदी भरल्या'
+ }
+ let stockInputs=[];
+ $('openStock').onclick=()=>{
+  stockInputs=[];$('stockBody').replaceChildren();$('stockError').textContent='';
+  for(let y=6;y<=25;y++){
+   const name=at(10,'B'+y);if(!name)continue;
+   const row=$('stockBody').insertRow();row.insertCell().textContent=name;
+   for(const i of [10,11]){
+    const input=document.createElement('input'),key=i+'_C'+y;
+    input.inputMode='decimal';input.value=String(at(i,'C'+y)??'');input.placeholder='—';
+    input.setAttribute('aria-label',name+' '+(i===10?'इ.१–५':'इ.६–८'));
+    row.insertCell().append(input);stockInputs.push({key,input})
+   }
+  }
+  $('stockDialog').showModal()
+ };
+ $('cancelStock').onclick=()=>$('stockDialog').close();
+ $('saveStock').onclick=()=>{
+  const changes={};let replaced=0;
+  for(const {key,input} of stockInputs){
+   const text=input.value.trim().replace(/[०-९]/g,d=>d.charCodeAt(0)-2406);
+   if(text&&(!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(text)||!Number.isFinite(+text))){
+    $('stockError').textContent='शिल्लक शून्य किंवा त्यापेक्षा मोठ्या अंकांत लिहा. उदा. १२.५००';input.focus();return
+   }
+   const v=text===''?null:+text,old=fields.get(key).v;
+   if(v!==old){changes[key]=v;if(old!=null&&old!=='')replaced++}
+  }
+  if(replaced&&!confirm(replaced+' जुन्या नोंदी बदलतील. शिल्लक जतन करायची का?'))return;
+  try{
+   if(Object.keys(changes).length){update(changes);save();refresh()}
+   $('stockDialog').close()
+  }catch{$('stockError').textContent='शिल्लक तपासा. बदल लागू झाले नाहीत.'}
+ };
  function refresh(){
+  openingCount();
   compareMonth();
   let sh=b[page];
   if(page===4||page===5){
