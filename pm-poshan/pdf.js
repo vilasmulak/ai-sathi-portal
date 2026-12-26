@@ -1,6 +1,6 @@
 "use strict";
 // One A4 page per monthly form. Draw locally so Marathi shaping uses the device fonts.
-async function monthlyPDF(sh,display){
+function reportCanvas(sh,display){
  const wide=sh.width>12,W=wide?842:595,H=wide?595:842;
  const canvas=document.createElement('canvas');canvas.width=W*4;canvas.height=H*4;
  const ctx=canvas.getContext('2d');ctx.scale(4,4);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
@@ -11,7 +11,7 @@ async function monthlyPDF(sh,display){
  if(sh.formB){rows[2]=28;rows[6]=24;rows[47]=70}
  const edges=(arr,n)=>{let sum=arr.reduce((a,b)=>a+b,0),v=0;return [15,...arr.map(a=>15+(n-30)*(v+=a)/sum)]};
  const xs=edges(cols,W),ys=edges(rows,H);
- ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=.45;ctx.strokeStyle='#546979';
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=.45;ctx.strokeStyle='#333';
  function wrap(t,w){
   let lines=[];
   for(let p of t.split('\n')){
@@ -25,7 +25,7 @@ async function monthlyPDF(sh,display){
  for(let y=1;y<=sh.height;y++)for(let x=1;x<=sh.width;x++){
   if(sh.formB&&y===48){
    if(x!==1)continue;
-   ctx.save();ctx.fillStyle='#122938';ctx.font='bold 10px "Noto Sans Devanagari", "Nirmala UI", Mangal, "Noto Sans", sans-serif';
+   ctx.save();ctx.fillStyle='#000';ctx.font='bold 10px "Noto Sans Devanagari", "Nirmala UI", Mangal, "Noto Sans", sans-serif';
    ctx.textAlign='left';ctx.fillText(sh.cells.A48.v,xs[0]+8,ys[48]-10,195);
    ctx.textAlign='right';ctx.fillText(signatureLabel(sh),xs[sh.width]-8,ys[48]-10,310);
    ctx.restore();continue
@@ -33,8 +33,8 @@ async function monthlyPDF(sh,display){
   if(sh.formB&&(y===3||y===7)){
    if(x!==1)continue;
    const line=formIdentity(sh).slice(y===3?0:2,y===3?2:5).join('   |   '),l=xs[0],t=ys[y-1],w=xs[sh.width]-l,h=ys[y]-t;
-   ctx.fillStyle='#edf6f5';ctx.fillRect(l,t,w,h);ctx.strokeRect(l,t,w,h);
-   ctx.fillStyle='#10283b';
+   ctx.fillStyle='#fff';ctx.fillRect(l,t,w,h);ctx.strokeRect(l,t,w,h);
+   ctx.fillStyle='#000';
    ctx.font='bold '+(y===3?11.5:10)+'px "Noto Sans Devanagari", "Nirmala UI", Mangal, "Noto Sans", sans-serif';
    ctx.fillText(line,l+w/2,t+h/2+.3,w-8);
    continue
@@ -42,12 +42,12 @@ async function monthlyPDF(sh,display){
   const k=letter(x)+y;if(sh.hiddenRows.has(y)||sh.skip.has(k))continue;
   let c=sh.cells[k]||{},l=xs[x-1],t=ys[y-1],w=xs[Math.min(sh.width,x+(c.w||1)-1)]-l,h=ys[Math.min(sh.height,y+(c.h||1)-1)]-t;
   let header=y===1||[3,4].includes(c.fill),s=String(display(c)??'').trim();
-  ctx.fillStyle=header?'#dbeaf4':[5,6].includes(c.fill)?'#edf6f5':'#fff';
+  ctx.fillStyle='#fff';
   ctx.fillRect(l,t,w,h);ctx.strokeRect(l,t,w,h);
   if(!s)continue;
   if(/ {5,}/.test(s)){
    const parts=s.split(/ {5,}/),space=(w-8)/parts.length;
-   ctx.fillStyle='#122938';ctx.font='bold 8px "Noto Sans Devanagari", "Nirmala UI", Mangal, "Noto Sans", sans-serif';
+   ctx.fillStyle='#000';ctx.font='bold 8px "Noto Sans Devanagari", "Nirmala UI", Mangal, "Noto Sans", sans-serif';
    parts.forEach((part,j)=>ctx.fillText(part,l+4+(j+.5)*space,t+h/2,space-5));
    continue
   }
@@ -59,9 +59,13 @@ async function monthlyPDF(sh,display){
    if(size<=4)throw Error(k);
    size-=.25
   }
-  ctx.fillStyle='#122938';
+  ctx.fillStyle='#000';
   lines.forEach((v,j)=>ctx.fillText(v,l+w/2,t+h/2+(j-(lines.length-1)/2)*size*1.34+.3))
  }
+ return canvas
+}
+async function monthlyPDF(sh,display){
+ const canvas=reportCanvas(sh,display),W=canvas.width/4,H=canvas.height/4;
  const jpeg=await new Promise((ok,fail)=>canvas.toBlob(v=>v?ok(v):fail(Error('JPEG')),'image/jpeg',.95));
  const chunks=[],offsets=[0];let pos=0;
  function add(v){if(typeof v==='string')v=encoder.encode(v);chunks.push(v);pos+=v.size??v.byteLength}

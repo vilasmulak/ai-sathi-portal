@@ -89,11 +89,19 @@ async function start(buf,initial,persist){
   }
   for(let el of $('pane').querySelectorAll('[data-output]'))el.textContent=display(sh.cells[el.dataset.output]);
   $('stats').replaceChildren();
+  if(page===0){
+   $('period').value=at(0,'D5');
+   $('school').textContent=at(2,'B3')||'शाळेची माहिती भरा';
+   $('place').textContent=[at(2,'B4'),at(2,'B5'),at(2,'B6')].filter(Boolean).join('  •  ')||'सेटिंगमध्ये शाळा आणि केंद्राची नोंद करा'
+  }
   if(page===0)for(let [title,key] of [['चालू दिवस','B10'],['ताटे • इ. १–५','C10'],['ताटे • इ. ६–८','D10'],['तांदूळ (कि.ग्रॅ.)','E10'],['एकूण खर्च (₹)','D12']]){
    let div=document.createElement('div'),n=document.createElement('strong');div.textContent=title;n.textContent=display(sh.cells[key]);div.append(n);$('stats').append(div)
   }
  }
  function show(i){
+  $('app').dataset.home=i===0?'yes':'no';$('app').dataset.grid='no';
+  $('sheetToggle').textContent='मूळ तक्ता दाखवा';
+  for(const el of document.querySelectorAll('nav [data-to]'))el.setAttribute('aria-pressed',String(+el.dataset.to===i));
   page=i;$('pdf').hidden=i<18;let sh=b[i],w=sh.width,tab=document.createElement('table'),month=[3,8,9].includes(i);
   $('months').hidden=!month;$('title').textContent=sh.name;$('sheets').selectedIndex=i;
   let cg=document.createElement('colgroup'),size=0;
@@ -137,11 +145,15 @@ async function start(buf,initial,persist){
     else td.textContent=display(c)
    }
   }
+  if(head&&tab.createTHead){
+   const first=Array.from(tab.rows).slice(0,head);
+   tab.createTHead().append(...first)
+  }
   $('pane').replaceChildren(tab);
   if(sh.formB&&tab.scrollWidth>size)tab.style.minWidth=(tab.scrollWidth+24)+'px';
   $('pane').scrollTo(0,0);refresh();
   let wide=sh.doc.querySelector('pageSetup')?.getAttribute('orientation')==='landscape'||w>12;
-  $('paper').textContent='@page{size:A4 '+(wide?'landscape':'portrait')+';margin:7mm}@media print{table{font-size:'+(w>20?7:w>12?8:10)+'px}col{width:auto!important}}'
+  $('paper').textContent='@page{size:A4 '+(wide?'landscape':'portrait')+';margin:7mm}@media print{table{font-size:'+(w>20?7:w>12?8:10)+'px}col{width:auto!important}#printed canvas{max-height:'+(wide?194:278)+'mm}}'
  }
  options($('sheets'),names);options($('months'),['संपूर्ण वर्ष',...monthList()]);
  $('months').onchange=()=>show(page);$('home').onclick=()=>show(0);$('sheets').onchange=e=>show(e.target.selectedIndex);
@@ -156,6 +168,21 @@ async function start(buf,initial,persist){
   }catch(e){console.error(e);message('PDF तयार झाली नाही. प्रिंट / PDF वापरा.')}
   finally{$('app').inert=false}
  };
+ options($('period'),monthList());
+ $('period').onchange=()=>{
+  const input=$('pane').querySelector('[data-key="D5"]');
+  input.value=$('period').value;input.onchange();$('period').value=at(0,'D5')
+ };
+ $('sheetToggle').onclick=()=>{
+  let visible=$('app').dataset.grid!=='yes';
+  $('app').dataset.grid=visible?'yes':'no';
+  $('sheetToggle').textContent=visible?'मूळ तक्ता लपवा':'मूळ तक्ता दाखवा'
+ };
+ window.onbeforeprint=()=>{
+  $('printed').replaceChildren();
+  if(page>=18)try{$('printed').append(reportCanvas(b[page],display))}catch(e){console.warn(e)}
+ };
+ window.onafterprint=()=>$('printed').replaceChildren();
  $('print').onclick=()=>window.print();
  $('export').onclick=async e=>{
   let el=e.target;el.disabled=true;$('app').inert=true;

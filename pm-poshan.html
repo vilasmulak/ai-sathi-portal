@@ -25,15 +25,77 @@ tr[data-row="3"] .identity{font-size:17px;font-weight:700}
 .identity>div>span:not(:last-child){padding:0 6px;border-right:1px solid #b2cbce}
 .identity select{width:auto;min-width:145px}
 @media print{tr[data-row="3"] .identity>div{font-size:14px}.identity>div{font-size:12px;gap:2px}.identity>div>span{padding:0 2px}.identity label{gap:2px}}
+[hidden]{display:none!important}
+#printed{display:none}
+@media screen{
+body{background:#f3f6f7;color:#142f39;font-family:"Noto Sans Devanagari","Nirmala UI",sans-serif}
+header{background:#082f37;border-bottom:3px solid #e9ab44;padding:19px max(3%,(100% - 1400px)/2);font-size:13px;color:#aedbd2}
+h1{color:white;letter-spacing:.1px;margin-top:4px}
+header a{color:white;text-decoration:none;padding:8px 14px;border:1px solid #ffffff55;border-radius:9px}
+main{max-width:1400px;margin-top:12px;padding-bottom:24px}
+#msg{text-align:center;font-size:14px;background:#e1f1eb}
+button,select,.file{font-weight:600;border-color:#d3e0e0;transition:background .15s,border-color .15s}
+button:hover,.file:hover{background:#e2f4ed;color:#075846}
+button:focus-visible,select:focus-visible,input:focus-visible,.file:focus-within{outline:3px solid #e7a636;outline-offset:1px}
+nav{gap:8px}nav select{margin-right:auto}
+nav [aria-pressed=true],#app[data-home=yes] #home,#print{background:#0b5b55;color:white}
+#hero{position:relative;overflow:hidden;border-radius:18px;background:linear-gradient(115deg,#0b4149,#0c7063);color:white;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:26px 30px}
+#hero svg{position:absolute;width:215px;right:24%;bottom:-22px;opacity:.38;pointer-events:none}
+#hero>div,#hero label{position:relative}#hero label{font-size:14px;flex-shrink:0}
+#hero select{display:block;color:#123c40;margin-top:4px;min-width:182px;font-size:16px}
+#school{display:block;color:white;background:none;border:0;padding:0;font-size:clamp(21px,2.3vw,31px);text-align:left}
+#place{color:#caeee4}#hero b{color:#ffe1a7;font-size:13px}
+#stats{margin:14px 0 22px;grid-template-columns:repeat(5,minmax(0,1fr))}
+#stats div,.group{background:white;border:1px solid #dbe6e4;border-radius:14px;box-shadow:0 3px 8px #14373506}
+#stats div{color:#507070;font-size:14px;padding:15px;border-top:3px solid #4c9d91}
+#stats div:last-child{background:#fff8e8;border-top-color:#df9d2e}
+#stats strong{color:#0b403e;font-size:clamp(19px,2vw,28px);overflow-wrap:anywhere}
+#groups{display:grid;grid-template-columns:1fr 1.15fr 1.15fr;gap:14px}
+.group{padding:18px;min-width:0}
+.group h3{display:flex;align-items:center;gap:10px;margin:0 0 13px;font-size:19px}
+.group svg{width:34px;height:34px;background:#e5f5ef;color:#076656;border-radius:10px;padding:6px}
+.group button{font-size:15px;padding:8px 10px;background:#f5f9f8;border:1px solid transparent}
+.group button:hover{background:#e0f3ea;border-color:#91c3af}
+.entry button{display:flex;justify-content:space-between;width:100%;margin-top:6px}
+.entry button:after{content:'→';color:#08705c}
+.pair{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:6px;margin-top:7px;font-size:15px}
+.pair button{color:#065e54;min-width:58px}
+#sheetToggle{margin-top:15px}
+#app[data-home=no] .dash,#app[data-home=yes] #sheetbar,#app[data-home=yes][data-grid=no] #pane{display:none}
+#pane{border-color:#d0dede;box-shadow:0 4px 18px #0f3c3908}
+#pane tr:nth-child(even) td.f0{background:#f3f8f8}
+#pane tr:hover td.f0{background:#e9f5f2}
+#pane .lead,.fixed td{background:#103f49}
+#pane td input,#pane td select{border:1px solid #ecd79a}
+#actions{padding:12px;background:white;border:1px solid #dbe6e4;border-radius:12px}
+#legacy{margin-left:auto;color:#28625c;font-size:14px}
+@media(max-width:1000px){#groups{grid-template-columns:1fr 1fr}.entry{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px}.entry h3{grid-column:1/-1;margin-bottom:0}#hero svg{display:none}#stats{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:650px){#groups{grid-template-columns:1fr}#hero{display:block;padding:18px}#hero label{display:block;margin-top:12px}#hero select{width:100%}#stats{grid-template-columns:1fr 1fr;gap:8px}#stats div{padding:10px}#stats div:last-child{grid-column:1/-1}#stats strong{font-size:21px}nav,#actions{gap:6px}#actions>*{flex:1 auto;text-align:center}.group{padding:13px}.entry button{font-size:14px}#legacy{margin:0}}
+}
+@media print{
+.dash,#actions,#sheetbar{display:none!important}
+body,main,#pane{padding:0!important;box-shadow:none!important}
+#printed:not(:empty){display:block}
+#printed:not(:empty)+#pane{display:none!important}
+#printed canvas{display:block;width:100%;max-height:278mm;object-fit:contain}
+thead{display:table-header-group}
+td,td button,td span{color:#000!important;text-shadow:none!important}
+td{border-color:#444!important}
+td button{padding:0;border:none}
+}
 </style><style id="paper"></style>
 <header><div>AI साथी &nbsp; / &nbsp; शिक्षण &nbsp; · &nbsp; सन २०२६-२७<h1>प्रधानमंत्री पोषण शक्ती योजना 1.0</h1></div><a href="education.html">← शिक्षण विभाग</a></header>
 <div id="msg" role="status">प्रवेश तपासत आहोत…</div>
 <main hidden id="app">
 <nav><button id="home">मुख्य पटल</button><select id="sheets" aria-label="सर्व शीट्स"></select><button data-to="2">सेटिंग</button><button data-to="3">उपस्थिती</button><button data-to="4">पुरवठा पावती</button><button data-to="5">आवक नोंद</button><button data-to="18">प्रपत्र ब</button></nav>
-<div id="stats"></div>
-<section><h2 id="title"></h2><select id="months" aria-label="दिसणारा महिना" hidden></select><small>पिवळ्या घरांत माहिती भरा. बदलानंतर Tab दाबा. प्रत्येक प्रपत्राचा महिना स्वतंत्र आहे.</small></section>
-<div id="pane"></div>
-<section><button class="primary" id="export">Excel बॅकअप (.xlsx)</button><label class="file">Excel आयात<input type="file" hidden id="import" accept=".xlsx"></label><button class="primary" hidden id="pdf">A4 PDF डाउनलोड</button><button id="print">प्रिंट / PDF</button><button data-to="1">मार्गदर्शन</button><a id="legacy" href="pm-poshan-legacy.html">जुन्या नोंदी उघडा</a></section>
+<div class="dash" id="hero">
+<svg viewBox="0 0 240 170" aria-hidden="true" fill="none" stroke="#b3edce" stroke-width="3" stroke-linecap="round"><path d="M30 87Q120 115 210 87Q188 150 120 150T30 87ZM52 91Q120 64 188 91M88 68C62 41 106 40 85 14M123 64C97 37 143 36 122 10M158 68C133 42 176 38 157 15M62 158H179"/></svg>
+<div><b>मासिक आढावा</b><button id="school" data-to="2"></button><div id="place"></div></div>
+<label>आढाव्याचा महिना<select id="period"></select></label></div>
+<div class="dash" id="stats"></div><div class="dash" id="groups"><div class="group entry"><h3><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h4"/></svg>नोंदी व नियोजन</h3><button data-to="2">शाळेची माहिती</button><button data-to="3">दैनिक उपस्थिती</button><button data-to="4">पुरवठा पावती</button><button data-to="5">आवक नोंद</button><button data-to="6">मेनू वेळापत्रक</button><button data-to="7">पाककृती प्रमाण</button></div><div class="group "><h3><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 6h18v15H3z M3 11h18 M8 3v6 M16 3v6 M8 15h3 M14 15h2"/></svg>मासिक अहवाल</h3><div class="pair"><span>प्रपत्र ब</span><button data-to="18" aria-label="प्रपत्र ब इयत्ता १ ते ५">इ. १–५</button><button data-to="19" aria-label="प्रपत्र ब इयत्ता ६ ते ८">इ. ६–८</button></div><div class="pair"><span>नोंदवही १</span><button data-to="20" aria-label="नोंदवही १ इयत्ता १ ते ५">इ. १–५</button><button data-to="21" aria-label="नोंदवही १ इयत्ता ६ ते ८">इ. ६–८</button></div><div class="pair"><span>नोंदवही २</span><button data-to="22" aria-label="नोंदवही २ इयत्ता १ ते ५">इ. १–५</button><button data-to="23" aria-label="नोंदवही २ इयत्ता ६ ते ८">इ. ६–८</button></div><div class="pair"><span>दैनंदिन वापर</span><button data-to="8" aria-label="दैनंदिन वापर इयत्ता १ ते ५">इ. १–५</button><button data-to="9" aria-label="दैनंदिन वापर इयत्ता ६ ते ८">इ. ६–८</button></div><small>प्रपत्रात महिना स्वतंत्रपणे निवडा.</small></div><div class="group "><h3><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 20h18 M6 16v-5 M12 16V4 M18 16V8"/></svg>साठा व वार्षिक अहवाल</h3><div class="pair"><span>माल आवक</span><button data-to="10" aria-label="माल आवक इयत्ता १ ते ५">इ. १–५</button><button data-to="11" aria-label="माल आवक इयत्ता ६ ते ८">इ. ६–८</button></div><div class="pair"><span>धान्यादी</span><button data-to="12" aria-label="धान्यादी इयत्ता १ ते ५">इ. १–५</button><button data-to="13" aria-label="धान्यादी इयत्ता ६ ते ८">इ. ६–८</button></div><div class="pair"><span>तांदूळ</span><button data-to="14" aria-label="तांदूळ इयत्ता १ ते ५">इ. १–५</button><button data-to="15" aria-label="तांदूळ इयत्ता ६ ते ८">इ. ६–८</button></div><div class="pair"><span>उपयोगिता</span><button data-to="16" aria-label="उपयोगिता इयत्ता १ ते ५">इ. १–५</button><button data-to="17" aria-label="उपयोगिता इयत्ता ६ ते ८">इ. ६–८</button></div></div></div><button class="dash" id="sheetToggle">मूळ तक्ता दाखवा</button>
+<section id="sheetbar"><h2 id="title"></h2><select id="months" aria-label="दिसणारा महिना" hidden></select><small>पिवळ्या घरांत माहिती भरा. बदलानंतर Tab दाबा. प्रत्येक प्रपत्राचा महिना स्वतंत्र आहे.</small></section>
+<div id="printed"></div><div id="pane"></div>
+<section id="actions"><button class="primary" id="export">Excel बॅकअप (.xlsx)</button><label class="file">Excel आयात<input type="file" hidden id="import" accept=".xlsx"></label><button class="primary" hidden id="pdf">A4 PDF डाउनलोड</button><button id="print">प्रिंट / PDF</button><button data-to="1">मार्गदर्शन</button><a id="legacy" href="pm-poshan-legacy.html">जुन्या नोंदी उघडा</a></section>
 <small>मूळ Dashboard नमुन्यातील २४ शीट्स • नोंदी आपोआप जतन होतात. जुन्या प्रणालीतील नोंदी स्वतंत्र आहेत. अधिकृत वापरापूर्वी दर आणि नोंदी तपासा.</small>
 </main>
 <script src="pm-poshan/calc.js"></script><script src="pm-poshan/book.js"></script><script src="pm-poshan/pdf.js"></script><script src="pm-poshan/ui.js"></script>
