@@ -34,6 +34,9 @@ match /pmPoshanVerifiedPayments/{utr} {
     && request.resource.data.verifiedAt == request.time && pendingPaid(request.resource.data.uid,utr);
 }
 function paidPoshan(uid) {
+  return exists(/databases/$(database)/documents/pmPoshanSubscriptions/$(uid)) && currentPlan(uid);
+}
+function currentPlan(uid) {
   let p = get(/databases/$(database)/documents/pmPoshanSubscriptions/$(uid)).data;
   return (p.get('trial',false) == true && request.auth.token.email_verified == true
     && request.time < p.startsAt + duration.value(7,'d'))
