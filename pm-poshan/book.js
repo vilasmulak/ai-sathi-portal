@@ -58,7 +58,7 @@ async function readBook(buf,inputOnly=false){
   // Form B keeps the transaction detail and formula in Excel, outside the printed report.
   const hiddenRows=new Set();
   if(/^प्रपत्र ब इ\.[१६]/.test(name)){
-   for(let y of [3,4,5,6,16])hiddenRows.add(y);
+   for(let y of [4,5,6,16])hiddenRows.add(y);
    tags(doc,'row').find(r=>r.getAttribute('r')==='16')?.setAttribute('hidden','1')
   }
   return {formB:hiddenRows.has(16),hiddenRows,cells,fs,name,doc,nr,nc,width,height,path:'xl/'+path+'.xml'}
@@ -77,12 +77,16 @@ function compactFormExport(sh,style){
  if(prev){
   prev.setAttribute('ref','D7:E7');
   const group=make(merges,'mergeCell');group.setAttribute('ref','F7:K7');merges.append(group);
-  merges.setAttribute('count',String(refs.length+1))
+  const centre=make(merges,'mergeCell');centre.setAttribute('ref','H3:K3');merges.append(centre);
+  merges.setAttribute('count',String(refs.length+2))
  }
  for(let row of tags(sh.doc,'row')){
   const y=+row.getAttribute('r');
   if(sh.hiddenRows.has(y))row.setAttribute('hidden','1');
-  if(y===7){row.setAttribute('ht','25');row.setAttribute('customHeight','1')}
+  if(y===3&&!sh.cells.H3){
+   const el=make(row,'c');el.setAttribute('r','H3');row.append(el);sh.cells.H3={el}
+  }
+  if(y===3||y===7){row.setAttribute('ht','25');row.setAttribute('customHeight','1')}
  }
  const labels=formIdentity(sh);
  function put(k,f,text){
@@ -91,8 +95,10 @@ function compactFormExport(sh,style){
   formula.textContent=f;value.textContent=text;
   el.replaceChildren(formula,value);el.setAttribute('s',String(style));el.setAttribute('t','str')
  }
- put('A7','"शाळेचे नाव: "&IF(D3=0,"",D3)',labels[0]);
- put('F7','"केंद्र शाळा: "&IF(D4=0,"",D4)&"  |  तालुका / जिल्हा: "&IF(D5=" / ","",D5)&"  |  मोबाईल क्र.: "&IF(D6=0,"",D6)',labels.slice(1,4).join('  |  '));
+ sh.cells.D3.el.setAttribute('s',String(style));
+ put('H3','"केंद्र शाळा: "&IF(D4=0,"",D4)',labels[1]);
+ put('A7','"तालुका / जिल्हा: "&IF(D5=" / ","",D5)',labels[2]);
+ put('F7','"मोबाईल क्र.: "&IF(D6=0,"",D6)',labels[3]);
 }
 async function exportBook(book){
  let files=new Map(book.files);

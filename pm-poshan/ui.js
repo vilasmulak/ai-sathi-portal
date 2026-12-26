@@ -107,12 +107,13 @@ async function start(buf,initial,persist){
    if(sh.hiddenRows.has(y))continue;
    if(month&&y>4&&$('months').selectedIndex&&at(i,'C'+y)!==$('months').selectedIndex)continue;
    let tr=tab.insertRow();tr.dataset.row=y;if(month&&y>4&&!at(i,'A'+y))tr.className='extra';if(y===head)tr.className='fixed';
-   if(sh.formB&&y===7){
+   if(sh.formB&&(y===3||y===7)){
     const cell=tr.insertCell(),bar=document.createElement('div');
     cell.colSpan=w;cell.className='identity';cell.append(bar);
-    for(const part of formIdentity(sh).slice(0,4)){
+    for(const part of formIdentity(sh).slice(y===3?0:2,y===3?2:4)){
      let el=document.createElement('span');el.textContent=part;bar.append(el)
     }
+    if(y===3)continue;
     const month=document.createElement('label'),caption=document.createElement('span');
     caption.textContent='महिना: ';month.append(caption);control(month,sh.cells.D7);bar.append(month);
     continue
