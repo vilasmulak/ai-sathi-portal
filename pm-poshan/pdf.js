@@ -1,9 +1,9 @@
 "use strict";
 // One A4 page per monthly form. Draw locally so Marathi shaping uses the device fonts.
-function reportCanvas(sh,display){
+function reportCanvas(sh,display,scale=4){
  const wide=sh.width>12,W=wide?842:595,H=wide?595:842;
- const canvas=document.createElement('canvas');canvas.width=W*4;canvas.height=H*4;
- const ctx=canvas.getContext('2d');ctx.scale(4,4);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+ const canvas=document.createElement('canvas');canvas.width=W*scale;canvas.height=H*scale;
+ const ctx=canvas.getContext('2d');ctx.scale(scale,scale);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
  const cols=Array(sh.width).fill(10),rows=Array(sh.height).fill(16);
  for(const c of tags(sh.doc,'col'))cols.fill(+c.getAttribute('width')||10,+c.getAttribute('min')-1,+c.getAttribute('max'));
  for(const r of tags(sh.doc,'row'))if(+r.getAttribute('r')<=sh.height&&r.getAttribute('ht'))rows[+r.getAttribute('r')-1]=+r.getAttribute('ht');
@@ -92,8 +92,9 @@ async function monthlyPDF(sh,display){
  object(2,'<< /Type /Pages /Kids ['+pages.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] /Count '+pages.length+' >>\nendobj');
  for(const [i,sh] of pages.entries()){
  const id=3+i*3;
- const canvas=reportCanvas(sh,display),W=canvas.width/4,H=canvas.height/4;
- const jpeg=await new Promise((ok,fail)=>canvas.toBlob(v=>v?ok(v):fail(Error('JPEG')),'image/jpeg',.95));
+ const scale=typeof sh==="function"?3:4;
+ const canvas=(typeof sh==="function"?sh():reportCanvas(sh,display)),W=canvas.width/scale,H=canvas.height/scale;
+ const jpeg=await new Promise((ok,fail)=>canvas.toBlob(v=>v?ok(v):fail(Error('JPEG')),'image/jpeg',scale===3?.89:.95));
 
  object(id,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /XObject << /FormImage '+(id+1)+' 0 R >> >> /Contents '+(id+2)+' 0 R >>\nendobj');
  object(id+1,'<< /Type /XObject /Subtype /Image /Width '+canvas.width+' /Height '+canvas.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpeg.size+' >>\nstream');
