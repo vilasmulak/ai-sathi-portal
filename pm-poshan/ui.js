@@ -327,7 +327,7 @@ async function start(buf,initial,persist){
    }
    for(let x=i===0?2:1;x<=w;x++){
     let k=letter(x)+y;if(sh.skip.has(k))continue;
-    let td=tr.insertCell(),c=sh.cells[k];
+    let td=tr.insertCell(),c=sh.cells[k];td.dataset.col=x;
     if(formSpace(sh,x,y)&&!['D14','D15'].includes(k)){td.className='blankSpace';td.colSpan=c?.w||1;continue}
     if(!c)continue;
     td.colSpan=Math.min(c.w||1,w-x+1);td.rowSpan=c.h||1;td.className=y===1?'lead':'f'+c.fill;
@@ -342,9 +342,11 @@ async function start(buf,initial,persist){
    const first=Array.from(tab.rows).slice(0,head);
    tab.createTHead().append(...first)
   }
+  $('pane').stopGrid?.();
   $('pane').replaceChildren(tab);
   if(sh.formB&&tab.scrollWidth>size)tab.style.minWidth=(tab.scrollWidth+24)+'px';
   $('pane').scrollTo(0,0);refresh();
+  attachPoshanGrid($('pane'),tab,i);
   let wide=sh.doc.querySelector('pageSetup')?.getAttribute('orientation')==='landscape'||w>12;
   $('paper').textContent='@page{size:A4 '+(wide?'landscape':'portrait')+';margin:7mm}@media print{table{font-size:'+(w>20?7:w>12?8:10)+'px}col{width:auto!important}#printed canvas{max-height:'+(wide?194:278)+'mm}}'
  }
@@ -459,4 +461,143 @@ async function start(buf,initial,persist){
   button.disabled=false
  };
  $('app').hidden=false;show(0);message('गणना तयार आहे. नवीन नोंदींसाठी सेटिंग उघडा किंवा भरलेली Dashboard फाईल आयात करा.')
+}
+
+// Screen-only grid layout. Printed sheets keep their original dimensions.
+function poshanGridPlan(i){
+ const headers=[[ ],[],[],[4],[5],[5],[4,12,22,32,42],[5,29,53,77],[4],[4],[5,28,51],[5,28,51],[5],[5],[5],[5],[4],[4],[17,42],[17,42],[4],[4],[4],[4]];
+ const keys=[[ ],[],[1],[1,2],[1,2],[1,2],[1],[1,2],[1,2],[1,2],[1,2],[1,2],[1,2,3],[1,2,3],[1,2],[1,2],[1,2],[1,2],[1,2],[1,2],[1,2],[1,2],[1],[1]];
+ return {heads:headers[i],keys:keys[i],primary:[4,5,7,10,11,12,13,14,15,16,17,18,19].includes(i)?2:1}
+}
+function poshanPins(plan,widths,viewport){
+ const room=Math.min(viewport*.52,viewport-138);
+ let cols=plan.keys.slice();
+ while(cols.length>1&&cols.reduce((n,x)=>n+widths[x-1],0)>room){
+  if(cols.at(-1)!==plan.primary)cols.pop();else cols.shift()
+ }
+ return widths[plan.primary-1]<=room?cols:[]
+}
+function attachPoshanGrid(pane,tab,i){
+ if(!tab.rows||!document.head||i<2)return;
+ if(!document.getElementById('poshan-screen-grid')){
+  const style=document.createElement('style');style.id='poshan-screen-grid';style.media='screen';
+  style.textContent=`
+  #pane{isolation:isolate;scroll-padding:var(--grid-top,0px) 6px 8px var(--grid-left,0px);max-height:72dvh}
+  #pane table.autoGrid{width:var(--grid-width)!important;min-width:100%!important}
+  #pane .autoGrid col{width:var(--cell-width)!important}
+  #pane .autoGrid td{vertical-align:middle;line-height:1.35}
+  #pane .autoGrid tr.fixed td{position:static}
+  #pane .autoGrid tr[data-heading]{position:sticky;top:0;z-index:4}
+  #pane .autoGrid tr[data-heading][data-past]{position:static}
+  #pane .autoGrid tr[data-heading] td{background:#103f49!important;color:#fff;font-weight:650}
+  #pane .autoGrid td[data-pin]{position:sticky!important;left:var(--pin);z-index:2;background:#eaf5f3!important;color:#143f45;box-shadow:inset -1px 0 #a7c8c5}
+  #pane .autoGrid tr:not([data-heading]):focus-within td:not(.blankSpace),
+  #pane .autoGrid tr:not([data-heading]):hover td:not(.blankSpace){background:#dff3f2!important;color:#143f45}
+  #pane .autoGrid td:focus-within{outline:2px solid #067969;outline-offset:-2px}
+  #pane .autoGrid input,#pane .autoGrid select{font:inherit;min-width:0}
+  #pane .autoGrid input:focus,#pane .autoGrid select:focus{background:#fff8d8;outline:2px solid #067969}
+  @media(max-width:650px){#pane .autoGrid input,#pane .autoGrid select{font-size:16px}}
+  .stockScroll td:first-child,.stockScroll th:first-child,#balance th:first-child{position:sticky;left:0;z-index:1}
+  .stockScroll td:first-child{background:white}.stockScroll th:first-child{z-index:3}
+  `;
+  document.head.append(style)
+ }
+ const plan=poshanGridPlan(i),cols=Array.from(tab.querySelectorAll('col')),rows=Array.from(tab.rows);
+ const ctx=document.createElement('canvas').getContext('2d');
+ if(!ctx||!cols.length)return;
+ tab.classList.add('autoGrid');
+ const heads=rows.filter(r=>plan.heads.includes(+r.dataset.row));
+ heads.forEach(r=>r.dataset.heading='1');
+ let frame,prevWidth=0,positions=[];
+ function trackHeader(){
+  const y=pane.scrollTop;
+  let current=0;
+  while(current+1<positions.length&&positions[current+1]<=y+1)current++;
+  heads.forEach((row,j)=>row.toggleAttribute('data-past',j<current))
+ }
+ function reveal(){
+  const input=document.activeElement;
+  if(!tab.contains(input))return;
+  const cell=input.closest('td');if(!cell)return;
+  const box=pane.getBoundingClientRect(),rect=cell.getBoundingClientRect();
+  const top=box.top+parseFloat(pane.style.getPropertyValue('--grid-top')||0);
+  const left=box.left+parseFloat(pane.style.getPropertyValue('--grid-left')||0);
+  if(rect.top<top)pane.scrollTop+=rect.top-top-3;
+  else if(rect.bottom>box.top+pane.clientHeight)pane.scrollTop+=rect.bottom-box.top-pane.clientHeight+3;
+  if(!cell.hasAttribute('data-pin')){
+   if(rect.left<left)pane.scrollLeft+=rect.left-left-4;
+   else if(rect.right>box.left+pane.clientWidth)pane.scrollLeft+=rect.right-box.left-pane.clientWidth+4
+  }
+ }
+ function fit(){
+  if(!tab.isConnected||!pane.clientWidth)return;
+  const viewport=prevWidth=pane.clientWidth,metrics=new Map();
+  ctx.font='500 15px '+getComputedStyle(tab).fontFamily;
+  function measure(text){
+   if(!metrics.has(text))metrics.set(text,Math.ceil(Math.max(...text.split('\n').map(t=>ctx.measureText(t).width))));
+   return metrics.get(text)
+  }
+  const widths=cols.map(()=>64),pins=[];
+  for(const row of rows){
+   const y=+row.dataset.row,header=row.hasAttribute('data-heading');
+   for(const td of row.cells){
+    const x=+td.dataset.col;
+    if(!x||td.colSpan!==1)continue;
+    if(plan.keys.includes(x)&&y>=(plan.heads[0]||2))pins.push(td);
+    if(y<2||td.classList.contains('blankSpace'))continue;
+    const field=td.querySelector('input,select');
+    const value=field?field.value:td.textContent.trim();
+    let need=measure(value)+22;
+    if(header)need=Math.min(168,need+10);
+    else if(field){
+     if(field.type==='date')need=176;
+     else if(field.tagName==='SELECT')need=Math.max(120,need+38);
+     else need=Math.max(field.inputMode==='decimal'?91:158,need+17)
+    }else need=Math.min(need,235);
+    widths[x-1]=Math.max(widths[x-1],Math.min(need,Math.max(150,Math.min(440,viewport*.65))))
+   }
+  }
+  const k=plan.primary-1;
+  if([4,5].includes(i)&&viewport<450)widths[k]=Math.min(168,widths[k]);
+  if(![4,5].includes(i))widths[k]=Math.min(widths[k],Math.max(112,Math.floor(viewport*.4)));
+  if([4,5].includes(i)&&viewport<400)widths[0]=64;
+  if(i===2)widths[1]=Math.max(widths[1],Math.min(340,viewport*.58));
+  const sum=widths.reduce((a,b)=>a+b,0);
+  const spare=Math.max(0,viewport-sum)/widths.length;
+  widths.forEach((w,j)=>{widths[j]+=spare;cols[j].style.setProperty('--cell-width',widths[j]+'px')});
+  tab.style.setProperty('--grid-width',Math.max(sum,viewport)+'px');
+  let frozen=poshanPins(plan,widths,viewport);
+  if(!frozen.length&&[4,5].includes(i))frozen=[1];
+  const offsets=new Map();let left=0;
+  for(const x of frozen){offsets.set(x,left);left+=widths[x-1]}
+  for(const td of pins){
+   const x=+td.dataset.col;
+   if(offsets.has(x)){td.dataset.pin='1';td.style.setProperty('--pin',offsets.get(x)+'px')}
+   else td.removeAttribute('data-pin')
+  }
+  pane.style.setProperty('--grid-left',left+'px');
+  if(heads.length>1){
+   for(const h of heads)h.setAttribute('data-past','');
+   const origin=pane.getBoundingClientRect().top+pane.clientTop;
+   positions=heads.map(h=>h.getBoundingClientRect().top-origin+pane.scrollTop);
+   trackHeader()
+  }
+  pane.style.setProperty('--grid-top',Math.max(0,...heads.map(h=>h.offsetHeight))+'px');
+  reveal()
+ }
+ function schedule(){cancelAnimationFrame(frame);frame=requestAnimationFrame(fit)}
+ tab.addEventListener('focusin',()=>requestAnimationFrame(reveal));
+ tab.addEventListener('change',schedule);
+ tab.addEventListener('input',e=>{
+  if(e.target.scrollWidth>e.target.clientWidth)schedule()
+ });
+ if(heads.length>1)pane.addEventListener('scroll',trackHeader,{passive:true});
+ let observer;
+ pane.stopGrid=()=>{pane.removeEventListener('scroll',trackHeader);observer?.disconnect();cancelAnimationFrame(frame)};
+ if(typeof ResizeObserver!=='undefined'){
+  observer=new ResizeObserver(()=>{if(pane.clientWidth!==prevWidth)schedule()});
+  observer.observe(pane)
+ }
+ schedule();
+ document.fonts?.ready.then(()=>{if(tab.isConnected)schedule()})
 }
