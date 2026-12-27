@@ -346,6 +346,23 @@ async function start(buf,initial,persist){
   $('pane').replaceChildren(tab);
   if(sh.formB&&tab.scrollWidth>size)tab.style.minWidth=(tab.scrollWidth+24)+'px';
   $('pane').scrollTo(0,0);refresh();
+  if(i===4){
+   $('title').textContent+=' · Excel मधून पेस्ट करण्यासाठी पहिला रकाना निवडा व Ctrl+V दाबा';
+   tab.onpaste=e=>{
+    const key=e.target.dataset.key,raw=e.clipboardData?.getData('text/plain');
+    if(!key||!raw)return;
+    e.preventDefault();
+    try{
+     const [x,y]=coords(key),{data,overwrite}=receiptChanges(raw,x,y,fields);
+     const count=Object.keys(data).length;
+     if(!count){message('नवीन माहिती नाही.');return}
+     if((overwrite||count>1)&&!confirm(count+' रकाने भरले जातील. आधीच्या '+overwrite+' नोंदी बदलतील. रिकामे रकाने वगळले जातील. पुढे जायचे का?'))return;
+     const pane=$('pane'),left=pane.scrollLeft,top=pane.scrollTop;
+     update(data);save();show(4);
+     requestAnimationFrame(()=>{pane.scrollTo(left,top);pane.querySelector('[data-key="'+key+'"]')?.focus({preventScroll:true})})
+    }catch(err){alert(err.message)}
+   }
+  }
   attachPoshanGrid($('pane'),tab,i);
   let wide=sh.doc.querySelector('pageSetup')?.getAttribute('orientation')==='landscape'||w>12;
   $('paper').textContent='@page{size:A4 '+(wide?'landscape':'portrait')+';margin:7mm}@media print{table{font-size:'+(w>20?7:w>12?8:10)+'px}col{width:auto!important}#printed canvas{max-height:'+(wide?194:278)+'mm}}'
@@ -485,7 +502,7 @@ function attachPoshanGrid(pane,tab,i){
   #pane{isolation:isolate;scroll-padding:var(--grid-top,0px) 6px 8px var(--grid-left,0px);max-height:72dvh}
   #pane table.autoGrid{width:var(--grid-width)!important;min-width:100%!important}
   #pane .autoGrid col{width:var(--cell-width)!important}
-  #pane .autoGrid td{vertical-align:middle;line-height:1.35}
+  #pane .autoGrid td{vertical-align:middle;line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap;padding-inline:4px}
   #pane .autoGrid tr.fixed td{position:static}
   #pane .autoGrid tr[data-heading]{position:sticky;top:0;z-index:4}
   #pane .autoGrid tr[data-heading][data-past]{position:static}
@@ -494,7 +511,7 @@ function attachPoshanGrid(pane,tab,i){
   #pane .autoGrid tr:not([data-heading]):focus-within td:not(.blankSpace),
   #pane .autoGrid tr:not([data-heading]):hover td:not(.blankSpace){background:#dff3f2!important;color:#143f45}
   #pane .autoGrid td:focus-within{outline:2px solid #067969;outline-offset:-2px}
-  #pane .autoGrid input,#pane .autoGrid select{font:inherit;min-width:0}
+  #pane .autoGrid input,#pane .autoGrid select{font:inherit;min-width:0;width:100%;box-sizing:border-box;padding-inline:4px}
   #pane .autoGrid input:focus,#pane .autoGrid select:focus{background:#fff8d8;outline:2px solid #067969}
   @media(max-width:650px){#pane .autoGrid input,#pane .autoGrid select{font-size:16px}}
   .stockScroll td:first-child,.stockScroll th:first-child,#balance th:first-child{position:sticky;left:0;z-index:1}
@@ -532,12 +549,12 @@ function attachPoshanGrid(pane,tab,i){
  function fit(){
   if(!tab.isConnected||!pane.clientWidth)return;
   const viewport=prevWidth=pane.clientWidth,metrics=new Map();
-  ctx.font='500 15px '+getComputedStyle(tab).fontFamily;
+  ctx.font='600 '+(viewport<650?16:15)+'px '+getComputedStyle(tab).fontFamily;
   function measure(text){
    if(!metrics.has(text))metrics.set(text,Math.ceil(Math.max(...text.split('\n').map(t=>ctx.measureText(t).width))));
    return metrics.get(text)
   }
-  const widths=cols.map(()=>64),pins=[];
+  const widths=cols.map(()=>48),pins=[];
   for(const row of rows){
    const y=+row.dataset.row,header=row.hasAttribute('data-heading');
    for(const td of row.cells){
@@ -548,11 +565,14 @@ function attachPoshanGrid(pane,tab,i){
     const field=td.querySelector('input,select');
     const value=field?field.value:td.textContent.trim();
     let need=measure(value)+22;
-    if(header)need=Math.min(168,need+10);
+    if(header){
+     const longest=Math.max(...value.split(/\s+/).map(measure));
+     need=Math.min(170,Math.max(longest+18,Math.ceil(need*.55),52))
+    }
     else if(field){
      if(field.type==='date')need=176;
-     else if(field.tagName==='SELECT')need=Math.max(120,need+38);
-     else need=Math.max(field.inputMode==='decimal'?91:158,need+17)
+     else if(field.tagName==='SELECT')need=Math.max(105,need+34);
+     else need=Math.max(field.inputMode==='decimal'?72:105,need+14)
     }else need=Math.min(need,235);
     widths[x-1]=Math.max(widths[x-1],Math.min(need,Math.max(150,Math.min(440,viewport*.65))))
    }
@@ -600,4 +620,37 @@ function attachPoshanGrid(pane,tab,i){
  }
  schedule();
  document.fonts?.ready.then(()=>{if(tab.isConnected)schedule()})
+}
+
+function receiptChanges(raw,x,y,fields){
+ const data={},digits=s=>s.replace(/[०-९]/g,d=>d.charCodeAt(0)-2406);
+ let overwrite=0;
+ const lines=raw.replace(/\r\n?/g,'\n').replace(/\n$/,'').split('\n');
+ if(lines.length>1000||raw.length>200000)throw Error('कमी ओळी निवडा.');
+ lines.forEach((line,j)=>line.split('\t').forEach((s,k)=>{
+  s=s.trim();if(!s)return;
+  const col=x+k,key='4_'+letter(col)+(y+j),cell=fields.get(key);
+  const fail=()=>{throw Error('रकाना '+key.slice(2)+' तपासा. कोणतीही नोंद बदलली नाही.')};
+  if(!cell||col<2||col>26||s.length>250||s.startsWith('='))fail();
+  let n=digits(s);
+  if(col===2){
+   const m=n.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{2}|\d{4})$/);
+   if(m)n=(m[3].length===2?'20':'')+m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
+   const v=/^\d{5}$/.test(n)?+n:serial(n);
+   if(!(v>=serial('2026-04-01')&&v<=serial('2027-03-31'))||(!/^\d{5}$/.test(n)&&iso(v)!==n))fail();
+   n=v
+  }else if(col===5){
+   n=n.replace(/\s|इयत्ता|इ\.?/g,'').replace(/ते|–/g,'-');
+   n=({'1-5':'इ.१-५','6-8':'इ.६-८'})[n];if(!n)fail()
+  }else if([3,4,26].includes(col))n=s;
+  else{
+   if(n==='-'||n==='—')return;
+   if(!/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$|^\.\d+$/.test(n))fail();
+   n=Number(n.replace(/,/g,''));if(!Number.isFinite(n))fail()
+  }
+  if(String(cell.v)===String(n)&&cell.v!=null)return;
+  if(cell.v!=null&&cell.v!=='')overwrite++;
+  data[key]=n
+ }));
+ return {data,overwrite}
 }
