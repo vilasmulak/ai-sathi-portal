@@ -370,6 +370,49 @@ async function start(buf,initial,persist){
  options($('sheets'),names);options($('months'),['संपूर्ण वर्ष',...monthList()]);
  $('months').onchange=()=>show(page);$('home').onclick=()=>show(0);$('sheets').onchange=e=>show(e.target.selectedIndex);
  document.querySelectorAll('[data-to]').forEach(el=>el.onclick=()=>show(+el.dataset.to));
+ if($('monthlyChoice').insertAdjacentHTML){
+  $('monthlyChoice').insertAdjacentHTML('afterend',`<section id="yearBox" class="dash" style="background:#fff;border:1px solid #cee1dd;border-radius:14px;padding:16px;gap:12px;margin:12px 0">
+   <div style="flex:1 1 100%"><strong style="color:#075b53;font-size:18px">वार्षिक अहवाल • PDF</strong>　१ एप्रिल २०२६ ते ३१ मार्च २०२७</div>
+   <label>अहवाल <select id="yearKind" style="max-width:100%"></select></label>
+   <label>पासून <select id="yearFrom"></select></label><label>पर्यंत <select id="yearTo"></select></label>
+   <button class="primary" id="makeYear">PDF डाउनलोड करा</button>
+   <div style="flex:1 1 100%;color:#134e49" role="status" id="yearNote"></div>
+  </section>`);
+  const kind=$('yearKind'),from=$('yearFrom'),to=$('yearTo'),make=$('makeYear'),note=$('yearNote');
+  const groups=[Array.from({length:16},(_,i)=>i+8),[18,19,20,21,22,23],[18,19],[20,21],[22,23],[8,9],[10,11,12,13,14,15,16,17]];
+  const labels=['संपूर्ण संच • सर्व १६ अहवाल','सर्व ६ मासिक प्रपत्रे','प्रपत्र ब • दोन्ही गट','नोंदवही १ • दोन्ही गट','नोंदवही २ • दोन्ही गट','दैनंदिन • दोन्ही गट','आवक व वार्षिक अहवाल'];
+  for(const i of [18,19,20,21,22,23,8,9,10,11,12,13,14,15,16,17]){labels.push(names[i]);groups.push([i])}
+  options(kind,labels);options(from,monthList());options(to,monthList());to.selectedIndex=11;
+  const chosen=()=>groups[kind.selectedIndex];
+  function describe(){
+   const fixed=chosen().some(i=>i>=10&&i<18);
+   from.disabled=to.disabled=fixed;
+   if(fixed){from.selectedIndex=0;to.selectedIndex=11}
+   const count=to.selectedIndex-from.selectedIndex+1;
+   make.disabled=count<1;
+   const total=chosen().reduce((sum,i)=>sum+(i>=18?count:i<10?count*2:i<14?3:1),0);
+   note.textContent=count<1?'शेवटचा महिना सुरुवातीच्या आधी असू शकत नाही.':total+' पाने • '+(fixed?'संपूर्ण वर्ष. महिने निवडण्यासाठी मासिक प्रपत्र किंवा दैनंदिन अहवाल निवडा.':'निवडलेल्या कालावधीतील प्रत्येक महिन्याचा अहवाल.')+' नोंद नसलेले महिनेही समाविष्ट होतील.'
+  }
+  kind.onchange=from.onchange=to.onchange=describe;describe();
+  make.onclick=async()=>{
+   if(make.disabled||$('app').inert)return;
+   const first=from.selectedIndex,last=to.selectedIndex;
+   let current='';
+   $('app').inert=true;note.textContent='अहवाल तयार होत आहेत. हे पान उघडे ठेवा.';
+   try{
+    await document.fonts?.ready;
+    const pages=yearPages(b,monthList(),first,last,chosen(),display,(n,total,t)=>{
+     current=t;note.textContent=n+' / '+total+' • '+t
+    });
+    const file=await monthlyPDF(pages,display),a=document.createElement('a');
+    a.href=URL.createObjectURL(file);
+    a.download='PM_POSHAN_2026-27_'+kind.value.replaceAll('/','-')+'_'+from.value+'_'+to.value+'.pdf';
+    a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+    note.textContent=pages.length+' पानांची PDF तयार झाली. डाउनलोड सुरू केले आहे.'
+   }catch(e){console.error(e);note.textContent=current+' • PDF तयार झाली नाही. कमी महिने निवडून पुन्हा प्रयत्न करा.'}
+   finally{$('app').inert=false}
+  }
+ }
  $('sixPDF').onclick=async()=>{
   if(Object.keys(monthChanges()).length)return;
   const button=$('sixPDF'),label=button.textContent;
@@ -653,4 +696,76 @@ function receiptChanges(raw,x,y,fields){
   data[key]=n
  }));
  return {data,overwrite}
+}
+function annualTable(sh,rows,header,subtitle,display,columns){
+ const cv=document.createElement('canvas');cv.width=2526;cv.height=1785;
+ const ctx=cv.getContext('2d');ctx.scale(3,3);ctx.fillStyle='white';ctx.fillRect(0,0,842,595);
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.strokeStyle='#526572';ctx.lineWidth=.45;
+ const font=(n,b)=>ctx.font=(b?'bold ':'')+n+'px "Noto Sans Devanagari","Nirmala UI",Mangal,sans-serif';
+ const val=(x,y)=>String(display(sh.cells[letter(x)+y]||{})??'').trim();
+ ctx.fillStyle='#122b36';font(13,true);ctx.fillText(val(1,1)||sh.name,421,24,808);
+ font(10,false);ctx.fillText(subtitle,421,44,808);
+ const xs=columns||Array.from({length:sh.width},(_,k)=>k+1);
+ const weights=xs.map(x=>sh.width===29?(x===1?1.7:x===8?2.6:1):x===1?.62:x===2?2.45:x===3&&sh.width===23?2.6:1);
+ const unit=810/weights.reduce((a,b)=>a+b),rh=Math.min(29,462/rows.length);
+ function draw(y,top,h,head){
+  let left=16;
+  for(let j=0;j<xs.length;j++){
+   const x=xs[j],v=sh.width===29&&x===1&&y===3?'वार्षिक एकूण':val(x,y),w=unit*weights[j];
+   const full=x===1&&(sh.cells['A'+y]?.w>=sh.width||v.length>12&&xs.slice(1).every(k=>!val(k,y)));
+   const width=full?810:w;
+   ctx.fillStyle=head?'#e4eff2':(y%2?'#f5f8fa':'#fff');ctx.fillRect(left,top,width,h);ctx.strokeRect(left,top,width,h);
+   if(v){
+    ctx.fillStyle='#101820';const size=head?8:Math.min(10,h*.58);font(size,head);
+    let lines=[''];
+    for(const word of v.split(/\s+/)){
+     let s=(lines.at(-1)+' '+word).trim();
+     if(lines.at(-1)&&ctx.measureText(s).width>width-4&&lines.length<Math.floor((h-1)/(size*1.32)))lines.push(word);
+     else lines[lines.length-1]=s
+    }
+    lines.forEach((s,k)=>ctx.fillText(s,left+width/2,top+h/2+(k-(lines.length-1)/2)*size*1.32,width-4))
+   }
+   if(full)break;
+   left+=width
+  }
+ }
+ draw(header,58,46,true);
+ rows.forEach((r,k)=>draw(r,104+k*rh,rh,false));
+ return cv
+}
+function yearPages(source,months,first,last,chosen,display,progress){
+ if(first<0||last>=12||last<first||!chosen.length)throw Error('निवड तपासा');
+ const book=source.map(s=>{
+  const cells=Object.fromEntries(Object.entries(s.cells).map(([k,c])=>[k,{...c}]));
+  return {...s,cells,fs:s.fs.map(c=>cells[c.key])}
+ });
+ const calc=calculator(book),pages=[];
+ const seq=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+ const add=(title,render)=>{const n=pages.length+1;pages.push(()=>{progress(n,pages.length,title);return render()})};
+ let active=-1;
+ function setMonth(m){
+  if(active===m)return;
+  book[0].cells.D5.v=months[m];
+  for(let i=18;i<24;i++)book[i].cells[i<20?'D7':'B3'].v=months[m];
+  calc();active=m
+ }
+ const school=String(book[2].cells.B3.v||'');
+ for(let m=first;m<=last;m++)for(const i of chosen.filter(i=>i>=18)){
+  add(months[m]+' • '+book[i].name,()=>{setMonth(m);return reportCanvas(book[i],display,3)})
+ }
+ for(const i of chosen.filter(i=>i<18)){
+  const sh=book[i],name=sh.name;
+  if(i<10){
+   for(let m=first;m<=last;m++){
+    const rows=seq(5,370).filter(y=>sh.cells['C'+y]?.val===m+1&&sh.cells['A'+y]?.val);
+    if(!rows.length)throw Error('दिनांक तपासा');
+    if(m===11&&first===0)rows.push(3);
+    for(const part of [1,2])add(name+' • '+months[m],()=>annualTable(sh,rows,4,school+' • '+months[m]+' • भाग '+part+'/२',display,part===1?seq(1,15):[1,2,4,...seq(16,29)]))
+   }
+  }else{
+   const groups=i<12?[5,28,51].map(h=>[h,seq(h+1,h+20),sh.cells['A'+(h-1)].v]):i<14?[6,30,54].map(y=>[5,seq(y,y+23),months[(y-6)/6]+' – '+months[(y-6)/6+3]]):[[i<16?5:4,seq(i<16?6:5,sh.height),'']];
+   for(const [h,rows,label] of groups)add(name,()=>annualTable(sh,rows,h,(i<12?school:display(sh.cells.A2))+' • २०२६–२७ '+(label||''),display))
+  }
+ }
+ return pages
 }
