@@ -29,3 +29,6 @@ Status at handoff: 9 model tests passed, JavaScript rule-test suite syntax check
 3. Verify the shared Firebase identity, school association, account recovery, authorization, privacy, and manual payment approval on an isolated project. Do not enable paid services without explicit owner approval. Test with synthetic data before performing any real data transfer.
 4. Export the authorized Hatchable backup privately; compare student counts, marks and reports and rehearse restore/rollback. Do not copy it into GitHub or a public script.
 5. Owner reviews and explicitly authorizes production rollout; retain old Hatchable system and data until acceptance. This folder does not deploy or change the main portal.
+
+## Local authentication rehearsal
+See [local/README.md](local/README.md) for the isolated shared-session portal → PAT → synthetic admin approval → logout harness. It uses only loopback Auth and Firestore emulators, five fixed synthetic identities, and no live configuration. Five UI controller tests passed against an explicit mock. The real SDK/emulator and browser rendering tests remain pending; no deployment authorized.
