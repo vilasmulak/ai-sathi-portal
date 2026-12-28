@@ -21,7 +21,7 @@ npm run test:rules
 ```
 The second command tests the JavaScript model without network access. The third starts a local Firestore emulator using only `demo-pat-stage`. The rule test suite verifies the emulator endpoint is loopback before initializing. Do not use a live Firebase project, deploy command, or production project alias.
 
-Status at handoff: 9 model tests passed, JavaScript rule-test suite syntax checked; 10 emulator cases prepared but **not executed** because this environment has no Firebase CLI or cached SDK/rules-testing packages. Rules compiler compatibility, access-call budget for multi-document approvals, and integration with Firebase Auth are still unverified. No authorization or deployment claim is made.
+Status: GitHub Actions run 52271198841 passed on the isolated branch (11 actual Firestore rules tests). First two runs exposed the 1,000-expression budget on mark writes; fixed by validating only one affected subject per write while retaining all three records. Atomic payment approval and synthetic grade 7/8 score edits passed, including rejection of invalid/combined changes. Real Auth emulator full login flow and production authorization/deployment remain unverified.
 
 ## Release gates
 1. Run every emulator case and check transaction access-call limits. Repair any rule/compiler failures. Add server-side tests for backup/restore, bulk import, all reports and permanent-deletion confirmation.
@@ -31,10 +31,14 @@ Status at handoff: 9 model tests passed, JavaScript rule-test suite syntax check
 5. Owner reviews and explicitly authorizes production rollout; retain old Hatchable system and data until acceptance. This folder does not deploy or change the main portal.
 
 ## Local authentication rehearsal
-See [local/README.md](local/README.md) for the isolated shared-session portal → PAT → synthetic admin approval → logout harness. It uses only loopback Auth and Firestore emulators, five fixed synthetic identities, and no live configuration. Five UI controller tests passed against an explicit mock. The real SDK/emulator and browser rendering tests remain pending; no deployment authorized.
+See [local/README.md](local/README.md) for the isolated shared-session portal → PAT → synthetic admin approval → logout harness. It uses only loopback Auth and Firestore emulators, five fixed synthetic identities, and no live configuration. Five UI controller tests passed against an explicit mock. The browser rendering tests passed with the mock backend; Firestore rules tests passed in a real local emulator on GitHub. End-to-end real Auth emulator login remains pending; no deployment authorized.
 
 ## Full migration preservation audit
 See [migration/README.md](migration/README.md) for the read-only full school export query, source-schema validation and lossless reconciliation tool. The older regular backup is incomplete for full migration. Ten synthetic audit tests passed. Do not upload actual snapshot data or import it into the current emulator prototype.
 
 ## Restore rehearsal (UUID-preserving archive)
-See [restore/README.md](restore/README.md). A sealed, access-disabled archive projection is tested offline with exact reconstruction and create-only idempotent semantics. 12 plan tests and 5 mocked adapter tests passed. Separate demo-only Firestore emulator integration is prepared but not executed. No actual backup was sent to GitHub or Firebase and no cloud migration is authorized.
+See [restore/README.md](restore/README.md). A sealed, access-disabled archive projection is tested offline with exact reconstruction and create-only idempotent semantics. 12 plan tests and 5 mocked adapter tests passed. Separate demo-only Firestore emulator integration passed: 96 synthetic documents created, exact read-back, retry was a no-op, and client rules denied access. No actual backup was sent to GitHub or Firebase and no cloud migration is authorized.
+
+
+## GitHub Actions verification (2026-12-28)
+[Passed run 52271198841](https://github.com/vilasmulak/ai-sathi-portal/actions/runs/52271198841) on commit aa146d06eea3f5b5cfef244db55345cebd2d0d4f. All 55 explicit test cases passed: 9 model, 5 UI controller, 10 migration audit, 12 restore plan, 5 adapter mock, 11 real Firestore emulator rules, 1 real restore archive rule test, 2 browser mock-backend tests; additionally, the actual restore emulator created and re-read 96 synthetic documents and refused a duplicate creation. Workflow only runs on the staging branch using a public standard runner, read-only repo permission, no secrets, artifacts, caches, production deploy or actual pupil data. Real shared Firebase Auth UI integration, current portal rule merge, ownership reconciliation and owner authorization remain release gates.
