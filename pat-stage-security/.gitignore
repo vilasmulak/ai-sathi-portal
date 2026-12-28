@@ -1,0 +1,12 @@
+node_modules/
+.firebase/
+*-debug.log
+firebase-debug.log
+.env*
+*service-account*.json
+*credentials*.json
+backups/
+exports/
+emulator-data/
+test-results/
+playwright-report/
