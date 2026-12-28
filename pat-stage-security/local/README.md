@@ -27,8 +27,8 @@ The UI uses one Auth instance and session persistence across the portal and PAT 
 ## Testing
 - `npm test` — 9 membership model tests, run and passed.
 - `npm run test:ui` — 5 synthetic UI controller tests using a minimal DOM and an explicit mock backend, run and passed. This is not browser rendering and not a rules test.
-- `npm run test:rules` — 10 Firestore rule scenarios, prepared but not executed (CLI/SDK packages unavailable).
-- `npx playwright install chromium` then `npm run test:browser` — two browser scenarios using the **mock** backend, not the real emulator. Browser launch attempted here and failed because the Chromium executable was missing. Run again on an equipped development computer.
-- Manual end-to-end: follow steps 1–5 above with real local emulators. Pending, not claimed successful.
+- `npm run test:rules` — 11 Firestore rule scenarios, passed in the actual local emulator on GitHub Actions run 52271198841.
+- `npx playwright install chromium` then `npm run test:browser` — two browser scenarios using the **mock** backend, not the real emulator. Both browser scenarios passed on GitHub Actions run 52271198841.
+- Manual end-to-end: follow steps 1–5 above with real local emulators. Actual end-to-end Auth emulator login is still pending, not claimed successful.
 
 The prototype requires review/real compiler and emulator tests before any production merging. The current production Firebase rules, real account associations, data and Hatchable system were not modified. The new local harness is not linked from the live education page. No plan or billing was activated. Do not migrate private data to GitHub.
