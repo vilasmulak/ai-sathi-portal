@@ -100,3 +100,9 @@ jobs:
           (cd integration/projection && python -B -m unittest -v test_projection.py)
           cd integration
           ../node_modules/.bin/firebase emulators:exec --only firestore --project demo-pat-review 'node --test projection/projection-emulator.test.mjs'
+      - name: Private preflight contract with synthetic Auth and Firestore
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          cd integration/preflight
+          node --test preflight.test.mjs
+          ../../node_modules/.bin/firebase emulators:exec --only auth,firestore --project demo-pat-preflight 'node --test preflight-emulator.test.mjs'
