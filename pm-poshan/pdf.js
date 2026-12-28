@@ -1,4 +1,15 @@
 "use strict";
+// Limit edits to template labels, never free text entered by a school.
+function printedLabel(sh,key,text){
+ if(sh.formB){
+  if(key==='F10')return '';
+  if(key==='A2')return text.replace(/\s*[—–-]?\s*महिना खालील पिवळ्या घरातून निवडा.*$/u,'');
+  if(key==='A39')return text.replace(/\s*\(मागणी सूत्राने सुचवली आहे[^)]*\)\s*$/u,'')
+ }
+ if(key==='A3'&&sh.name?.startsWith('नोंदवही')&&text.startsWith('महिना निवडा'))return 'महिना';
+ if(key==='A2'&&/^(दैनंदिन |आवक इ\.)/.test(sh.name))return '';
+ return text
+}
 // One A4 page per monthly form. Draw locally so Marathi shaping uses the device fonts.
 function reportCanvas(sh,display,scale=4){
  const wide=sh.width>12,W=wide?842:595,H=wide?595:842;
@@ -56,9 +67,9 @@ function reportCanvas(sh,display,scale=4){
    ctx.fillText(line,l+w/2,t+h/2+.3,w-8);
    continue
   }
-  const k=letter(x)+y;if(sh.hiddenRows.has(y)||sh.skip.has(k)||formSpace(sh,x,y))continue;
+  const k=letter(x)+y;if(sh.formB&&k==="F10")continue;if(sh.hiddenRows.has(y)||sh.skip.has(k)||formSpace(sh,x,y))continue;
   let c=sh.cells[k]||{},l=xs[x-1],t=ys[y-1],w=xs[Math.min(sh.width,x+(c.w||1)-1)]-l,h=ys[Math.min(sh.height,y+(c.h||1)-1)]-t;
-  let header=y===1||[3,4].includes(c.fill),s=String(display(c)??'').trim();
+  let header=y===1||[3,4].includes(c.fill),s=printedLabel(sh,k,String(display(c)??'').trim());
   ctx.fillStyle='#fff';
   ctx.fillRect(l,t,w,h);ctx.strokeRect(l,t,w,h);
   if(!s)continue;
