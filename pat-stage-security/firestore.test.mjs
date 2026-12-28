@@ -123,3 +123,23 @@ test('declining payment and disabling stage cannot grant access',async()=>{
  await seed(db=>updateDoc(doc(db,'patStageConfig','current'),{enabled:false}));
  await assertFails(setDoc(student(a,alice),validStudent()));
 });
+
+test('complete three-subject grade 7 and 8 mark arrays can be created and edited; late marks and unknown fields denied',async()=>{
+ await active(alice,school1,utr1);
+ const a=client(alice);
+ const max7={marathi:[8,2,6,5,4,4,5,4,5,5,4,6,2],math:[5,5,9,8,3,6,6,6,4,4,4],eng:[5,5,6,6,6,6,4,6,6,4,6]};
+ const max8={marathi:[5,5,6,5,5,5,7,6,5,6,5],math:[5,5,9,4,7,6,9,7,6,2],eng:[5,5,6,6,6,6,5,6,6,4,5]};
+ for(const [g,maximum] of [['7',max7],['8',max8]]){
+  const marks=Object.fromEntries(Object.entries(maximum).map(([key,m])=>[key,{absent:false,marks:m.slice()}]));
+  const path=student(a,alice,g+'-A-1');
+  await assertSucceeds(setDoc(path,{...validStudent(),grade:g,marks}));
+  const valid=structuredClone(marks);valid.marathi.marks[0]=0;valid.math.marks[1]=null;
+  await assertSucceeds(updateDoc(path,{marks:valid,updatedAt:serverTimestamp()}));
+  const invalid=structuredClone(valid);invalid.eng.marks[invalid.eng.marks.length-1]+=1;
+  await assertFails(updateDoc(path,{marks:invalid,updatedAt:serverTimestamp()}));
+  const extra=structuredClone(valid);extra.math.unexpected=true;
+  await assertFails(updateDoc(path,{marks:extra,updatedAt:serverTimestamp()}));
+  const broken=structuredClone(valid);broken.math.marks.pop();
+  await assertFails(updateDoc(path,{marks:broken,updatedAt:serverTimestamp()}));
+ }
+});
