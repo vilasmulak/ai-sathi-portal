@@ -1,0 +1,7 @@
+# Private combined-rules review — 2026-12-28
+
+The owner supplied the current Firestore rules privately. A local-only copy and read-only PAT candidate were saved privately, not in this public repository. The existing rules were unchanged byte-for-byte; the four PAT namespace matches and their helper functions were inserted into the existing documents match. No recursive or top-level wildcard overlap was found in the supplied baseline.
+
+Real local Firestore Emulator, synthetic accounts only: 7 existing-service regression checks on the original, the same 7 on the candidate, 5 PAT access checks; Node test result 21/21 including two parent groups. Covered profile isolation, POSHAN and CCE trial/paid access, approvals and cross-service receipt protection, plus PAT verified ownership, membership, expiry, disabled state, cross-school denial, client-write denial and raw archive denial. Existing /schools/{uid} was denied on both rule versions; use /users/{uid} for profile display only, never PAT authorization.
+
+No cloud deployment, real student data upload, member changes, public launch or billing. Review candidate still intentionally read-only and disabled by default. Next: prepare trusted, separate sanitized projection and verified school binding, confirm current rules have not changed, run smoke tests, obtain explicit owner approval before production actions. Do not commit the private rules snapshot, student rows, credentials or backup keys here.
