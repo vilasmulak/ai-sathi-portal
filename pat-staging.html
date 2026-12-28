@@ -22,7 +22,7 @@
     <div><span class="flag">AI साथी • एकत्रित प्रवेश चाचणी</span><h1>शाळा निकाल कार्यक्षेत्र</h1><p>AI साथीचे विद्यमान खाते तपासा. सर्व PAT संपादन व अहवाल फक्त काल्पनिक नमुन्यावर उपलब्ध आहेत. प्रत्यक्ष PAT डेटा अद्याप स्थलांतरित केलेला नाही.</p></div>
     <div class="controls"><button id="demo" type="button">नमुना तपासा</button><button class="outline" id="login" type="button">AI साथी Login</button><button class="outline" id="logout" hidden type="button">खात्यातून बाहेर पडा</button></div>
   </section>
-  <section class="panel" id="portal-account"><h2>AI साथी खाते</h2><p id="portal-account-status" role="status">खाते तपासत आहे…</p><p id="portal-school" hidden></p><p><strong>वार्षिक PAT सदस्यत्व ₹५० / शाळा</strong> · चाचणीमध्ये शुल्क किंवा मंजुरी स्वीकारली जात नाही. मूळ प्रणालीतील सदस्यत्व तसेच राहील.</p><a href="school-profile.html" id="profile-link" hidden>शाळा प्रोफाइल पहा</a></section><p class="status" id="status" role="status" aria-live="polite">नमुना पाहण्यासाठी बटण निवडा.</p>
+  <section class="panel" id="portal-account"><h2>AI साथी खाते</h2><p id="portal-account-status" role="status">खाते तपासत आहे…</p><p id="portal-school" hidden></p><p><strong>वार्षिक PAT सदस्यत्व ₹५० / शाळा</strong> · चाचणीमध्ये शुल्क किंवा मंजुरी स्वीकारली जात नाही. मूळ प्रणालीतील सदस्यत्व तसेच राहील.</p><a href="education.html" id="profile-link" hidden>शिक्षण विभागातील खाते पहा</a></section><p class="status" id="status" role="status" aria-live="polite">नमुना पाहण्यासाठी बटण निवडा.</p>
   <section id="dashboard" hidden>
     <div class="schoolline"><div><h2 id="school"></h2><p id="udise"></p></div><span class="pill" id="mode"></span></div>
     <div class="metrics"><article><small>विद्यार्थी</small><strong id="student-count">0</strong></article><article><small>अपेक्षित विषय नोंदी</small><strong id="subject-count">0</strong></article><article><small>पूर्ण गुणनोंद</small><strong id="completed-count">0</strong></article><article><small>अनुपस्थित</small><strong id="absent-count">0</strong></article></div>
@@ -224,7 +224,7 @@ function render(){
  tbody.append(tr);}
  table.replaceChildren(thead,tbody);
 }
-// Read only the signed-in portal account's existing school profile. NO PAT writes.
+// Read only the signed-in portal account's users profile for display, not PAT authorization. NO PAT writes.
 async function hydrate(user){
  const stamp=++accountEpoch;
  const school=$('portal-school'),profile=$('profile-link');
@@ -234,9 +234,9 @@ async function hydrate(user){
  if(user.emailVerified!==true){text('portal-account-status','ई-मेल पडताळणी बाकी आहे. AI साथी खात्यात ई-मेल प्रमाणित करा.');return;}
  text('portal-account-status','AI साथीचे प्रमाणित खाते सक्रिय. स्वतंत्र PAT OTP आवश्यक नाही (चाचणी).');
  try{
-  const ref=sdk.doc(db,'schools',user.uid);
+  const ref=sdk.doc(db,'users',user.uid);
   const snap=await sdk.getDocFromServer(ref);
-  if(stamp!==accountEpoch||auth.currentUser?.uid!==user.uid)return;
+  if(stamp!==accountEpoch||auth.currentUser!==user)return;
   const p=snap.exists()?snap.data():null;
   const name=typeof p?.schoolName==='string'?p.schoolName.trim():'';
   school.textContent=name?'शाळा प्रोफाइल: '+name:'शाळा प्रोफाइल अद्याप नोंदलेले नाही.';

@@ -94,3 +94,9 @@ jobs:
           node --test integration/portal-access.test.mjs
           cd integration
           ../node_modules/.bin/firebase emulators:exec --only firestore --project demo-pat-integration 'node --test portal-rules.test.mjs'
+      - name: Isolated PAT projection and same-session reader (synthetic only)
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          (cd integration/projection && python -B -m unittest -v test_projection.py)
+          cd integration
+          ../node_modules/.bin/firebase emulators:exec --only firestore --project demo-pat-review 'node --test projection/projection-emulator.test.mjs'
