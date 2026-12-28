@@ -124,7 +124,7 @@ test('declining payment and disabling stage cannot grant access',async()=>{
  await assertFails(setDoc(student(a,alice),validStudent()));
 });
 
-test('complete three-subject grade 7 and 8 mark arrays can be created and edited; late marks and unknown fields denied',async()=>{
+test('grade 7 and 8 retain all three subjects via independent validated saves; multi-subject mutation denied',async()=>{
  await active(alice,school1,utr1);
  const a=client(alice);
  const max7={marathi:[8,2,6,5,4,4,5,4,5,5,4,6,2],math:[5,5,9,8,3,6,6,6,4,4,4],eng:[5,5,6,6,6,6,4,6,6,4,6]};
@@ -132,14 +132,24 @@ test('complete three-subject grade 7 and 8 mark arrays can be created and edited
  for(const [g,maximum] of [['7',max7],['8',max8]]){
   const marks=Object.fromEntries(Object.entries(maximum).map(([key,m])=>[key,{absent:false,marks:m.slice()}]));
   const path=student(a,alice,g+'-A-1');
-  await assertSucceeds(setDoc(path,{...validStudent(),grade:g,marks}));
+  await assertFails(setDoc(path,{...validStudent(),grade:g,marks}));
+  await assertSucceeds(setDoc(path,{...validStudent(),grade:g,marks:{}}));
+  for(const [key,record] of Object.entries(marks)){
+   await assertSucceeds(updateDoc(path,{['marks.'+key]:record,updatedAt:serverTimestamp()}));
+  }
+  assert.deepEqual((await getDoc(path)).data().marks,marks);
   const valid=structuredClone(marks);valid.marathi.marks[0]=0;valid.math.marks[1]=null;
-  await assertSucceeds(updateDoc(path,{marks:valid,updatedAt:serverTimestamp()}));
-  const invalid=structuredClone(valid);invalid.eng.marks[invalid.eng.marks.length-1]+=1;
-  await assertFails(updateDoc(path,{marks:invalid,updatedAt:serverTimestamp()}));
-  const extra=structuredClone(valid);extra.math.unexpected=true;
-  await assertFails(updateDoc(path,{marks:extra,updatedAt:serverTimestamp()}));
-  const broken=structuredClone(valid);broken.math.marks.pop();
-  await assertFails(updateDoc(path,{marks:broken,updatedAt:serverTimestamp()}));
+  await assertFails(updateDoc(path,{marks:valid,updatedAt:serverTimestamp()})); // two changed subjects
+  await assertSucceeds(updateDoc(path,{'marks.marathi':valid.marathi,updatedAt:serverTimestamp()}));
+  await assertSucceeds(updateDoc(path,{'marks.math':valid.math,updatedAt:serverTimestamp()}));
+  assert.deepEqual((await getDoc(path)).data().marks,valid);
+  const invalid=structuredClone(valid.eng);invalid.marks[invalid.marks.length-1]+=1;
+  await assertFails(updateDoc(path,{'marks.eng':invalid,updatedAt:serverTimestamp()}));
+  const extra=structuredClone(valid.math);extra.unexpected=true;
+  await assertFails(updateDoc(path,{'marks.math':extra,updatedAt:serverTimestamp()}));
+  const broken=structuredClone(valid.math);broken.marks.pop();
+  await assertFails(updateDoc(path,{'marks.math':broken,updatedAt:serverTimestamp()}));
+  await assertFails(updateDoc(path,{'marks.unknown':{absent:false,marks:[1]},updatedAt:serverTimestamp()}));
+  assert.deepEqual((await getDoc(path)).data().marks,valid);
  }
 });
