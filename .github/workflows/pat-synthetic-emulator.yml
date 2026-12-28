@@ -106,3 +106,4 @@ jobs:
           cd integration/preflight
           node --test preflight.test.mjs
           ../../node_modules/.bin/firebase emulators:exec --only auth,firestore --project demo-pat-preflight 'node --test preflight-emulator.test.mjs'
+          ../../node_modules/.bin/firebase emulators:exec --only auth,firestore --project demo-pat-preflight 'node --test atomic-import-rehearsal.test.mjs'
