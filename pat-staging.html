@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PAT Smart Reporter – स्थलांतर चाचणी</title>
+<style>
+*{box-sizing:border-box} :root{color:#172c3c;background:#f2f5f8;font-family:Arial,"Noto Sans Devanagari",system-ui,sans-serif;font-size:16px}body{margin:0}button,select{font:inherit}button,a,select{outline-offset:4px}button{cursor:pointer;min-height:44px;padding:11px 17px;font-weight:700;border-radius:8px;border:1px solid transparent;background:#fff;color:#174155}button:disabled{cursor:not-allowed;opacity:.5}a{color:inherit}p{line-height:1.6;margin:8px 0}h1,h2{margin:0;line-height:1.3}h1{font-size:clamp(27px,4vw,41px)}h2{font-size:21px}.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px max(20px,calc((100vw - 1140px)/2));color:#fff;background:#123745;min-height:74px}.brand{display:flex;gap:13px;align-items:center}.brand strong{font-size:20px}.brand small{display:block;color:#c6d8df;margin-top:4px}.mark{display:grid;place-items:center;border:1px solid #72b9b0;background:#1c6861;border-radius:10px;font-weight:800;width:50px;height:45px}.home{font-size:13px;text-decoration:none;font-weight:600;white-space:nowrap}main{max-width:1180px;margin:auto;padding:22px}.hero{display:flex;gap:25px;justify-content:space-between;align-items:center;border-radius:16px;background:linear-gradient(130deg,#123745,#245e63);color:white;padding:clamp(22px,3vw,40px)}.flag{display:inline-block;font-size:13px;border:1px solid #77aba7;border-radius:20px;padding:5px 11px;margin-bottom:13px;color:#e9fffb}.hero p{max-width:700px;color:#d9eded}.controls{display:flex;gap:8px;flex-wrap:wrap;flex-shrink:0}.outline{background:transparent;border-color:#b9d6d7;color:white}.status{padding:11px 14px;background:#e8f0f2;border:1px solid #cbdee3;border-radius:8px;color:#295261;margin:15px 0}.schoolline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0}.schoolline p{color:#647782}.pill{border-radius:20px;padding:7px 12px;font-size:13px;font-weight:700;background:#e1f2e7;color:#145238}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.metrics article{padding:17px;border:1px solid #d5e1e5;border-radius:11px;background:#fff;min-width:0}.metrics small{font-size:14px;color:#617780;display:block}.metrics strong{font-size:34px;display:block;line-height:1.2;margin-top:12px;color:#174a55;font-variant-numeric:tabular-nums}.panel{border:1px solid #d5e1e5;border-radius:12px;padding:20px;background:#fff;margin:16px 0}.panelhead{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}.panelhead p{font-size:14px;color:#60727b}.secondary{background:#e8f0f2;color:#1d4b5d}.summary{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}.grade-card{padding:12px;border-radius:8px;background:#f4f7f8;min-width:0}.grade-card span{display:block;font-size:13px;color:#576e7b}.grade-card strong{display:block;margin:7px 0;font-size:24px}.bar{height:5px;background:#d5e2e3;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:#23756e}.filters{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.filters label{font-size:14px;color:#405c68;font-weight:700}.filters select{display:block;width:100%;border:1px solid #bacbd1;border-radius:7px;margin-top:6px;padding:10px;background:#fff;color:#173844}.report-heading{text-align:center;margin:20px 0 10px;line-height:1.7}.report-heading strong{display:block}.table-wrap{overflow:auto;max-height:570px;border:1px solid #cfdde2;border-radius:8px}table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}th,td{padding:9px;border-right:1px solid #dce6ea;border-bottom:1px solid #dce6ea;text-align:center;white-space:nowrap}th{background:#1c5360;color:#fff;position:sticky;top:0;vertical-align:bottom;font-weight:600}th.q{height:115px;padding:6px}.vertical{writing-mode:vertical-rl;transform:rotate(180deg);display:inline-block;text-align:left}td.name{text-align:left;min-width:130px}tr:nth-child(even) td{background:#f6f9fa}td.total{font-weight:700;color:#195563}td.absent{font-weight:700;color:#994315}.note{font-size:13px;color:#65767f}footer{color:#607580;text-align:center;padding:20px;font-size:13px}[hidden]{display:none!important}@media(max-width:800px){.hero{flex-direction:column;align-items:flex-start}.metrics{grid-template-columns:repeat(2,1fr)}.summary{grid-template-columns:repeat(4,1fr)}main{padding:14px}.top{padding:12px 14px}.brand strong{font-size:16px}.brand small{font-size:11px}.panel{padding:13px}.schoolline{align-items:flex-start}.schoolline h2{font-size:19px}.panelhead{flex-wrap:wrap}}@media(max-width:440px){.summary{grid-template-columns:repeat(3,1fr)}.filters{grid-template-columns:1fr}.home{font-size:12px}.mark{width:38px}.brand{gap:8px}.metrics strong{font-size:29px}}@media print{body{background:#fff}header,.hero,.status,.metrics,.summary,.filters,footer,.panelhead button,.note,.panel:first-of-type{display:none!important}main{padding:0;max-width:none}.panel{padding:0;border:0}.table-wrap{overflow:visible;max-height:none}th{position:static;background:#eee;color:#000}td,th{font-size:10px;padding:4px;border:1px solid #777}h2{font-size:16px}@page{size:A4 landscape;margin:10mm}}
+
+.tools{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:12px 0}.tools input[type=file]{max-width:100%;font:inherit}.danger{background:#ffe8e4;color:#94362b}.roster-list{max-height:230px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:5px;margin-top:8px}.roster-list label{padding:8px;border:1px solid #dce6ea;border-radius:6px;display:flex;align-items:center;gap:7px;overflow-wrap:anywhere}.roster-list input{flex:0 0 auto}.marks-edit{width:54px;min-height:36px;border:1px solid #b4c9d2;border-radius:5px;font:inherit;text-align:center}.smalltable{width:auto}.smalltable th{position:static}.panelhead>.tools{margin:0}@media print{.demo-tools,#roster-panel,.tools,.marks-edit{display:none!important}}
+
+@media print{#portal-account{display:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark" aria-hidden="true">PAT</span><div><strong>PAT Smart Reporter</strong><small>संकलित मूल्यमापन १ · २०२६–२७</small></div></div>
+  <a class="home" href="education.html">शिक्षण विभाग ↗</a>
+</header>
+<main>
+  <section class="hero">
+    <div><span class="flag">AI साथी • एकत्रित प्रवेश चाचणी</span><h1>शाळा निकाल कार्यक्षेत्र</h1><p>AI साथीचे विद्यमान खाते तपासा. सर्व PAT संपादन व अहवाल फक्त काल्पनिक नमुन्यावर उपलब्ध आहेत. प्रत्यक्ष PAT डेटा अद्याप स्थलांतरित केलेला नाही.</p></div>
+    <div class="controls"><button id="demo" type="button">नमुना तपासा</button><button class="outline" id="login" type="button">AI साथी Login</button><button class="outline" id="logout" hidden type="button">खात्यातून बाहेर पडा</button></div>
+  </section>
+  <section class="panel" id="portal-account"><h2>AI साथी खाते</h2><p id="portal-account-status" role="status">खाते तपासत आहे…</p><p id="portal-school" hidden></p><p><strong>वार्षिक PAT सदस्यत्व ₹५० / शाळा</strong> · चाचणीमध्ये शुल्क किंवा मंजुरी स्वीकारली जात नाही. मूळ प्रणालीतील सदस्यत्व तसेच राहील.</p><a href="school-profile.html" id="profile-link" hidden>शाळा प्रोफाइल पहा</a></section><p class="status" id="status" role="status" aria-live="polite">नमुना पाहण्यासाठी बटण निवडा.</p>
+  <section id="dashboard" hidden>
+    <div class="schoolline"><div><h2 id="school"></h2><p id="udise"></p></div><span class="pill" id="mode"></span></div>
+    <div class="metrics"><article><small>विद्यार्थी</small><strong id="student-count">0</strong></article><article><small>अपेक्षित विषय नोंदी</small><strong id="subject-count">0</strong></article><article><small>पूर्ण गुणनोंद</small><strong id="completed-count">0</strong></article><article><small>अनुपस्थित</small><strong id="absent-count">0</strong></article></div>
+    <section class="panel">
+      <div class="panelhead"><h2>इयत्तानिहाय विद्यार्थी</h2><div class="tools"><button id="excel" type="button" class="secondary">Excel अहवाल</button><button id="print" type="button" class="secondary">प्रिंट / PDF</button></div></div>
+      <div class="summary" id="summary"></div>
+    </section>
+    <section class="panel demo-tools" id="roster-panel" hidden>
+      <div class="panelhead"><div><h2>सर्व वर्ग विद्यार्थी व्यवस्थापन</h2><p>केवळ काल्पनिक नमुना · सर्व बदल Refresh केल्यावर नष्ट होतील.</p></div></div>
+      <a href="data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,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" download="PAT_Student_Import_Gender.xlsx">रिकामा Excel नमुना</a>
+      <div class="tools"><input id="import-file" type="file" accept=".xlsx"><button id="import-preview" type="button" class="secondary">Preview</button><button id="import-commit" type="button" class="secondary" disabled>आयात करा</button></div>
+      <p id="import-status" role="status" aria-live="polite"></p>
+      <div id="import-groups"></div>
+      <details><summary>विद्यार्थी निवड व वगळणे</summary>
+      <div class="tools"><button id="select-all" type="button" class="secondary">सर्व निवडा</button><button id="delete-selected" type="button" class="danger">निवडलेले हटवा</button><button id="delete-all" type="button" class="danger">सर्व हटवा</button></div>
+      <div class="roster-list" id="roster-list"></div></details>
+    </section>
+    <section class="panel">
+      <div class="panelhead"><div><h2>प्रश्ननिहाय गुणपत्रक</h2><p>संपूर्ण वर्गाचे गुण एकत्र — तोंडी व लेखी स्वतंत्र.</p></div></div>
+      <div class="filters">
+        <label>इयत्ता<select id="grade"></select></label>
+        <label>तुकडी<select id="division"><option value="all">सर्व</option><option>A</option><option>B</option><option>C</option><option>D</option></select></label>
+        <label>विषय<select id="subject"></select></label>
+      </div>
+      <div class="tools demo-tools" id="mark-tools" hidden><button class="secondary" id="edit-marks" type="button">वर्गाची गुणनोंद</button><button class="secondary" id="save-marks" type="button" hidden>गुण जतन करा</button><button class="secondary" id="cancel-marks" type="button" hidden>रद्द करा</button></div><p id="mark-status" class="demo-tools" role="status"></p><div class="report-heading" id="report-heading"></div>
+      <div class="table-wrap"><table id="marks-table"></table></div>
+      <p class="note">रिकामा गुण म्हणजे अद्याप नोंद नाही. अनुपस्थित विद्यार्थ्यांना शून्य मानलेले नाही. इयत्ता २ री ते ८ वी: मराठी, गणित, इंग्रजी.</p>
+    </section>
+  </section>
+</main>
+<footer>स्वतंत्र GitHub चाचणी · प्रत्यक्ष विद्यार्थी डेटा नाही · शुल्क बंद.</footer>
+<script>
+window.patReadXlsx=async function(buffer){const u=new Uint8Array(buffer),v=new DataView(buffer),dec=new TextDecoder();let end=-1;for(let i=u.length-22;i>=Math.max(0,u.length-65557);i--)if(v.getUint32(i,true)===0x06054b50){end=i;break}if(end<0)throw Error('अवैध XLSX');const entries=new Map();let p=v.getUint32(end+16,true),count=v.getUint16(end+10,true);for(let i=0;i<count;i++){if(v.getUint32(p,true)!==0x02014b50)throw Error('अवैध ZIP');const n=v.getUint16(p+28,true),x=v.getUint16(p+30,true),c=v.getUint16(p+32,true),name=dec.decode(u.slice(p+46,p+46+n));entries.set(name,{method:v.getUint16(p+10,true),size:v.getUint32(p+20,true),raw:v.getUint32(p+24,true),off:v.getUint32(p+42,true)});p+=46+n+x+c}async function xml(name){const e=entries.get(name);if(!e)return null;if(e.raw>10000000)throw Error('फाइल खूप मोठी आहे');const start=e.off+30+v.getUint16(e.off+26,true)+v.getUint16(e.off+28,true);let bytes=u.slice(start,start+e.size);if(e.method===8){const reader=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();let chunks=[],len=0;while(true){const r=await reader.read();if(r.done)break;len+=r.value.length;if(len>10000000){await reader.cancel();throw Error('फाइल खूप मोठी आहे')}chunks.push(r.value)}bytes=new Uint8Array(await new Blob(chunks).arrayBuffer())}else if(e.method!==0)throw Error('ZIP स्वरूप समर्थित नाही');const d=new DOMParser().parseFromString(dec.decode(bytes),'application/xml');if(d.querySelector('parsererror'))throw Error('अवैध XML');return d}const nodes=(d,n)=>d?Array.from(d.getElementsByTagNameNS('*',n)):[];const wb=await xml('xl/workbook.xml'),rels=await xml('xl/_rels/workbook.xml.rels'),sheet=nodes(wb,'sheet')[0];if(!sheet)throw Error('वर्कशीट नाही');const id=sheet.getAttribute('r:id')||sheet.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');let target=nodes(rels,'Relationship').find(x=>x.getAttribute('Id')===id)?.getAttribute('Target');if(!target)throw Error('वर्कशीट नाही');target=target.startsWith('/')?target.slice(1):'xl/'+target;const ss=nodes(await xml('xl/sharedStrings.xml'),'si').map(x=>nodes(x,'t').map(t=>t.textContent).join(''));const doc=await xml(target);if(!doc)throw Error('वर्कशीट नाही');return nodes(doc,'row').map(row=>{let out=[];for(const c of nodes(row,'c')){const letters=(c.getAttribute('r')||'').match(/^[A-Z]+/)?.[0];if(!letters)continue;let col=0;for(const l of letters)col=col*26+l.charCodeAt(0)-64;if(col>5)continue;const type=c.getAttribute('t'),val=nodes(c,'v')[0]?.textContent||'';out[col-1]=type==='s'?ss[Number(val)]||'':type==='inlineStr'?nodes(c,'t').map(t=>t.textContent).join(''):val}return out})};
+window.patExportExcel=function({titles,rows,headerCount=1,widths=[],filename,rotateFrom=2,rotateTo=Infinity,freezeColumns=2}){const esc=v=>String(v??'').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');const col=n=>{let s='';for(;n;n=Math.floor((n-1)/26))s=String.fromCharCode(65+(n-1)%26)+s;return s};const n=Math.max(2,...rows.map(r=>r.length)),last=col(n),offset=titles.length+1,headEnd=offset+headerCount-1;const cell=(v,i,j,style)=>{const ref=col(j)+i;if(typeof v==='number'&&Number.isFinite(v))return '<c r="'+ref+'" s="'+style+'"><v>'+v+'</v></c>';if(typeof v==='string'&&/^\d+(\.\d+)?%$/.test(v))return '<c r="'+ref+'" s="7"><v>'+Number(v.slice(0,-1))/100+'</v></c>';return '<c r="'+ref+'" s="'+style+'" t="inlineStr"><is><t xml:space="preserve">'+esc(v)+'</t></is></c>'};let data='',merges=[];titles.forEach((t,k)=>{let i=k+1;data+='<row r="'+i+'" ht="'+(k===0?30:23)+'" customHeight="1">'+cell(t,i,1,k===0?1:2)+'</row>';merges.push('A'+i+':'+last+i)});if(headerCount===3){for(const j of [1,2,n-3])merges.push(col(j)+offset+':'+col(j)+headEnd)}rows.forEach((r,k)=>{let i=offset+k;data+='<row r="'+i+'" ht="'+(k<headerCount?(headerCount===3?(k===0?110:22):125):22)+'" customHeight="1">'+Array.from({length:n},(_,j)=>{if(headerCount===3&&k>=3&&j>=n-3){const oral=Number(String(rows[1][n-3]).split(' ते ').pop());if(Number.isInteger(oral)&&oral>0&&oral<n-7){const first=4,lastQ=n-4,lo=j===n-2?first+oral:first,hi=j===n-3?first+oral-1:lastQ,range=col(lo)+i+':'+col(hi)+i,abs=col(n-3)+i;const f='IF('+abs+'="होय","",IF(COUNT('+range+')='+ (hi-lo+1)+',SUM('+range+'),""))';return '<c r="'+col(j+1)+i+'" s="6"><f>'+esc(f)+'</f></c>'}}return cell(r[j]??'',i,j+1,k<headerCount?((headerCount===3?k===0&&j>=3:j>=rotateFrom&&j<rotateTo)?8:3):j>=n-3?6:k%2?5:4)}).join('')+'</row>'});let end=offset+rows.length+2;data+='<row r="'+end+'" ht="32" customHeight="1">'+cell('वर्गशिक्षक स्वाक्षरी',end,1,2)+cell('मुख्याध्यापक स्वाक्षरी',end,Math.floor(n/2)+1,2)+'</row>';merges.push('A'+end+':'+col(Math.floor(n/2))+end,col(Math.floor(n/2)+1)+end+':'+last+end);const ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main',rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships',pkg='http://schemas.openxmlformats.org/package/2006/relationships';const sheet='<worksheet xmlns="'+ns+'"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:'+last+end+'"/><sheetViews><sheetView showGridLines="0" workbookViewId="0"><pane xSplit="'+freezeColumns+'" ySplit="'+headEnd+'" topLeftCell="'+col(freezeColumns+1)+(headEnd+1)+'" activePane="bottomRight" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="22"/><cols>'+Array.from({length:n},(_,j)=>'<col min="'+(j+1)+'" max="'+(j+1)+'" width="'+(widths[j]|| (j===0?8:j===1?34:headerCount===1?9:14))+'" customWidth="1"/>').join('')+'</cols><sheetData>'+data+'</sheetData>'+(headerCount===1?'<autoFilter ref="A'+offset+':'+last+(offset+rows.length-1)+'"/>':'')+'<mergeCells count="'+merges.length+'">'+merges.map(x=>'<mergeCell ref="'+x+'"/>').join('')+'</mergeCells><pageMargins left="0.25" right="0.25" top="0.35" bottom="0.35" header="0.1" footer="0.1"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>';const fonts='<fonts count="3"><font><sz val="11"/><name val="Nirmala UI"/></font><font><b/><sz val="16"/><color rgb="FFFFFFFF"/><name val="Nirmala UI"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Nirmala UI"/></font></fonts>';const fills='<fills count="6"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'+['17365D','087E8B','EAF2F8','E2F0D9'].map(c=>'<fill><patternFill patternType="solid"><fgColor rgb="FF'+c+'"/><bgColor indexed="64"/></patternFill></fill>').join('')+'</fills>';const borders='<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>'+['left','right','top','bottom'].map(x=>'<'+x+' style="thin"><color rgb="FFD0DCE6"/></'+x+'>').join('')+'<diagonal/></border></borders>';const xf=(f,fill,b,num=0)=>'<xf numFmtId="'+num+'" fontId="'+f+'" fillId="'+fill+'" borderId="'+b+'" xfId="0" applyAlignment="1" applyNumberFormat="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>';const styles='<styleSheet xmlns="'+ns+'">'+fonts+fills+borders+'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="9">'+[xf(0,0,0),xf(1,2,0),xf(0,4,0),xf(2,3,1),xf(0,0,1),xf(0,4,1),xf(0,5,1),xf(0,5,1,10),xf(2,3,1).replace('wrapText="1"','wrapText="1" textRotation="90"')].join('')+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';const files={'[Content_Types].xml':'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>','_rels/.rels':'<Relationships xmlns="'+pkg+'"><Relationship Id="rId1" Type="'+rel+'/officeDocument" Target="xl/workbook.xml"/></Relationships>','xl/workbook.xml':'<workbook xmlns="'+ns+'" xmlns:r="'+rel+'"><sheets><sheet name="PAT अहवाल" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm.Print_Titles" localSheetId="0">\'PAT अहवाल\'!$1:$'+headEnd+'</definedName></definedNames><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>','xl/_rels/workbook.xml.rels':'<Relationships xmlns="'+pkg+'"><Relationship Id="rId1" Type="'+rel+'/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="'+rel+'/styles" Target="styles.xml"/></Relationships>','xl/worksheets/sheet1.xml':sheet,'xl/styles.xml':styles};const enc=new TextEncoder(),parts=[],central=[];let pos=0,cs=0;function crc(a){let c=-1;for(const v of a){c^=v;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0)}return (c^-1)>>>0}function block(n){const a=new Uint8Array(n),d=new DataView(a.buffer);return {a,w:(p,v)=>d.setUint16(p,v,true),l:(p,v)=>d.setUint32(p,v,true)}}for(const [name,value] of Object.entries(files)){const k=enc.encode(name),v=enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+value),c=crc(v),a=block(30),z=block(46);a.l(0,0x04034b50);a.w(4,20);a.l(14,c);a.l(18,v.length);a.l(22,v.length);a.w(26,k.length);z.l(0,0x02014b50);z.w(4,20);z.w(6,20);z.l(16,c);z.l(20,v.length);z.l(24,v.length);z.w(28,k.length);z.l(42,pos);parts.push(a.a,k,v);central.push(z.a,k);pos+=30+k.length+v.length;cs+=46+k.length}const e=block(22);e.l(0,0x06054b50);e.w(8,Object.keys(files).length);e.w(10,Object.keys(files).length);e.l(12,cs);e.l(16,pos);const url=URL.createObjectURL(new Blob([...parts,...central,e.a],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),link=document.createElement('a');link.href=url;link.download=filename+'.xlsx';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)};
+</script>
+<script type="module">
+const ASSESSMENT_CONFIG={"marathi":{"2":{"maxima":[5,2,3,2,2,2,3,2,3,2,2,2],"codes":["09.01","09.04","10.04","09.07","10.02.02","10.03.02","10.05.02","10.07","10.08.01","10.08.04","10.08.05","10.09.02"],"oralCount":3},"3":{"maxima":[5,5,4,4,5,4,5,4,2,2],"codes":["01.02","01.03","02.02","03.01","03.03","03.04","04.01","04.02","05.02","05.03"],"oralCount":2},"4":{"maxima":[5,5,5,2,3,3,4,5,3,5],"codes":["01.03.01","02.01.03","03.01.02","03.03.04","02.02.03","03.03.03","03.02.03","03.04","05.03.02","03.01.04"],"oralCount":2},"5":{"maxima":[5,5,2,5,4,5,5,7,3,4,5],"codes":["05.01.01","05.01.06","05.01.03","05.01.04","05.01.05","05.01.08","05.01.09","05.01.10","05.01.14","05.01.12","05.01.15"],"oralCount":2},"6":{"maxima":[5,5,5,5,4,4,4,4,4,5,5],"codes":["1.1.1","1.3.1","2.1.1","3.2.1","1.5.1","5.3.1","3.1.1","2.2.1","2.2.2","1.3.1","3.3.1"],"oralCount":2},"7":{"maxima":[8,2,6,5,4,4,5,4,5,5,4,6,2],"codes":["07.01.02","07.01.04","07.01.01","07.01.07","07.01.26","07.01.13","07.01.09","07.01.24","07.01.14","07.01.27","07.01.19","07.01.05","07.01.15"],"oralCount":2},"8":{"maxima":[5,5,6,5,5,5,7,6,5,6,5],"codes":["08.01.01","08.01.02","08.01.05","08.01.06","08.01.08","08.01.09","08.01.12","08.01.14","08.01.15","08.01.18","08.01.17"],"oralCount":2}},"math":{"2":{"maxima":[5,5,5,8,2,4,1],"codes":["M2.8.8.1","M2.8.3.2","M2.8.5.1","M2.8.4.1","M2.8.3.1","M2.8.6.2/M2.8.6.3","M2.8.7.1"],"oralCount":2},"3":{"maxima":[5,5,10,10,4,4,2],"codes":["M3.2.1.5","M3.2.2.3","M3.1.1.7","M3.1.3.1","M3.1.3.2/M3.1.3.3","M3.1.2.4","M3.6.1.4"],"oralCount":2},"4":{"maxima":[5,5,8,4,2,5,2,3,2,4],"codes":["M4.3.7.1","M4.2.2.4","M4.4.1.1/M41.1.7","M4.1.3.1","M4.1.2.3","M4.1.3.1","M4.2.1.2","M4.2.1.6","M4.3.3.2","M4.6.1.3"],"oralCount":2},"5":{"maxima":[5,5,8,4,6,8,6,4,4],"codes":["05.71.04","05.71.03","05.71.01","05.71.12","05.71.01","05.71.01","05.71.13","05.71.03","05.71.04"],"oralCount":2},"6":{"maxima":[5,5,8,5,4,5,4,5,4,5],"codes":["M6.1.1.14","M6.1.1.20","5.71.01","M6.3.1.02","M6.3.2.03","M6.1.2.08","M6.1.2.02","M6.1.6.09","M6.3.2.06","06.2.1.07"],"oralCount":2},"7":{"maxima":[5,5,9,8,3,6,6,6,4,4,4],"codes":["07.71.15","07.71.01","05.71.01","07.71.10","07.71.06","07.71.18","07.71.04","07.71.16","07.71.07","07.71.05","07.71.22"],"oralCount":2},"8":{"maxima":[5,5,9,4,7,6,9,7,6,2],"codes":["08.71.13","08.71.12","05.71.01","08.71.01","08.71.03","08.71.24","08.71.07","08.71.09","08.71.10","08.71.19"],"oralCount":2}},"eng":{"2":{"maxima":[6,4,2,2,2,2,2,3,3,4],"codes":["9.4.1.1","9.3.1.1","11.2.1.1","11.1.1.1","9.4.2.1","11.1.3.1","11.2.2.1","11.2.3.1","9.6.1.1","9.3.2.1"],"oralCount":2},"3":{"maxima":[5,5,4,3,4,4,6,3,4,2],"codes":["03.08","03.10","03.06","03.15","03.27","03.28","03.29","03.31","03.20","03.12"],"oralCount":2},"4":{"maxima":[4,6,3,4,4,4,4,4,4,3],"codes":["04.18","04.10","04.07","04.02","04.03","04.09","04.11","04.14","04.26","04.16"],"oralCount":2},"5":{"maxima":[6,4,5,5,5,5,5,5,5,5],"codes":["05.17.13","05.17.18","05.17.08","05.17.16","05.17.02","05.17.01","05.17.19","05.17.11","05.17.12","05.17.06"],"oralCount":2},"6":{"maxima":[5,5,6,6,5,4,4,4,4,4,3],"codes":["06.04","06.01","06.19","06.10","06.12","06.16","06.28","06.03","06.18","06.20","06.27"],"oralCount":2},"7":{"maxima":[5,5,6,6,6,6,4,6,6,4,6],"codes":["07.17.19","07.17.13","07.17.26","07.17.39","07.17.40","07.17.40","07.17.73","07.17.17","07.17.58","07.17.53","07.17.65"],"oralCount":2},"8":{"maxima":[5,5,6,6,6,6,5,6,6,4,5],"codes":["08.17.02","08.17.05","08.17.37","08.17.16","08.17.13","08.17.23","08.17.28","08.17.19","08.17.27","08.17.31","08.17.30"],"oralCount":2}}};
+const SUBJECT_NAMES={marathi:'मराठी',math:'गणित',eng:'इंग्रजी'};
+function assess(record,cfg){
+  if (!record) return {kind:'missing',oral:null,written:null,total:null};
+  if(record.absent===true)return {kind:'absent',oral:null,written:null,total:null};
+  const m=record.marks;
+  if(!Array.isArray(m)||m.length!==cfg.maxima.length||m.some((v,i)=>v!==null&&(!Number.isInteger(v)||v<0||v>cfg.maxima[i])))return {kind:'missing',oral:null,written:null,total:null};
+  const sum=a=>a.every(v=>v!==null)?a.reduce((n,v)=>n+v,0):null;
+  return {kind:m.every(v=>v!==null)?'complete':'missing',oral:sum(m.slice(0,cfg.oralCount)),written:sum(m.slice(cfg.oralCount)),total:sum(m)};
+}
+const recordOf=(student,subject)=>subject==='marathi'?student.marathi:student.subjects?.[subject];
+function aggregate(students,config){
+ const results={students:students.length,expected:0,complete:0,absent:0,grades:{}};
+ for(let g=2;g<=8;g++)results.grades[g]={students:0,expected:0,complete:0,absent:0};
+ for(const s of students){
+   const grade=results.grades[s.grade];if(!grade)continue;grade.students++;
+   for(const [subject,defs] of Object.entries(config)){
+     const cfg=defs[s.grade];if(!cfg)continue;results.expected++;grade.expected++;
+     const {kind}=assess(recordOf(s,subject),cfg);
+     if(kind==='complete'||kind==='absent'){results[kind]++;grade[kind]++}
+   }
+ }
+ return results;
+}
+function synthetic(config){
+ const students=[];
+ for(let grade=2;grade<=8;grade++){
+   for(let roll=1;roll<=2;roll++){
+     const marathi={marks:roll===1?config.marathi[grade].maxima.map((m,i)=>Math.max(0,m-(i%3))):null,absent:grade===8&&roll===2};
+     const subjects={};
+     if(roll===1){subjects.math={marks:config.math[grade].maxima.map(m=>Math.max(0,m-1)),absent:false};subjects.eng={marks:config.eng[grade].maxima.map((m,i)=>i%2?null:m),absent:false}}
+     students.push({grade,division:'A',roll,name:'नमुना विद्यार्थी '+grade+'-'+roll,gender:roll===1?'Male':'Female',marathi,subjects});
+   }
+ }
+ return {school:{name:'नमुना शाळा (काल्पनिक)',udise:'00000000001'},students,headers:[]};
+}
+
+// Pure staging operations. No database calls. Only synthetic demo mutations.
+const digits=x=>String(x??'').trim().replace(/[०-९]/g,c=>String('०१२३४५६७८९'.indexOf(c)));
+const keyOf=s=>[s.grade,s.division,s.roll].join('/');
+const divs=new Map([['a','A'],['b','B'],['c','C'],['d','D'],['अ','A'],['ब','B'],['क','C'],['ड','D']]);
+const sexes=new Map([['male','Male'],['m','Male'],['मुलगा','Male'],['पुरुष','Male'],['female','Female'],['f','Female'],['मुलगी','Female'],['स्त्री','Female']]);
+function parseRows(input){
+ if(!Array.isArray(input))throw Error('Excel फाइल तपासा.');
+ const head=(input[0]||[]).map(x=>String(x??'').trim().toLowerCase().replace(/^\uFEFF/,''));
+ if(['roll','name','grade','division','gender'].some((x,i)=>head[i]!==x))throw Error('Roll, Name, Grade, Division, Gender हे शीर्षक आवश्यक.');
+ const rows=[],seen=new Set();let first=0;
+ for(const [i,r] of input.slice(1).entries()){
+  if(!Array.isArray(r)||!r.some(v=>String(v??'').trim()))continue;
+  const gm=digits(r[2]).match(/^([1-8])(?:\s*(?:ली|री|थी|वी|रा|था|वा|st|nd|rd|th))?$/i);
+  const grade=gm?Number(gm[1]):0;
+  if(grade===1){first++;continue;}
+  const rn=digits(r[0]),roll=/^\d+$/.test(rn)?Number(rn):0,name=String(r[1]??'').trim(),division=divs.get(String(r[3]??'').trim().toLowerCase()),gender=sexes.get(String(r[4]??'').trim().toLowerCase());
+  if(grade<2||grade>8||!Number.isInteger(roll)||roll<1||roll>2147483647||!name||name.length>200||!division||!gender)throw Error('ओळ '+(i+2)+': इयत्ता, नाव, अनुक्रमांक, तुकडी व लिंग तपासा.');
+  const student={grade,division,roll,name,gender},k=keyOf(student);
+  if(seen.has(k))throw Error('दुबार नोंद: '+k);
+  seen.add(k);rows.push(student);
+  if(rows.length>2000)throw Error('कमाल २००० विद्यार्थी.');
+ }
+ if(!rows.length)throw Error('इयत्ता २–८ चे विद्यार्थी नाहीत.');
+ return {rows,first};
+}
+function previewImport(students,parsed){
+ const existing=new Set(students.map(keyOf));const groups=new Map();const additions=[];
+ for(const r of parsed.rows){
+  const k=r.grade+'/'+r.division,g=groups.get(k)||{grade:r.grade,division:r.division,total:0,added:0,skipped:0};g.total++;
+  if(existing.has(keyOf(r)))g.skipped++;else{g.added++;additions.push(r);}
+  groups.set(k,g);
+ }
+ if(students.length+additions.length>2000)throw Error('एकूण विद्यार्थी २००० पेक्षा जास्त होतील.');
+ return {total:parsed.rows.length,added:additions.length,skipped:parsed.rows.length-additions.length,groups:[...groups.values()].sort((a,b)=>a.grade-b.grade||a.division.localeCompare(b.division)),additions};
+}
+function importRoster(students,parsed,confirmed){
+ if(confirmed!==true)throw Error('Preview नंतर पुष्टी आवश्यक.');
+ const p=previewImport(students,parsed);
+ return [...students,...p.additions.map(r=>({...r,marathi:{marks:null,absent:false},subjects:{}}))];
+}
+function deleteRoster(students,keys,confirmation){
+ if(confirmation!=='DELETE')throw Error('DELETE पुष्टी आवश्यक.');
+ const chosen=new Set(keys);
+ if(!chosen.size||[...chosen].some(k=>!students.some(s=>keyOf(s)===k)))throw Error('विद्यार्थी निवड तपासा.');
+ return students.filter(s=>!chosen.has(keyOf(s)));
+}
+function updateMarks(students,grade,division,subject,updates,config){
+ if(!config[subject]?.[grade])throw Error('विषय उपलब्ध नाही.');
+ const max=config[subject][grade].maxima,seen=new Set(),map=new Map();
+ for(const u of updates){
+  const id=u.key, s=students.find(x=>keyOf(x)===id);
+  if(!s||s.grade!==grade||(division!=='all'&&s.division!==division)||seen.has(id)||typeof u.absent!=='boolean'||!Array.isArray(u.marks)||u.marks.length!==max.length||u.marks.some((v,i)=>v!==null&&(!Number.isInteger(v)||v<0||v>max[i])))throw Error('गुणनोंद तपासा.');
+  seen.add(id);map.set(id,{marks:u.absent?max.map(()=>null):u.marks.slice(),absent:u.absent});
+ }
+ return students.map(s=>{const r=map.get(keyOf(s));if(!r)return s;return subject==='marathi'?{...s,marathi:r}:{...s,subjects:{...s.subjects,[subject]:r}};});
+}
+
+const $=id=>document.getElementById(id);
+const text=(id,s)=>{$(id).textContent=s};
+const make=(tag,s='',cls='')=>{const e=document.createElement(tag);e.textContent=s;if(cls)e.className=cls;return e};
+let config, data=null, auth=null, sdk=null, db=null, epoch=0, accountEpoch=0, currentMode=null, busy=false, pendingImport=null, editing=false;
+const status=msg=>text('status',msg);
+function reset(){data=null;currentMode=null;pendingImport=null;editing=false;for(const id of ['grade','division','subject','excel','print'])$(id).disabled=false;$('roster-panel').hidden=true;$('mark-tools').hidden=true;$('mark-status').textContent='';$('dashboard').hidden=true;$('marks-table').replaceChildren();$('summary').replaceChildren();$('report-heading').replaceChildren();for(const id of ['school','udise','mode','student-count','subject-count','completed-count','absent-count'])text(id,'')}
+function syncButtons(){
+ const user=auth?.currentUser;
+ $('login').hidden=!!user;$('logout').hidden=!user;
+ $('demo').disabled=busy;
+ $('login').disabled=busy;
+ $('logout').disabled=busy;
+}
+function show(payload,mode){data=payload;currentMode=mode;$('dashboard').hidden=false;
+ text('school',payload.school.name);text('udise','UDISE: '+payload.school.udise);text('mode',mode==='demo'?'काल्पनिक नमुना':'Firebase चाचणी · वाचन');
+ const a=aggregate(payload.students,config);
+ text('student-count',a.students);text('subject-count',a.expected);text('completed-count',a.complete);text('absent-count',a.absent);
+ $('summary').replaceChildren();
+ for(let g=2;g<=8;g++){
+   let r=a.grades[g],c=make('div','','grade-card'),label=make('span',g+' वी'),v=make('strong',String(r.students)),bar=make('div','','bar'),fill=make('i');
+   fill.style.width=(r.expected?Math.round((r.complete+r.absent)/r.expected*100):0)+'%';bar.append(fill);c.append(label,v,bar);$('summary').append(c);
+ }
+ $('grade').value='2';$('division').value='all';setSubjects();setDemoMode();render();
+}
+function setSubjects(){
+ const g=$('grade').value,prev=$('subject').value;
+ $('subject').replaceChildren(...Object.keys(config).filter(x=>config[x][g]).map(x=>{const o=make('option',SUBJECT_NAMES[x]);o.value=x;return o}));
+ if(config[prev]?.[g])$('subject').value=prev;
+}
+const fmt=x=>x===null||x===undefined?'—':String(x);
+function setDemoMode(){
+ const demo=currentMode==='demo';
+ $('roster-panel').hidden=!demo;$('mark-tools').hidden=!demo;
+ $('save-marks').hidden=$('cancel-marks').hidden=!editing;
+ $('edit-marks').hidden=editing;
+ for(const id of ['grade','division','subject','excel','print'])$(id).disabled=editing;
+ if(demo)renderRoster();
+}
+function visibleStudents(){const g=+$('grade').value,div=$('division').value;return data.students.filter(s=>s.grade===g&&(div==='all'||s.division===div)).sort((a,b)=>a.division.localeCompare(b.division)||a.roll-b.roll);}
+function refreshDemo(){const g=$('grade').value,d=$('division').value,sub=$('subject').value;show(data,'demo');$('grade').value=g;$('division').value=d;setSubjects();$('subject').value=sub;render();}
+function renderRoster(){
+ const list=$('roster-list');list.replaceChildren();
+ for(const s of data.students.slice().sort((a,b)=>a.grade-b.grade||a.division.localeCompare(b.division)||a.roll-b.roll)){
+  const label=make('label'),box=make('input');box.type='checkbox';box.value=keyOf(s);label.append(box,document.createTextNode(s.grade+' '+s.division+' · '+s.roll+' · '+s.name));list.append(label);
+ }
+}
+function clearImport(){pendingImport=null;$('import-commit').disabled=true;$('import-groups').replaceChildren();}
+function render(){
+ if(!data)return;
+ const g=+$('grade').value,div=$('division').value,subject=$('subject').value,cfg=config[subject]?.[g];if(!cfg)return;
+ const students=visibleStudents();
+ const h=$('report-heading');h.replaceChildren(make('strong','संकलित चाचणी क्र. १ : सन २०२६–२७'),make('strong','अध्ययन निष्पत्तीनिहाय व प्रश्ननिहाय गुणनोंदणी तक्ता'),make('div',data.school.name),make('div','इयत्ता '+g+' | तुकडी '+(div==='all'?'सर्व':div)+' | विषय '+SUBJECT_NAMES[subject]));
+ if(div!=='all'){const header=data.headers.find(h=>h.grade===g&&h.division===div);if(header?.details){const d=header.details;h.append(make('div','केंद्र: '+(d.centre||'—')+' · वर्गशिक्षक: '+(d.teacher||'—')+' · दिनांक: '+(d.date||'—')))}}
+ const table=$('marks-table'),thead=make('thead'),row=make('tr'),tbody=make('tbody');
+ for(const v of ['तुकडी','अ. क्र.','विद्यार्थ्याचे नाव','लिंग'])row.append(make('th',v));
+ cfg.maxima.forEach((v,i)=>{let th=make('th','','q');th.append(make('span','प्र. '+(i+1)+' · '+cfg.codes[i]+' / '+v,'vertical'));row.append(th)});
+ const sum=a=>a.reduce((n,v)=>n+v,0);for(const v of ['तोंडी / '+sum(cfg.maxima.slice(0,cfg.oralCount)),'लेखी / '+sum(cfg.maxima.slice(cfg.oralCount)),'एकूण / '+sum(cfg.maxima),'स्थिती'])row.append(make('th',v));
+ thead.append(row);
+ if(!students.length){let tr=make('tr'),td=make('td','विद्यार्थी नोंद उपलब्ध नाही');td.colSpan=cfg.maxima.length+8;tr.append(td);tbody.append(tr)}
+ for(const s of students){const rec=recordOf(s,subject),a=assess(rec,cfg),tr=make('tr');tr.dataset.key=keyOf(s);
+ for(const [v,cls] of [[s.division,''],[String(s.roll),''],[s.name,'name'],[s.gender==='Male'?'Male':s.gender==='Female'?'Female':'—','']])tr.append(make('td',v,cls));
+ for(let i=0;i<cfg.maxima.length;i++){
+  if(editing&&currentMode==='demo'){const td=make('td'),input=make('input','','marks-edit');input.type='number';input.min=0;input.max=cfg.maxima[i];input.step=1;input.value=rec?.marks?.[i]??'';input.dataset.question=String(i);input.setAttribute('aria-label','प्रश्न '+(i+1)+' '+s.name);td.append(input);tr.append(td);}
+  else tr.append(make('td',a.kind==='absent'?'—':fmt(rec?.marks?.[i])));
+ }
+ for(const v of [a.oral,a.written,a.total])tr.append(make('td',fmt(v),'total'));
+ if(editing&&currentMode==='demo'){const td=make('td'),cb=make('input');cb.type='checkbox';cb.checked=!!rec?.absent;cb.dataset.absent='1';cb.setAttribute('aria-label','अनुपस्थित '+s.name);td.append(cb,document.createTextNode(' अनुपस्थित'));tr.append(td);}
+ else tr.append(make('td',a.kind==='complete'?'पूर्ण':a.kind==='absent'?'अनुपस्थित':'बाकी',a.kind==='absent'?'absent':''));
+ tbody.append(tr);}
+ table.replaceChildren(thead,tbody);
+}
+// Read only the signed-in portal account's existing school profile. NO PAT writes.
+async function hydrate(user){
+ const stamp=++accountEpoch;
+ const school=$('portal-school'),profile=$('profile-link');
+ school.hidden=true;school.textContent='';profile.hidden=true;
+ if(!user){text('portal-account-status','AI साथीच्या विद्यमान खात्याने लॉगिन करा. काल्पनिक नमुना लॉगिनशिवायही तपासता येईल.');syncButtons();return;}
+ profile.hidden=false;syncButtons();
+ if(user.emailVerified!==true){text('portal-account-status','ई-मेल पडताळणी बाकी आहे. AI साथी खात्यात ई-मेल प्रमाणित करा.');return;}
+ text('portal-account-status','AI साथीचे प्रमाणित खाते सक्रिय. स्वतंत्र PAT OTP आवश्यक नाही (चाचणी).');
+ try{
+  const ref=sdk.doc(db,'schools',user.uid);
+  const snap=await sdk.getDocFromServer(ref);
+  if(stamp!==accountEpoch||auth.currentUser?.uid!==user.uid)return;
+  const p=snap.exists()?snap.data():null;
+  const name=typeof p?.schoolName==='string'?p.schoolName.trim():'';
+  school.textContent=name?'शाळा प्रोफाइल: '+name:'शाळा प्रोफाइल अद्याप नोंदलेले नाही.';
+  school.hidden=false;
+ }catch{if(stamp===accountEpoch){school.textContent='शाळा प्रोफाइल वाचता आले नाही; जुनी माहिती बदललेली नाही.';school.hidden=false;}}
+}
+$('import-file').onchange=()=>{clearImport();text('import-status','Preview तपासा.');};
+$('import-preview').onclick=async()=>{
+ if(currentMode!=='demo'||editing)return;
+ clearImport();const snapshot=data,f=$('import-file').files[0];
+ try{
+  if(!f||f.size>5000000)throw Error('५ MB पर्यंतची Excel फाइल निवडा.');
+  const parsed=parseRows(await window.patReadXlsx(await f.arrayBuffer()));
+  if(currentMode!=='demo'||data!==snapshot||$('import-file').files[0]!==f)return;
+  const report=previewImport(data.students,parsed);pendingImport=parsed;
+  text('import-status',report.total+' पात्र · '+report.added+' नवीन · '+report.skipped+' दुबार वगळले · '+parsed.first+' पहिलीच्या नोंदी वगळल्या');
+  const table=make('table','','smalltable'),head=make('tr');for(const w of ['इयत्ता','तुकडी','एकूण','नवीन','दुबार'])head.append(make('th',w));table.append(head);
+  for(const g of report.groups){const tr=make('tr');for(const v of [g.grade,g.division,g.total,g.added,g.skipped])tr.append(make('td',String(v)));table.append(tr);}
+  $('import-groups').append(table);$('import-commit').disabled=!report.added;
+ }catch(e){text('import-status',e.message);}
+};
+$('import-commit').onclick=()=>{
+ if(currentMode!=='demo'||editing||!pendingImport||!confirm('काल्पनिक नमुन्यात नवीन नोंदी जोडायच्या?'))return;
+ try{data.students=importRoster(data.students,pendingImport,true);clearImport();$('import-file').value='';refreshDemo();text('import-status','नमुना आयात पूर्ण. कोणताही वास्तविक डेटा बदललेला नाही.');}catch(e){text('import-status',e.message)}
+};
+$('select-all').onclick=()=>{if(currentMode!=='demo')return;const boxes=[...$('roster-list').querySelectorAll('input')];const check=!boxes.every(b=>b.checked);boxes.forEach(b=>b.checked=check);};
+function removeDemo(all){
+ if(currentMode!=='demo'||editing)return;
+ const ids=all?data.students.map(keyOf):[...$('roster-list').querySelectorAll('input:checked')].map(b=>b.value);
+ if(!ids.length){text('import-status','विद्यार्थी निवडा.');return;}
+ const confirmation=prompt(ids.length+' काल्पनिक विद्यार्थी हटवण्यासाठी DELETE लिहा.');if(confirmation!=='DELETE')return;
+ data.students=deleteRoster(data.students,ids,confirmation);clearImport();refreshDemo();text('import-status','काल्पनिक नोंदी हटवल्या. मूळ डेटा सुरक्षित.');
+}
+$('delete-selected').onclick=()=>removeDemo(false);$('delete-all').onclick=()=>removeDemo(true);
+$('edit-marks').onclick=()=>{if(currentMode!=='demo')return;editing=true;setDemoMode();render();text('mark-status','रिकामे गुण म्हणजे नोंद नाही.');};
+$('cancel-marks').onclick=()=>{editing=false;setDemoMode();render();text('mark-status','बदल रद्द केले.');};
+$('save-marks').onclick=()=>{
+ if(currentMode!=='demo'||!editing)return;
+ try{
+  const updates=[...$('marks-table').querySelectorAll('tbody tr[data-key]')].map(tr=>({key:tr.dataset.key,marks:[...tr.querySelectorAll('input[data-question]')].map(i=>i.value===''?null:Number(i.value)),absent:tr.querySelector('input[data-absent]').checked}));
+  data.students=updateMarks(data.students,+$('grade').value,$('division').value,$('subject').value,updates,config);editing=false;refreshDemo();text('mark-status','सर्व काल्पनिक गुणनोंदी जतन केल्या.');
+ }catch(e){text('mark-status',e.message);}
+};
+$('excel').onclick=()=>{
+ if(!data||editing)return;
+ const g=+$('grade').value,d=$('division').value,subject=$('subject').value,c= config[subject][g],sum=arr=>arr.reduce((a,b)=>a+b,0);
+ const rows=[['तुकडी','अ. क्र.','विद्यार्थ्याचे नाव','लिंग',...c.codes.map((code,i)=>'प्र. '+(i+1)+' '+code+' / '+c.maxima[i]),'तोंडी / '+sum(c.maxima.slice(0,c.oralCount)),'लेखी / '+sum(c.maxima.slice(c.oralCount)),'एकूण / '+sum(c.maxima),'स्थिती']];
+ for(const s of visibleStudents()){
+  const r=recordOf(s,subject),a=assess(r,c);rows.push([s.division,s.roll,s.name,s.gender??'',...c.maxima.map((_,i)=>a.kind==='absent'?'':r?.marks?.[i]??''),a.oral??'',a.written??'',a.total??'',a.kind==='absent'?'अनुपस्थित':a.kind==='complete'?'पूर्ण':'बाकी']);
+ }
+ window.patExportExcel({titles:['संकलित मूल्यमापन १ · २०२६–२७',data.school.name,'इयत्ता '+g+' · तुकडी '+d+' · '+SUBJECT_NAMES[subject]],rows,widths:[8,8,34,12,...c.maxima.map(()=>10),12,12,12,12],rotateFrom:4,rotateTo:4+c.maxima.length,freezeColumns:4,filename:'PAT-'+subject+'-'+g+'-'+d});
+};
+$('grade').onchange=()=>{setSubjects();render()};$('division').onchange=$('subject').onchange=render;
+$('print').onclick=()=>window.print();
+$('demo').onclick=()=>{if(!config||busy)return;epoch++;reset();clearImport();$('import-file').value='';show(synthetic(config),'demo');status('काल्पनिक नमुना: वास्तविक विद्यार्थी डेटा वापरलेला नाही.')};
+$('login').onclick=()=>{location.href='login.html?next=pat-staging.html'};
+$('logout').onclick=async()=>{
+ if(!sdk||!auth?.currentUser||!confirm('AI साथीच्या खात्यातून बाहेर पडायचे?'))return;
+ try{await sdk.signOut(auth);location.replace('education.html')}catch(e){text('portal-account-status','बाहेर पडता आले नाही. पुन्हा प्रयत्न करा.')}
+};
+async function start(){
+ $('demo').disabled=true;
+ config=ASSESSMENT_CONFIG;
+ $('grade').replaceChildren(...Array.from({length:7},(_,i)=>{let o=make('option',String(i+2));o.value=String(i+2);return o}));
+ syncButtons();status('काल्पनिक PAT नमुना पाहण्यासाठी नमुना तपासा निवडा.');
+ try{
+  const root='https://www.gstatic.com/firebasejs/11.10.0/';
+  const [a,b,c,{firebaseConfig}]=await Promise.all([import(root+'firebase-app.js'),import(root+'firebase-auth.js'),import(root+'firebase-firestore.js'),import('./cce-config.js')]);
+  const firebaseApp=a.getApps().length?a.getApp():a.initializeApp(firebaseConfig);
+  auth=b.getAuth(firebaseApp);db=c.getFirestore(firebaseApp);sdk={...b,...c};syncButtons();b.onAuthStateChanged(auth,hydrate);
+ }catch(e){sdk=null;text('portal-account-status','AI साथी खाते पडताळता आले नाही. काल्पनिक नमुना तपासता येईल.');syncButtons();}
+}
+start();
+
+</script>
+</body>
+</html>
