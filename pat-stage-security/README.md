@@ -32,3 +32,6 @@ Status at handoff: 9 model tests passed, JavaScript rule-test suite syntax check
 
 ## Local authentication rehearsal
 See [local/README.md](local/README.md) for the isolated shared-session portal → PAT → synthetic admin approval → logout harness. It uses only loopback Auth and Firestore emulators, five fixed synthetic identities, and no live configuration. Five UI controller tests passed against an explicit mock. The real SDK/emulator and browser rendering tests remain pending; no deployment authorized.
+
+## Full migration preservation audit
+See [migration/README.md](migration/README.md) for the read-only full school export query, source-schema validation and lossless reconciliation tool. The older regular backup is incomplete for full migration. Ten synthetic audit tests passed. Do not upload actual snapshot data or import it into the current emulator prototype.
