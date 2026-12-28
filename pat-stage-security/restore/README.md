@@ -25,7 +25,7 @@ With dependencies installed in parent `pat-stage-security` and a compatible Java
 npm run restore:emulator
 ```
 This starts an independent Firestore emulator on `127.0.0.1:8082`, project `demo-pat-restore`. `run-emulator.mjs` refuses other addresses, real project configurations, data-file arguments or real school backups. It generates the fixed synthetic plan from Python at runtime, uses Admin SDK `batch.create` for all documents in **one** atomic batch, reads back all collections, then retries to check idempotency. It never uses set/overwrite, update or delete. The separate emulator client rules deny all client reads and writes, even for a claimed admin role. The rules test enforces this as a separate test. Explicitly **never deploy** the deny-all rules to the live portal. No production cloud project is used.
-Actual Firebase SDK/Emulator dependencies are unavailable in this development environment; the emulator integration and deny-rule test have not yet run. JavaScript syntax checked only for these scripts; the mock adapter and local model tests are not Firebase runtime results.
+Actual Firebase Emulator integration passed on GitHub Actions run 52271198841: 96 synthetic source documents created, exact read-back, repeat returned already_restored, and authenticated/anonymous/claimed-admin client reads and writes were denied. No real backup was uploaded.
 
 ## Before moving real data
 1. Run the full local emulator test and inspect read-back, including failures and interrupted batches.
