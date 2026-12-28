@@ -1,0 +1,77 @@
+name: PAT synthetic emulator checks
+
+on:
+  push:
+    branches:
+      - pat-portal-staging-20261228
+    paths:
+      - '.github/workflows/pat-synthetic-emulator.yml'
+      - 'pat-stage-security/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pat-synthetic-emulator
+  cancel-in-progress: true
+
+jobs:
+  synthetic-tests:
+    # Stop if the repository ever becomes private or a different ref.
+    if: github.repository == 'vilasmulak/ai-sathi-portal' && github.ref == 'refs/heads/pat-portal-staging-20261228' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: pat-stage-security
+    env:
+      CI: 'true'
+      FIREBASE_CLI_DISABLE_TELEMETRY: '1'
+      NO_UPDATE_NOTIFIER: '1'
+      PAT_PYTHON: python
+    steps:
+      - name: Checkout staging source only
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Set up Java for local Firestore emulator
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Install test-only SDK dependencies
+        id: deps
+        run: npm install --no-audit --no-fund --package-lock=false
+      - name: Local membership and UI logic
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          npm test
+          npm run test:ui
+      - name: Backup and restore offline contracts
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          (cd migration && python -B -m unittest -v test_audit.py)
+          npm run test:restore
+      - name: Real local Firestore security rule tests
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: npm run test:rules
+      - name: Real separate restore emulator and deny-client test
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: npm run restore:emulator
+      - name: Install Chromium for UI smoke test
+        id: chromium
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Browser test with synthetic UI backend
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        run: npm run test:browser
