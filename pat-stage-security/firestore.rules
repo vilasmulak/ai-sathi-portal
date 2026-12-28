@@ -3,9 +3,8 @@ rules_version = '2';
 service cloud.firestore {
  match /databases/{database}/documents {
   function stageEnabled() {
-   return exists(/databases/$(database)/documents/patStageConfig/current)
-    && get(/databases/$(database)/documents/patStageConfig/current).data.enabled == true
-    && get(/databases/$(database)/documents/patStageConfig/current).data.syntheticOnly == true;
+   let c = get(/databases/$(database)/documents/patStageConfig/current).data;
+   return c.enabled == true && c.syntheticOnly == true;
   }
   function verified() {
    return request.auth != null && request.auth.token.email_verified == true
@@ -29,9 +28,10 @@ service cloud.firestore {
   }
   function lifetime(uid) { return hasPlan(uid) && plan(uid).kind == 'lifetime'; }
   function activeSchool(uid) {
-   return own(uid) && hasPlan(uid) && plan(uid).uid == uid
-    && plan(uid).udise == enrollment(uid).udise
-    && (lifetime(uid) || currentAnnual(plan(uid)));
+   let m = plan(uid);
+   let e = enrollment(uid);
+   return own(uid) && m.uid == uid && syntheticUdise(m.udise) && m.udise == e.udise
+    && (m.kind == 'lifetime' || currentAnnual(m));
   }
   function payment(uid) { return get(/databases/$(database)/documents/patStagePaymentRequests/$(uid)).data; }
   function paymentAfter(uid) { return getAfter(/databases/$(database)/documents/patStagePaymentRequests/$(uid)).data; }
@@ -84,20 +84,28 @@ service cloud.firestore {
    // No client-side reassigning a school or its UDISE.
    allow update, delete: if false;
    match /students/{studentId} {
-    function validMarkAt(a,m,i) {
-     return i >= m.size() || a[i] == null || (a[i] is int && a[i]>=0 && a[i]<=m[i]);
+    // Bind the array, count and scalar once. Avoid expanding the grade maxima
+    // selector for every comparison (Firestore has a finite expression budget).
+    function validMarkAt(a,m,i,n) {
+     let v = i < n ? a[i] : null;
+     return v == null || (v is int && v >= 0 && v <= m[i]);
+    }
+    function validArray(a,m) {
+     let n = m.size();
+     return a is list && a.size()==n
+      && validMarkAt(a,m,0,n) && validMarkAt(a,m,1,n)
+      && validMarkAt(a,m,2,n) && validMarkAt(a,m,3,n)
+      && validMarkAt(a,m,4,n) && validMarkAt(a,m,5,n)
+      && validMarkAt(a,m,6,n) && validMarkAt(a,m,7,n)
+      && validMarkAt(a,m,8,n) && validMarkAt(a,m,9,n)
+      && validMarkAt(a,m,10,n) && validMarkAt(a,m,11,n)
+      && validMarkAt(a,m,12,n);
     }
     function validRecord(r,m) {
+     let a = r is map ? r.get('marks',null) : null;
      return r == null || (r is map && r.keys().hasAll(['marks','absent'])
       && r.keys().hasOnly(['marks','absent']) && r.absent is bool
-      && (r.marks == null || (r.absent == false && r.marks is list && r.marks.size()==m.size()
-       && validMarkAt(r.marks,m,0) && validMarkAt(r.marks,m,1)
-       && validMarkAt(r.marks,m,2) && validMarkAt(r.marks,m,3)
-       && validMarkAt(r.marks,m,4) && validMarkAt(r.marks,m,5)
-       && validMarkAt(r.marks,m,6) && validMarkAt(r.marks,m,7)
-       && validMarkAt(r.marks,m,8) && validMarkAt(r.marks,m,9)
-       && validMarkAt(r.marks,m,10) && validMarkAt(r.marks,m,11)
-       && validMarkAt(r.marks,m,12))));
+      && (a == null || (r.absent == false && validArray(a,m))));
     }
     function marathiMax(g) {
      return g == '2' ? [5,2,3,2,2,2,3,2,3,2,2,2] :
@@ -127,6 +135,11 @@ service cloud.firestore {
        g == '8' ? [5,5,6,6,6,6,5,6,6,4,5] : [];
     }
     function validStudent(d) {
+     let g = d.grade;
+     let marks = d.marks;
+     let maximaMarathi = marathiMax(g);
+     let maximaMath = mathMax(g);
+     let maximaEng = engMax(g);
      return d.keys().hasAll(['grade','division','roll','name','gender','marks','createdAt','updatedAt'])
       && d.keys().hasOnly(['grade','division','roll','name','gender','marks','createdAt','updatedAt'])
       && d.grade in ['2','3','4','5','6','7','8'] && d.division in ['A','B','C','D']
@@ -135,9 +148,9 @@ service cloud.firestore {
       && d.name is string && d.name.size()>0 && d.name.size()<=200
       && d.gender in ['Male','Female'] && d.createdAt is timestamp && d.updatedAt==request.time
       && d.marks is map && d.marks.keys().hasOnly(['marathi','math','eng'])
-      && validRecord(d.marks.get('marathi',null),marathiMax(d.grade))
-      && validRecord(d.marks.get('math',null),mathMax(d.grade))
-      && validRecord(d.marks.get('eng',null),engMax(d.grade));
+      && validRecord(marks.get('marathi',null),maximaMarathi)
+      && validRecord(marks.get('math',null),maximaMath)
+      && validRecord(marks.get('eng',null),maximaEng);
     }
     allow get: if stageEnabled() && activeSchool(uid);
     allow list: if stageEnabled() && activeSchool(uid) && request.query.limit<=2001;
