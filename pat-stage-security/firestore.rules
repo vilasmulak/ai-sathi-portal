@@ -135,11 +135,6 @@ service cloud.firestore {
        g == '8' ? [5,5,6,6,6,6,5,6,6,4,5] : [];
     }
     function validStudent(d) {
-     let g = d.grade;
-     let marks = d.marks;
-     let maximaMarathi = marathiMax(g);
-     let maximaMath = mathMax(g);
-     let maximaEng = engMax(g);
      return d.keys().hasAll(['grade','division','roll','name','gender','marks','createdAt','updatedAt'])
       && d.keys().hasOnly(['grade','division','roll','name','gender','marks','createdAt','updatedAt'])
       && d.grade in ['2','3','4','5','6','7','8'] && d.division in ['A','B','C','D']
@@ -147,17 +142,27 @@ service cloud.firestore {
       && studentId == d.grade + '-' + d.division + '-' + d.roll
       && d.name is string && d.name.size()>0 && d.name.size()<=200
       && d.gender in ['Male','Female'] && d.createdAt is timestamp && d.updatedAt==request.time
-      && d.marks is map && d.marks.keys().hasOnly(['marathi','math','eng'])
-      && validRecord(marks.get('marathi',null),maximaMarathi)
-      && validRecord(marks.get('math',null),maximaMath)
-      && validRecord(marks.get('eng',null),maximaEng);
+      && d.marks is map && d.marks.keys().hasOnly(['marathi','math','eng']);
+    }
+    // The entry UI saves exactly one grade/subject at a time. A pupil may hold
+    // all three subjects, but a client write can create/change at most one
+    // subject record. Previously accepted records cannot be modified invisibly:
+    // diff().affectedKeys() includes added, removed and nested changed entries.
+    // This bounds validation within the Firestore expression limit.
+    function validChangedSubject(d,keys) {
+     return keys.size() <= 1
+      && (keys.hasAny(['marathi']) ? validRecord(d.marks.get('marathi',null),marathiMax(d.grade)) : true)
+      && (keys.hasAny(['math']) ? validRecord(d.marks.get('math',null),mathMax(d.grade)) : true)
+      && (keys.hasAny(['eng']) ? validRecord(d.marks.get('eng',null),engMax(d.grade)) : true);
     }
     allow get: if stageEnabled() && activeSchool(uid);
     allow list: if stageEnabled() && activeSchool(uid) && request.query.limit<=2001;
     allow create: if stageEnabled() && activeSchool(uid) && validStudent(request.resource.data)
-      && request.resource.data.createdAt == request.time;
+      && request.resource.data.createdAt == request.time
+      && validChangedSubject(request.resource.data,request.resource.data.marks.keys().toSet());
     allow update: if stageEnabled() && activeSchool(uid) && validStudent(request.resource.data)
-      && request.resource.data.createdAt == resource.data.createdAt;
+      && request.resource.data.createdAt == resource.data.createdAt
+      && validChangedSubject(request.resource.data,request.resource.data.marks.diff(resource.data.marks).affectedKeys());
     // Permanent delete waits for a tested backup+restore mechanism; no orphaned marks.
     allow delete: if false;
    }
