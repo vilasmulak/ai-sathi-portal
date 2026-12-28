@@ -1,10 +1,22 @@
 {
-  "name":"pat-portal-isolated-emulator",
-  "private":true,
-  "type":"module",
-  "scripts":{
-    "test":"node --test model.test.mjs",
-    "test:rules":"firebase emulators:exec --only firestore --project demo-pat-stage 'node --test firestore.test.mjs'"
+  "name": "pat-portal-isolated-emulator",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test model.test.mjs",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-pat-stage 'node --test firestore.test.mjs'",
+    "local:serve": "node local/server.mjs",
+    "local:seed": "node local/seed.mjs",
+    "local:emulators": "firebase emulators:start --only auth,firestore --project demo-pat-stage",
+    "test:ui": "node --test local/ui.test.mjs",
+    "test:browser": "node --test local/browser.test.mjs"
   },
-  "devDependencies":{"@firebase/rules-unit-testing":"^5.0.0","firebase":"^12.0.0","firebase-tools":"^14.0.0"}
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.0",
+    "firebase": "^12.0.0",
+    "firebase-tools": "^14.0.0",
+    "firebase-admin": "^13.0.0",
+    "esbuild": "^0.25.0",
+    "playwright": "^1.51.0"
+  }
 }
