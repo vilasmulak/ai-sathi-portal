@@ -1,0 +1,125 @@
+import { before, after, beforeEach, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
+import * as sdk from 'firebase/firestore';
+import { createStageAdapter } from './membership.mjs';
+
+const { doc,getDoc,setDoc,updateDoc,deleteDoc,serverTimestamp,Timestamp,collection,query,where,limit,getDocs }=sdk;
+const projectId='demo-pat-stage';
+const alice={uid:'alice',email:'alice@example.invalid',emailVerified:true};
+const bob={uid:'bob',email:'bob@example.invalid',emailVerified:true};
+const reviewer={uid:'reviewer',email:'reviewer@example.invalid',emailVerified:true};
+const school1={udise:'00000000001',schoolName:'Synthetic School One'};
+const school2={udise:'00000000002',schoolName:'Synthetic School Two'};
+const utr1='000000000001',utr2='000000000002';
+let env;
+const client=(u)=>env.authenticatedContext(u.uid,{email:u.email,email_verified:u.emailVerified}).firestore();
+const adapter=(u)=>createStageAdapter(sdk,client(u));
+const membership=(db,u)=>doc(db,'patStageMemberships',u.uid);
+const payment=(db,u)=>doc(db,'patStagePaymentRequests',u.uid);
+const student=(db,u,id='2-A-1')=>doc(db,'patStageEnrollments',u.uid,'students',id);
+const validStudent=()=>({grade:'2',division:'A',roll:'1',name:'Synthetic Student',gender:'Female',marks:{marathi:{absent:false,marks:[5,2,3,2,2,2,3,2,3,2,2,2]}},createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+async function enroll(u,school){await adapter(u).register(u,school);}
+async function request(u,utr){await adapter(u).request(u,utr);}
+async function approve(u){return adapter(reviewer).review(reviewer,u.uid,true,true);}
+async function active(u,school,utr){await enroll(u,school);await request(u,utr);await approve(u);}
+async function seed(fn){await env.withSecurityRulesDisabled(async context=>fn(context.firestore()));}
+
+before(async()=>{
+ const endpoint=process.env.FIRESTORE_EMULATOR_HOST;
+ if(!endpoint||!/^127\.0\.0\.1:\d+$/.test(endpoint))throw Error('Run only against the local Firestore emulator');
+ env=await initializeTestEnvironment({projectId,firestore:{rules:readFileSync(new URL('./firestore.rules',import.meta.url),'utf8')}});
+});
+after(async()=>{await env?.cleanup();});
+beforeEach(async()=>{
+ await env.clearFirestore();
+ await seed(async db=>{
+  await setDoc(doc(db,'patStageConfig','current'),{enabled:true,syntheticOnly:true});
+  await setDoc(doc(db,'patStageAdmins',reviewer.uid),{email:reviewer.email});
+ });
+});
+
+test('anonymous and unverified accounts cannot use staging; users cannot self-assign admin',async()=>{
+ const unauth=env.unauthenticatedContext().firestore();
+ await assertFails(getDoc(doc(unauth,'patStageConfig','current')));
+ const unverified={...alice,emailVerified:false};
+ await assertFails(getDoc(doc(client(unverified),'patStageConfig','current')));
+ await assertFails(setDoc(doc(client(alice),'patStageAdmins',alice.uid),{email:alice.email}));
+});
+test('enrollment must be synthetic and owned; cross-school reads fail',async()=>{
+ const a=client(alice);
+ await assertFails(setDoc(doc(a,'patStageEnrollments',bob.uid),{uid:bob.uid,email:bob.email,...school2,synthetic:true,createdAt:serverTimestamp()}));
+ await assertFails(setDoc(doc(a,'patStageEnrollments',alice.uid),{uid:alice.uid,email:alice.email,udise:'27100000000',schoolName:'Invalid test school',synthetic:true,createdAt:serverTimestamp()}));
+ await enroll(alice,school1);await enroll(bob,school2);
+ await assertFails(getDoc(doc(a,'patStageEnrollments',bob.uid)));
+ await assertFails(updateDoc(doc(a,'patStageEnrollments',alice.uid),{udise:school2.udise}));
+});
+test('unpaid student access, forged membership and wrong fee fail',async()=>{
+ await enroll(alice,school1);const a=client(alice);
+ await assertFails(setDoc(student(a,alice),validStudent()));
+ await assertFails(setDoc(membership(a,alice),{uid:alice.uid,udise:school1.udise,kind:'lifetime'}));
+ await assertFails(setDoc(payment(a,alice),{uid:alice.uid,udise:school1.udise,utr:utr1,amountINR:1,status:'pending',requestedAt:serverTimestamp()}));
+});
+test('payment review alone does not activate; atomic approval does',async()=>{
+ await enroll(alice,school1);await request(alice,utr1);
+ const a=client(alice),r=client(reviewer);
+ await assertFails(updateDoc(payment(a,alice),{status:'approved',reviewedBy:alice.uid,reviewedAt:serverTimestamp()}));
+ await assertFails(updateDoc(payment(r,alice),{status:'approved',reviewedBy:reviewer.uid,reviewedAt:serverTimestamp()}));
+ await assertSucceeds(getDocs(query(collection(r,'patStagePaymentRequests'),where('status','==','pending'),limit(100))));
+ await approve(alice);
+ const m=(await assertSucceeds(getDoc(membership(a,alice)))).data();
+ assert.equal(m.kind,'annual');assert.equal(m.years,1);assert.equal(m.lastUtr,utr1);
+ await assertSucceeds(setDoc(student(a,alice),validStudent()));
+ await assertSucceeds(getDoc(student(a,alice)));
+});
+test('active school can edit valid marks only; no cross-school access or permanent deletes',async()=>{
+ await active(alice,school1,utr1);await active(bob,school2,utr2);
+ const a=client(alice),b=client(bob);
+ await assertSucceeds(setDoc(student(a,alice),validStudent()));
+ await assertFails(getDoc(student(b,alice)));
+ await assertFails(setDoc(student(b,alice,'2-A-2'),{...validStudent(),roll:'2'}));
+ await assertFails(updateDoc(student(a,alice),{marks:{marathi:{absent:false,marks:[6,2,3,2,2,2,3,2,3,2,2,2]}},updatedAt:serverTimestamp()}));
+ await assertFails(updateDoc(student(a,alice),{marks:{marathi:{absent:true,marks:[5,2,3,2,2,2,3,2,3,2,2,2]}},updatedAt:serverTimestamp()}));
+ await assertSucceeds(updateDoc(student(a,alice),{marks:{marathi:{absent:false,marks:[4,2,3,2,2,2,3,2,3,2,2,2]}},updatedAt:serverTimestamp()}));
+ await assertFails(deleteDoc(student(a,alice)));
+});
+test('duplicate receipt and school ownership cannot be approved twice',async()=>{
+ await enroll(alice,school1);await enroll(bob,school2);
+ await request(alice,utr1);await request(bob,utr1);await approve(alice);
+ await assert.rejects(approve(bob),/UTR already approved/);
+ assert.equal((await getDoc(membership(client(bob),bob))).exists(),false);
+});
+test('duplicate UDISE is rejected even with different receipt',async()=>{
+ await enroll(alice,school1);await enroll(bob,school1);
+ await request(alice,utr1);await request(bob,utr2);await approve(alice);
+ await assert.rejects(approve(bob),/UDISE already assigned/);
+ assert.equal((await getDoc(membership(client(bob),bob))).exists(),false);
+});
+test('lifetime membership is seeded only by trusted administrator and never charged',async()=>{
+ await enroll(alice,school1);
+ await seed(db=>setDoc(membership(db,alice),{uid:alice.uid,udise:school1.udise,kind:'lifetime'}));
+ const a=client(alice);
+ await assertSucceeds(setDoc(student(a,alice),validStudent()));
+ await assertFails(setDoc(payment(a,alice),{uid:alice.uid,udise:school1.udise,utr:utr1,amountINR:50,status:'pending',requestedAt:serverTimestamp()}));
+ await assertFails(updateDoc(membership(a,alice),{kind:'annual'}));
+});
+test('renewal preserves paid term, then expired access is denied',async()=>{
+ await active(alice,school1,utr1);const a=client(alice);
+ const old=(await getDoc(membership(a,alice))).data();
+ await request(alice,utr2);await approve(alice);
+ const renewed=(await getDoc(membership(a,alice))).data();
+ assert.equal(renewed.years,2);assert.equal(renewed.anchor.toMillis(),old.anchor.toMillis());
+ await seed(db=>updateDoc(membership(db,alice),{anchor:Timestamp.fromMillis(Date.now()-3*365*86400000)}));
+ await assertFails(setDoc(student(a,alice),validStudent()));
+});
+test('declining payment and disabling stage cannot grant access',async()=>{
+ await enroll(alice,school1);await request(alice,utr1);
+ await adapter(reviewer).review(reviewer,alice.uid,false,false);
+ const a=client(alice);
+ assert.equal((await getDoc(payment(a,alice))).data().status,'declined');
+ await assertFails(setDoc(student(a,alice),validStudent()));
+ await request(alice,utr2);await approve(alice);
+ await seed(db=>updateDoc(doc(db,'patStageConfig','current'),{enabled:false}));
+ await assertFails(setDoc(student(a,alice),validStudent()));
+});
