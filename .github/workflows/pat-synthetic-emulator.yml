@@ -68,10 +68,20 @@ jobs:
       - name: Real separate restore emulator and deny-client test
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
         run: npm run restore:emulator
-      - name: Install Chromium for UI smoke test
+      - name: Select standard runner preinstalled Chrome
         id: chromium
+        timeout-minutes: 4
         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
-        run: npx --no-install playwright install --with-deps chromium
+        run: |
+          if command -v google-chrome >/dev/null 2>&1; then
+            echo "CHROMIUM_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"
+            google-chrome --version
+          elif command -v google-chrome-stable >/dev/null 2>&1; then
+            echo "CHROMIUM_PATH=$(command -v google-chrome-stable)" >> "$GITHUB_ENV"
+            google-chrome-stable --version
+          else
+            npx --no-install playwright install chromium
+          fi
       - name: Browser test with synthetic UI backend
         if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
         run: npm run test:browser
