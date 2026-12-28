@@ -335,7 +335,16 @@ async function start(buf,initial,persist){
     else if(c.edit)control(td,c);
     else if(sh.links[k]>=0){let el=document.createElement('button');el.textContent=display(c);el.onclick=()=>show(sh.links[k]);td.append(el)}
     else if(c.f)td.dataset.output=k;
-    else td.textContent=display(c)
+    else {
+     const original=String(display(c)),clean=i>=8&&typeof printedLabel==='function'?printedLabel(sh,k,original):original;
+     if(clean===original)td.textContent=original;
+     else{
+      const hint=document.createElement('span'),label=document.createElement('span');
+      hint.className='screenHint';hint.textContent=original;
+      label.className='pv';label.textContent=clean;td.append(hint,label);
+      if(!clean&&k==='A2')tr.className='screenHint'
+     }
+    }
    }
   }
   if(head&&tab.createTHead){
@@ -365,7 +374,7 @@ async function start(buf,initial,persist){
   }
   attachPoshanGrid($('pane'),tab,i);
   let wide=sh.doc.querySelector('pageSetup')?.getAttribute('orientation')==='landscape'||w>12;
-  $('paper').textContent='@page{size:A4 '+(wide?'landscape':'portrait')+';margin:7mm}@media print{table{font-size:'+(w>20?7:w>12?8:10)+'px}col{width:auto!important}#printed canvas{max-height:'+(wide?194:278)+'mm}}'
+  $('paper').textContent='@page{size:A4 '+(wide?'landscape':'portrait')+';margin:7mm}@media print{.screenHint{display:none!important}table{font-size:'+(w>20?7:w>12?8:10)+'px}col{width:auto!important}#printed canvas{max-height:'+(wide?194:278)+'mm}}'
  }
  options($('sheets'),names);options($('months'),['संपूर्ण वर्ष',...monthList()]);
  $('months').onchange=()=>show(page);$('home').onclick=()=>show(0);$('sheets').onchange=e=>show(e.target.selectedIndex);
