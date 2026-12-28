@@ -88,3 +88,9 @@ jobs:
       - name: Real Auth and Firestore browser end-to-end
         if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
         run: npm run test:auth-e2e
+      - name: Production-shaped portal access contract (synthetic only)
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: |
+          node --test integration/portal-access.test.mjs
+          cd integration
+          ../node_modules/.bin/firebase emulators:exec --only firestore --project demo-pat-integration 'node --test portal-rules.test.mjs'

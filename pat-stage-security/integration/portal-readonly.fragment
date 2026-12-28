@@ -1,0 +1,49 @@
+// REVIEW-ONLY fragment for the inside of /databases/{database}/documents.
+// Never deploy this fragment by itself or append without overlap/regression audit.
+function patPortalVerified() {
+ return request.auth != null && request.auth.token.email_verified == true;
+}
+function patPortalEnabled() {
+ let c=get(/databases/$(database)/documents/patPortalConfig/current).data;
+ return c.enabled==true && c.mode=='read-only';
+}
+function patPortalLinked(schoolId) {
+ let b=get(/databases/$(database)/documents/patPortalBindings/$(request.auth.uid)).data;
+ let s=get(/databases/$(database)/documents/patPortalSchools/$(schoolId)).data;
+ return patPortalVerified() && b.uid==request.auth.uid && b.state=='verified'
+  && b.schoolId==schoolId && schoolId.matches('^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')
+  && b.udise is string && b.udise.matches('^[0-9]{11}$')
+  && s.schoolId==schoolId && s.ownerUid==request.auth.uid && s.udise==b.udise && s.state=='ready';
+}
+function patPortalActive(schoolId) {
+ let m=get(/databases/$(database)/documents/patPortalMemberships/$(schoolId)).data;
+ return m.schoolId==schoolId && m.status=='active'
+  && ((m.kind=='lifetime' && m.amountINR==0)
+   || (m.kind=='annual' && m.amountINR==50 && m.startsAt is timestamp && m.expiresAt is timestamp
+    && m.startsAt<=request.time && request.time<m.expiresAt));
+}
+match /patPortalConfig/current {
+ allow get: if patPortalVerified();
+ allow list, write: if false;
+}
+match /patPortalBindings/{uid} {
+ allow get: if patPortalVerified() && patPortalEnabled() && request.auth.uid==uid;
+ allow list, write: if false;
+}
+match /patPortalMemberships/{schoolId} {
+ allow get: if patPortalVerified() && patPortalEnabled() && patPortalLinked(schoolId);
+ allow list, write: if false;
+}
+match /patPortalSchools/{schoolId} {
+ allow get: if patPortalVerified() && patPortalEnabled() && patPortalLinked(schoolId);
+ allow list, write: if false;
+ // Only sanitized projections, not source archive, financial or identity history.
+ match /{section}/{rowId} {
+  allow get: if section in ['students','first_students','subject_marks','headers','outcome_levels']
+    && patPortalVerified() && patPortalEnabled() && patPortalLinked(schoolId) && patPortalActive(schoolId);
+  allow list: if section in ['students','first_students','subject_marks','headers','outcome_levels']
+    && patPortalVerified() && patPortalEnabled() && patPortalLinked(schoolId) && patPortalActive(schoolId)
+    && request.query.limit<=500;
+  allow write: if false;
+ }
+}
