@@ -35,3 +35,6 @@ See [local/README.md](local/README.md) for the isolated shared-session portal â†
 
 ## Full migration preservation audit
 See [migration/README.md](migration/README.md) for the read-only full school export query, source-schema validation and lossless reconciliation tool. The older regular backup is incomplete for full migration. Ten synthetic audit tests passed. Do not upload actual snapshot data or import it into the current emulator prototype.
+
+## Restore rehearsal (UUID-preserving archive)
+See [restore/README.md](restore/README.md). A sealed, access-disabled archive projection is tested offline with exact reconstruction and create-only idempotent semantics. 12 plan tests and 5 mocked adapter tests passed. Separate demo-only Firestore emulator integration is prepared but not executed. No actual backup was sent to GitHub or Firebase and no cloud migration is authorized.
