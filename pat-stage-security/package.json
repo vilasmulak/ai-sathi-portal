@@ -11,7 +11,8 @@
     "test:ui": "node --test local/ui.test.mjs",
     "test:browser": "node --test local/browser.test.mjs",
     "test:restore": "cd restore && python -B -m unittest -v test_plan.py && node --test store.test.mjs",
-    "restore:emulator": "cd restore && firebase emulators:exec --only firestore --project demo-pat-restore \"node run-emulator.mjs && node --test emulator.test.mjs\""
+    "restore:emulator": "cd restore && firebase emulators:exec --only firestore --project demo-pat-restore \"node run-emulator.mjs && node --test emulator.test.mjs\"",
+    "test:auth-e2e": "firebase emulators:exec --only auth,firestore --project demo-pat-stage 'node --test local/auth-emulator.test.mjs'"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^5.0.0",
