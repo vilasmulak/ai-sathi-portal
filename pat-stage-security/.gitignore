@@ -10,3 +10,8 @@ exports/
 emulator-data/
 test-results/
 playwright-report/
+__pycache__/
+*.pyc
+*school-export*.json
+*snapshot*.json
+*reconciled*.json
