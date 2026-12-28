@@ -75,3 +75,6 @@ jobs:
       - name: Browser test with synthetic UI backend
         if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
         run: npm run test:browser
+      - name: Real Auth and Firestore browser end-to-end
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        run: npm run test:auth-e2e
