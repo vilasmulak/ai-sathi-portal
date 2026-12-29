@@ -358,7 +358,7 @@ async function start(buf,initial,persist){
   for(const el of document.querySelectorAll('nav [data-to]'))el.setAttribute('aria-pressed',String(+el.dataset.to===i));
   page=i;$('pdf').hidden=i<18;let sh=b[i],w=sh.width,tab=document.createElement('table'),month=[3,8,9].includes(i);
   $('months').hidden=!month;$('title').textContent=sh.name;$('sheets').selectedIndex=i;
-  if(i===3&&daily){$('title').textContent='दैनिक उपस्थिती';$('months').hidden=true;dayCard();return}
+  if(i===3&&daily){$('title').textContent=day===indiaToday()?'आजची उपस्थिती भरा':'निवडलेल्या दिवसाची उपस्थिती';$('months').hidden=true;dayCard();return}
   let cg=document.createElement('colgroup'),size=0;
   for(let x=i===0?2:1;x<=w;x++){
    let col=document.createElement('col'),width=i===2&&x===1?310:i===2&&x===2?300:i===3&&x>=6?215:i===5&&x>=4?210:i===7&&x===2?250:w<=5?220:x===1?135:w>14?100:125;
