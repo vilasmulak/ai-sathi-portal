@@ -281,12 +281,75 @@ async function start(buf,initial,persist){
    const next=attendanceBatch();
    if(JSON.stringify(next)!==JSON.stringify(batch)){resetBatch();$('batchView').textContent='नोंदी बदलल्या आहेत. पुन्हा तपासा.';return}
    if(next.overwrite&&!confirm(next.overwrite+' जुन्या नोंदी बदलतील. पुढे जायचे का?'))return;
-   update(next.data);save();$('pasteData').value='';show(3);
+   update(next.data);save();$('pasteData').value='';show(3,true);
    $('batchView').textContent='उपस्थिती तक्त्यात भरली. जतन स्थिती वर पहा.'
   }catch(e){resetBatch();$('batchView').textContent=e.message}
  };
- function show(i){
-  resetBatch();$('bulk').hidden=i!==3;
+ const indiaToday=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ const firstDay=serial('2026-04-01'),lastDay=serial('2027-03-31');
+ let day='',daily=true;
+ const dayTools=document.createElement('div');
+ dayTools.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex-basis:100%';
+ $('sheetbar').append(dayTools);
+ function dayButton(text,action,selected=false){
+  const btn=document.createElement('button');btn.type='button';btn.textContent=text;btn.onclick=action;
+  if(selected)btn.className='primary';
+  dayTools.append(btn);return btn
+ }
+ function pickDay(value){
+  const n=serial(value);
+  day=n>=firstDay&&n<=lastDay?value:'';
+  daily=true;show(3,true)
+ }
+ function attendanceTools(){
+  dayTools.replaceChildren();
+  const today=indiaToday(),n=day?serial(day):NaN;
+  dayButton('आज',()=>pickDay(indiaToday()),daily&&day===today);
+  dayButton('‹ मागील दिवस',()=>pickDay(iso(n-1))).disabled=!(n>firstDay);
+  const date=document.createElement('input');date.type='date';date.min=iso(firstDay);date.max=iso(lastDay);date.value=day;
+  date.setAttribute('aria-label','उपस्थितीचा दिनांक');date.style.cssText='padding:9px;font:inherit;max-width:100%;border:1px solid #8eaeab;border-radius:8px';
+  date.onchange=()=>{if(date.value&&date.validity.valid)pickDay(date.value);else date.value=day};
+  dayTools.append(date);
+  dayButton('पुढील दिवस ›',()=>pickDay(iso(n+1))).disabled=!(n<lastDay);
+  if(!daily)dayButton('एक दिवस',()=>pickDay(day||today));
+  dayButton('पूर्ण महिना / Excel पेस्ट',()=>{
+   $('months').selectedIndex=day?((+day.slice(5,7)+8)%12)+1:1;daily=false;show(3,true)
+  },!daily&&$('months').selectedIndex>0);
+  dayButton('संपूर्ण वर्ष',()=>{$('months').selectedIndex=0;daily=false;show(3,true)},!daily&&!$('months').selectedIndex)
+ }
+ function dayCard(){
+  const pane=$('pane'),card=document.createElement('div');
+  pane.stopGrid?.();pane.stopGrid=null;pane.replaceChildren(card);pane.scrollTo(0,0);
+  card.style.cssText='padding:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:16px';
+  const y=day?Object.values(b[3].cells).find(c=>c.x===1&&c.y>=5&&value(c)===serial(day))?.y:null;
+  if(!y){card.textContent='हा दिनांक २०२६–२७ या वर्षात नाही. १ एप्रिल २०२६ ते ३१ मार्च २०२७ मधील दिनांक निवडा.';refresh();return}
+  const heading=document.createElement('strong');
+  heading.style.cssText='grid-column:1/-1;color:#075b53;font-size:19px';
+  heading.textContent='उपस्थिती • '+new Intl.DateTimeFormat('mr-IN',{dateStyle:'full',timeZone:'Asia/Kolkata'}).format(new Date(day));
+  card.append(heading);
+  for(const [key,label] of [['D','इ. १ ते ५ • उपस्थिती'],['E','इ. ६ ते ८ • उपस्थिती'],['F','मेनू बदल / सुट्टी (ऐच्छिक)'],['G','शेरा / सुट्टीचे कारण (ऐच्छिक)']]){
+   const box=document.createElement('label'),caption=document.createElement('div');
+   caption.textContent=label;box.append(caption);control(box,b[3].cells[key+y]);
+   const el=box.children[1];el.setAttribute('aria-label',label);
+   el.style.cssText='width:100%;box-sizing:border-box;background:#fff8da;border:1px solid #d7bc61;padding:11px;border-radius:8px;margin-top:6px;font-size:17px';
+   if(key==='D'||key==='E')el.inputMode='numeric';
+   card.append(box)
+  }
+  const menu=document.createElement('div'),out=document.createElement('strong');
+  menu.style.gridColumn='1/-1';menu.textContent='त्या दिवसाचा मेनू • ';out.dataset.output='H'+y;menu.append(out);card.append(menu);
+  const done=document.createElement('button');done.textContent='नोंद पूर्ण';done.className='primary';done.onclick=()=>{if(!pending&&!failed)message('नोंद पूर्ण. बदल आपोआप जतन होतात.')};card.append(done);
+  $('paper').textContent='@page{size:A4 portrait;margin:12mm}@media print{#pane input,#pane select,#pane button{display:none!important}}';
+  refresh()
+ }
+ function show(i,keepAttendance=false){
+  if(i===3&&!keepAttendance){
+   const t=indiaToday();day=serial(t)>=firstDay&&serial(t)<=lastDay?t:'';daily=true
+  }
+  dayTools.hidden=i!==3;
+  const help=$('sheetbar').querySelector('small');if(help)help.hidden=i===3;
+  if(i===3)attendanceTools();
+  resetBatch();$('bulk').hidden=i!==3||daily||!$('months').selectedIndex;
+
   if(i!==3)$('pasteData').value='';
 
   preview(false);$('proofbar').hidden=i<18;
@@ -295,6 +358,7 @@ async function start(buf,initial,persist){
   for(const el of document.querySelectorAll('nav [data-to]'))el.setAttribute('aria-pressed',String(+el.dataset.to===i));
   page=i;$('pdf').hidden=i<18;let sh=b[i],w=sh.width,tab=document.createElement('table'),month=[3,8,9].includes(i);
   $('months').hidden=!month;$('title').textContent=sh.name;$('sheets').selectedIndex=i;
+  if(i===3&&daily){$('title').textContent='दैनिक उपस्थिती';$('months').hidden=true;dayCard();return}
   let cg=document.createElement('colgroup'),size=0;
   for(let x=i===0?2:1;x<=w;x++){
    let col=document.createElement('col'),width=i===2&&x===1?310:i===2&&x===2?300:i===3&&x>=6?215:i===5&&x>=4?210:i===7&&x===2?250:w<=5?220:x===1?135:w>14?100:125;
@@ -377,7 +441,7 @@ async function start(buf,initial,persist){
   $('paper').textContent='@page{size:A4 '+(wide?'landscape':'portrait')+';margin:7mm}@media print{.screenHint{display:none!important}table{font-size:'+(w>20?7:w>12?8:10)+'px}col{width:auto!important}#printed canvas{max-height:'+(wide?194:278)+'mm}}'
  }
  options($('sheets'),names);options($('months'),['संपूर्ण वर्ष',...monthList()]);
- $('months').onchange=()=>show(page);$('home').onclick=()=>show(0);$('sheets').onchange=e=>show(e.target.selectedIndex);
+ $('months').onchange=()=>show(page,true);$('home').onclick=()=>show(0);$('sheets').onchange=e=>show(e.target.selectedIndex);
  document.querySelectorAll('[data-to]').forEach(el=>el.onclick=()=>show(+el.dataset.to));
  if($('monthlyChoice').insertAdjacentHTML){
   $('monthlyChoice').insertAdjacentHTML('afterend',`<section id="yearBox" class="dash" style="background:#fff;border:1px solid #cee1dd;border-radius:14px;padding:16px;gap:12px;margin:12px 0">
