@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="mr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>PAT Smart Reporter · खासगी चाचणी</title>
+<style>
+*{box-sizing:border-box} :root{font-family:"Noto Sans Devanagari",Arial,sans-serif;color:#172b3e;background:#f3f6fa}
+body{margin:0}h1,h2,h3,p{margin:0}a{color:inherit}button,select,input{font:inherit}button,a,select,input{outline-offset:4px}button{border:0;cursor:pointer;font-weight:700;color:#fff;background:#16716b;border-radius:8px;padding:11px 16px;min-height:44px}button[disabled]{opacity:.45;cursor:default}.secondary{background:#edf3f7;color:#20445a}.ghost{background:transparent;border:1px solid #b5c7d1;color:#234557}.top{color:#fff;background:#14364b;padding:17px max(20px,calc((100vw - 1200px)/2));display:flex;gap:12px;align-items:center;justify-content:space-between}.brand{display:flex;gap:12px;align-items:center}.brandmark{background:#287c80;border:1px solid #74b4b7;padding:10px;border-radius:10px;font-weight:bold}.brand strong{display:block;font-size:20px}.brand small{color:#c3dbdf}.top a{white-space:nowrap;font-size:14px;text-decoration:none}.shell{max-width:1200px;margin:auto;padding:22px}.intro{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:26px;border-radius:16px;background:linear-gradient(125deg,#123c56,#216c71);color:#fff}.intro h1{font-size:clamp(24px,4vw,34px);margin-bottom:6px}.intro p{color:#d3e8ed;line-height:1.5}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.intro button{background:#fff;color:#1a555a}.intro button.ghost{background:transparent;color:#fff;border-color:#a4c9cc}.status{border:1px solid #bbd4e3;background:#eaf3f9;color:#20475c;border-radius:9px;padding:12px 16px;margin:16px 0;line-height:1.6}.school{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:24px 0 14px}.school h2{font-size:23px}.school p{font-size:14px;color:#657b8c;margin-top:4px}.membership{font-size:13px;font-weight:bold;border-radius:20px;padding:7px 12px;background:#dff1e5;color:#16603b;white-space:nowrap}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.metric{background:white;border:1px solid #dbe4ec;border-radius:11px;padding:16px}.metric small{font-size:14px;color:#60798c}.metric strong{font-size:31px;display:block;line-height:1.2;margin-top:8px;color:#154b64}.panel{margin-top:16px;background:white;border:1px solid #dae4e9;padding:18px;border-radius:12px}.panel h3{font-size:19px;margin-bottom:12px}.grades{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.grades button{color:#285365;background:#eff5f7;text-align:left;border:1px solid #d4e3e9;min-width:0}.grades button strong{display:block;font-size:24px;margin-top:5px}.grades button.selected{border:2px solid #14716b;background:#dff3ed}.filters{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0 16px}.filters label{font-weight:bold;font-size:14px;color:#38556a}.filters select,.filters input{display:block;width:100%;border:1px solid #bbcbd7;border-radius:7px;background:white;margin-top:5px;padding:9px;color:#1b3147}.reporthead{text-align:center;margin:16px 0;line-height:1.65;font-size:14px}.reporthead p:first-child{font-weight:700;font-size:17px}.reporthead p:nth-child(2){font-weight:700;font-size:18px}.tablewrap{overflow:auto;max-height:520px;border:1px solid #cddce4;border-radius:8px}table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}th,td{border-right:1px solid #d8e3e8;border-bottom:1px solid #d8e3e8;padding:8px;text-align:center}th{position:sticky;top:0;background:#18536a;color:white;vertical-align:bottom;font-weight:bold;white-space:nowrap}th.vertical{height:132px}th.vertical span{writing-mode:vertical-rl;transform:rotate(180deg);display:inline-block}td{white-space:nowrap}td:nth-child(3){text-align:left}tr:nth-child(even) td{background:#f0f6f8}.analysis td:last-child{white-space:normal;text-align:left;min-width:220px}.analysis td:nth-child(3){text-align:center}.signature{display:none}[hidden]{display:none!important}.hint{font-size:13px;color:#587386;line-height:1.6;margin-top:10px}footer{text-align:center;color:#64788a;font-size:13px;margin:26px 0}
+@media(max-width:720px){.shell{padding:12px}.intro,.school{align-items:flex-start;flex-direction:column}.intro{padding:20px}.top{padding:12px}.brand strong{font-size:15px}.brand small{font-size:11px}.brandmark{padding:8px}.top a{font-size:12px}.metrics,.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.grades{grid-template-columns:repeat(4,minmax(0,1fr))}.metric{padding:12px}.metric strong{font-size:27px}.panel{padding:12px}.school h2{font-size:19px}}
+@media(max-width:380px){.filters{grid-template-columns:1fr}.grades{grid-template-columns:repeat(3,1fr)}}
+@page{size:A4 landscape;margin:9mm}
+@media print{body{background:white}.top,.intro,.status,.school,.metrics,.grade-panel,.filters,.actions,.hint,footer,.panel>h3{display:none!important}.shell,.panel{max-width:none;margin:0;padding:0;border:0}.tablewrap{max-height:none;overflow:visible;border:0}.reporthead{margin:0 0 8px}.reporthead p{font-size:11px!important}table{border-collapse:collapse;font-size:9px}thead{display:table-header-group}th{position:static;background:#eee;color:#111}td,th{padding:3px;border:1px solid #777;white-space:normal;overflow-wrap:anywhere}th.vertical{height:98px}tr{break-inside:avoid}.signature{display:flex;justify-content:space-between;margin-top:30px}.analysis td:last-child{min-width:0}.grade-panel{display:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand"><span class="brandmark" aria-hidden="true">PAT</span><div><strong>PAT Smart Reporter</strong><small>AI साथी · शिक्षण विभाग</small></div></div><a href="education.html">← शिक्षण विभाग</a></header>
+<main class="shell">
+<section class="intro"><div><h1>खासगी शाळा कार्यक्षेत्र</h1><p>संकलित मूल्यमापन १ · २०२६–२७ · केवळ वाचन चाचणी</p></div><div class="actions"><button id="login" hidden>खाते लॉगिन</button><button id="refresh" hidden>पुन्हा तपासा</button><button id="logout" class="ghost" hidden>बाहेर पडा</button></div></section>
+<div id="status" class="status" role="status" aria-live="polite">खाते तपासले जात आहे…</div>
+<section id="work" hidden>
+<div class="school"><div><h2 id="school"></h2><p id="udise"></p></div><span class="membership">आजीवन सदस्यत्व · ₹०</span></div>
+<div class="metrics" id="metrics"></div>
+<div class="panel grade-panel"><h3>इयत्तानिहाय विद्यार्थी</h3><div id="grades" class="grades"></div></div>
+<section class="panel" id="report">
+<h3>गुणतक्ता व निष्पत्ती विश्लेषण</h3>
+<div class="filters">
+<label>इयत्ता<select id="grade"></select></label>
+<label>तुकडी<select id="division"><option value="all">सर्व</option><option>A</option><option>B</option><option>C</option><option>D</option></select></label>
+<label>विषय<select id="subject"><option value="marathi">मराठी</option><option value="math">गणित</option><option value="eng">इंग्रजी</option></select></label>
+<label>अहवाल<select id="mode"><option value="marks">प्रश्ननिहाय गुणतक्ता</option><option value="analysis">अध्ययन निष्पत्ती विश्लेषण</option></select></label>
+<label id="threshold-label" hidden>सराव मर्यादा (%)<input id="threshold" type="number" min="1" max="100" value="50"></label>
+</div>
+<div class="actions"><button id="excel">Excel डाउनलोड</button><button id="print" class="secondary">प्रिंट / PDF</button></div>
+<div id="report-heading" class="reporthead"></div><div class="tablewrap"><table id="table"></table></div>
+<div class="signature"><span>वर्गशिक्षक स्वाक्षरी</span><span>मुख्याध्यापक स्वाक्षरी</span></div>
+<p class="hint">रिकामी नोंद म्हणजे गुण अद्याप भरलेले नाहीत. या चाचणीत मूळ नोंदी बदलता किंवा हटवता येणार नाहीत.</p>
+</section>
+</section>
+</main><footer>PAT Smart Reporter</footer>
+<script type="module" src="pat-pilot-start.mjs"></script>
+</body></html>
