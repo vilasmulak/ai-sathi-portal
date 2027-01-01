@@ -9,13 +9,14 @@ export const memberLabel=(v)=>{
  if(v.membership?.registered===true)return 'जुने सदस्यत्व सध्या सक्रिय नाही.';
  return 'या खात्याची शाळा नोंद उपलब्ध नाही.';
 };
-export function createLegacyLink({auth,fetcher=fetch,openWindow,randomNonce,now=Date.now,onState=()=>{}}){
+export function createLegacyLink({auth,fetcher=fetch,openWindow,randomNonce,now=Date.now,privatePopup=false,onState=()=>{}}){
  let generation=0,flow=null;
  function close(){generation++;if(flow?.popup&&!flow.popup.closed)flow.popup.close();flow=null}
  const current=(g,u)=>generation===g&&auth.currentUser===u&&verified(u);
  async function status(){
   const u=auth.currentUser,g=generation;
   if(!verified(u))return {kind:'verify'};
+  if(privatePopup)return {kind:'ready',dataEnabled:false};
   try{
    const token=await u.getIdToken(true);
    if(!current(g,u))return {kind:'changed'};
@@ -49,7 +50,7 @@ export function createLegacyLink({auth,fetcher=fetch,openWindow,randomNonce,now=
    }catch{close();onState({kind:'unavailable'});return false}
   }
   if(e.data.type==='AI_SATHI_PAT_LINK_DONE'&&f.tokenSent){
-   close();const v=await status();onState(v);return true;
+   close();const v=privatePopup?{kind:'pendingConfirmation',dataEnabled:false}:await status();onState(v);return true;
   }
   if(['AI_SATHI_PAT_LINK_CANCEL','AI_SATHI_PAT_LINK_FAILED'].includes(e.data.type)){
    close();onState({kind:'unavailable'});return true;
