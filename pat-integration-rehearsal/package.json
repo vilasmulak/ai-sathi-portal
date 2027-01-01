@@ -1,0 +1,1 @@
+{"private":true,"type":"module","scripts":{"test":"firebase emulators:exec --only firestore --project demo-pat-integration 'node --test integration.test.mjs'"},"devDependencies":{"firebase":"^11.10.0","@firebase/rules-unit-testing":"^4.0.1","firebase-tools":"^14.27.0"}}
