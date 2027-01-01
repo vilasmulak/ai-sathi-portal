@@ -38,6 +38,7 @@ a{color:#4338ca}
 <div class="steps"><span>1. खाते</span><span>2. शाळा</span><span>3. तपासणी</span></div>
 <div class="progress"><div class="bar" id="bar"></div></div>
 
+<div id="existingSession" hidden style="background:#fff4df;border:1px solid #e9c57b;border-radius:10px;padding:12px;margin:12px 0"><p class="small">या ब्राउझरमध्ये आधीच AI साथी खाते लॉगिन आहे. नवीन खाते नोंदवण्यापूर्वी जुन्या खात्यातून बाहेर पडा.</p><button type="button" id="switchAccount">विद्यमान खात्यातून बाहेर पडा</button></div>
 <form id="signupForm">
 <section class="step active">
 <h2>🔐 टप्पा 1 — खाते तयार करा</h2>
@@ -102,14 +103,14 @@ a{color:#4338ca}
 
 <hr style="border:0;border-top:1px solid #e2e8f0;margin-top:22px">
 <p class="small" style="text-align:center">आधीच खाते आहे? <a href="login.html">Login करा</a></p>
-<p class="small" style="text-align:center"><a href="education-dashboard.html">शिक्षण Dashboard</a></p>
+<p class="small" style="text-align:center"><a href="education.html">शिक्षण विभाग</a></p>
 </div>
 
 <script type="module">
 import { initializeApp, getApps, getApp }
 from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import {
-  getAuth, createUserWithEmailAndPassword, updateProfile
+  getAuth, createUserWithEmailAndPassword, updateProfile, signOut, onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import {
   getFirestore, doc, setDoc, serverTimestamp, Timestamp
@@ -133,7 +134,25 @@ const $ = id => document.getElementById(id);
 const form = $("signupForm");
 const sections = [...document.querySelectorAll(".step")];
 let currentStep = 0;
-let accountCreated = false;
+let createdUid = null;
+
+function syncExistingSession(user) {
+  $("existingSession").hidden = !user || user.uid === createdUid;
+}
+onAuthStateChanged(auth, syncExistingSession);
+$("switchAccount").addEventListener("click", async () => {
+  const button = $("switchAccount");
+  button.disabled = true;
+  try {
+    await signOut(auth);
+    createdUid = null;
+    syncExistingSession(null);
+    showStep(0);
+    $("message").textContent = "आता नवीन खाते नोंदवा.";
+  } catch (error) {
+    $("message").textContent = "बाहेर पडता आले नाही. पुन्हा प्रयत्न करा.";
+  } finally { button.disabled = false; }
+});
 
 function showStep(n) {
   currentStep = n;
@@ -204,19 +223,30 @@ form.addEventListener("submit",async event=>{
   button.disabled = true;
   message.textContent = "नोंदणी सुरू आहे. कृपया थांबा...";
 
-  let user = auth.currentUser;
+  let user = null;
+  const requestedEmail = $("email").value.trim();
 
   try {
+    await auth.authStateReady();
+    user = auth.currentUser;
+    if (user && (user.uid !== createdUid || user.email?.toLowerCase() !== requestedEmail.toLowerCase())) {
+      syncExistingSession(user);
+      message.textContent = "नवीन नोंदणीपूर्वी विद्यमान खात्यातून बाहेर पडा. जुन्या खात्याची माहिती बदललेली नाही.";
+      button.disabled = false;
+      return;
+    }
     if (!user) {
       const credential = await createUserWithEmailAndPassword(
         auth,
-        $("email").value.trim(),
+        requestedEmail,
         $("password").value
       );
       user = credential.user;
-      accountCreated = true;
+      createdUid = user.uid;
+      syncExistingSession(user);
     }
 
+    if (auth.currentUser?.uid !== createdUid || user.uid !== createdUid || user.email?.toLowerCase() !== requestedEmail.toLowerCase()) throw Object.assign(new Error("Session changed"),{code:"auth/session-changed"});
     await updateProfile(user,{
       displayName: $("teacher").value.trim()
     });
@@ -243,6 +273,7 @@ form.addEventListener("submit",async event=>{
       updatedAt: serverTimestamp()
     };
 
+    if (auth.currentUser?.uid !== createdUid) throw Object.assign(new Error("Session changed"),{code:"auth/session-changed"});
     await setDoc(doc(db,"users",user.uid),profile);
 
     message.textContent =
@@ -258,13 +289,14 @@ form.addEventListener("submit",async event=>{
     const errors = {
       "auth/email-already-in-use":"हा ई-मेल आधीच नोंदणीकृत आहे. Login करा.",
       "auth/invalid-email":"योग्य ई-मेल भरा.",
+      "auth/session-changed":"लॉगिन खाते बदलले आहे. पुन्हा सुरक्षितपणे नोंदणी करा.",
       "auth/weak-password":"कृपया अधिक मजबूत पासवर्ड वापरा.",
       "auth/operation-not-allowed":"Firebase मध्ये Email/Password सुविधा सुरू करा.",
       "permission-denied":"Firestore Rules मुळे माहिती सेव्ह झाली नाही. नियम तपासा.",
       "unavailable":"नेटवर्क किंवा Firebase सेवा उपलब्ध नाही."
     };
 
-    if (accountCreated && user) {
+    if (createdUid && user?.uid === createdUid) {
       message.textContent =
         "Firebase खाते तयार झाले; परंतु शाळेची माहिती सेव्ह झाली नाही. पुन्हा नोंदणी करण्याऐवजी Rules तपासा आणि याच खात्यात लॉगिन करून प्रोफाइल सेव्ह करण्याची प्रक्रिया दुरुस्त करा. त्रुटी: " +
         (errors[error.code] || error.code || "अज्ञात त्रुटी");
