@@ -1,0 +1,14 @@
+{
+  "name": "pat-public-readiness-isolated-emulator",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test model.test.mjs payment-offering.test.mjs",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-pat-stage 'node --test firestore.test.mjs'"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.0",
+    "firebase": "^12.0.0",
+    "firebase-tools": "^14.0.0"
+  }
+}
