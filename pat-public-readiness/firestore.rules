@@ -1,0 +1,226 @@
+// ISOLATED EMULATOR RULES ONLY. DO NOT REPLACE LIVE PORTAL RULES WITH THIS FILE.
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function stageEnabled() {
+   let c = get(/databases/$(database)/documents/patStageConfig/current).data;
+   return c.enabled == true && c.syntheticOnly == true;
+  }
+  function verified() {
+   return request.auth != null && request.auth.token.email_verified == true
+    && request.auth.token.email is string;
+  }
+  function own(uid) { return verified() && request.auth.uid == uid; }
+  function admin() {
+   return verified()
+    && exists(/databases/$(database)/documents/patStageAdmins/$(request.auth.uid))
+    && get(/databases/$(database)/documents/patStageAdmins/$(request.auth.uid)).data.email == request.auth.token.email;
+  }
+  function syntheticUdise(s) { return s is string && s.matches('^000000[0-9]{5}$'); }
+  function validUtr(s) { return s is string && s.matches('^[0-9]{12}$'); }
+  function enrollment(uid) { return get(/databases/$(database)/documents/patStageEnrollments/$(uid)).data; }
+  // School ownership must be independently reviewed, NOT inferred from email or payment.
+  function proof(uid) { return get(/databases/$(database)/documents/patStageSchoolProofs/$(uid)).data; }
+  function verifiedSchool(uid,udise) {
+   let p=proof(uid);
+   return p.uid==uid && p.udise==udise && p.state=='verified'
+    && p.verifiedBy is string && p.verifiedBy!=uid && p.verifiedAt is timestamp
+    && p.verifiedAt<=request.time;
+  }
+  function plan(uid) { return get(/databases/$(database)/documents/patStageMemberships/$(uid)).data; }
+  function hasPlan(uid) { return exists(/databases/$(database)/documents/patStageMemberships/$(uid)); }
+  function currentAnnual(m) {
+   return m.kind == 'annual' && m.anchor is timestamp && m.years is int
+    && m.years >= 1 && m.years <= 10
+    && request.time < m.anchor + duration.value(m.years * 365, 'd');
+  }
+  function lifetime(uid) { return hasPlan(uid) && plan(uid).kind == 'lifetime'; }
+  function activeSchool(uid) {
+   let m = plan(uid);
+   let e = enrollment(uid);
+   return own(uid) && m.uid == uid && syntheticUdise(m.udise) && m.udise == e.udise
+    && (m.kind == 'lifetime' || (currentAnnual(m) && verifiedSchool(uid,m.udise)));
+  }
+  function payment(uid) { return get(/databases/$(database)/documents/patStagePaymentRequests/$(uid)).data; }
+  function paymentAfter(uid) { return getAfter(/databases/$(database)/documents/patStagePaymentRequests/$(uid)).data; }
+  function membershipAfter(uid) { return getAfter(/databases/$(database)/documents/patStageMemberships/$(uid)).data; }
+  function receiptAfter(utr) { return getAfter(/databases/$(database)/documents/patStageVerifiedPayments/$(utr)).data; }
+  function newReceipt(uid,udise,utr) {
+   return !exists(/databases/$(database)/documents/patStageVerifiedPayments/$(utr))
+    && receiptAfter(utr).uid == uid && receiptAfter(utr).udise == udise
+    && receiptAfter(utr).amountINR == 50 && receiptAfter(utr).approvedAt == request.time
+    && receiptAfter(utr).approvedBy == request.auth.uid;
+  }
+  function claimAfter(uid,udise) {
+   return getAfter(/databases/$(database)/documents/patStageSchoolClaims/$(udise)).data.uid == uid;
+  }
+  function approvedTransition(uid,utr) {
+   return uid != request.auth.uid && validUtr(utr)
+    && payment(uid).uid == uid && payment(uid).status == 'pending'
+    && payment(uid).utr == utr && payment(uid).amountINR == 50
+    && paymentAfter(uid).status == 'approved' && paymentAfter(uid).utr == utr
+    && paymentAfter(uid).reviewedAt == request.time
+    && paymentAfter(uid).reviewedBy == request.auth.uid;
+  }
+  function newMembership(uid,utr,udise) {
+   let m = membershipAfter(uid);
+   return m.kind == 'annual' && m.uid == uid && m.udise == udise
+    && m.lastUtr == utr && m.approvedAt == request.time && m.approvedBy == request.auth.uid;
+  }
+  function validPlan(d,uid) {
+   return d.keys().hasAll(['uid','udise','kind','anchor','years','lastUtr','approvedAt','approvedBy'])
+    && d.keys().hasOnly(['uid','udise','kind','anchor','years','lastUtr','approvedAt','approvedBy'])
+    && d.uid == uid && d.udise == enrollment(uid).udise && syntheticUdise(d.udise)
+    && d.kind == 'annual' && d.anchor is timestamp && d.years is int && d.years>=1 && d.years<=10
+    && d.approvedAt == request.time && d.approvedBy == request.auth.uid
+    && approvedTransition(uid,d.lastUtr) && newReceipt(uid,d.udise,d.lastUtr)
+    && claimAfter(uid,d.udise);
+  }
+  // Only the trusted console or Admin SDK can seed/modify config, admin roles, or lifetime plans.
+  match /patStageConfig/current { allow get: if verified(); }
+  match /patStageMarkLimits/{grade} { allow read,write: if false; }
+  match /patStageAdmins/{uid} { allow get: if own(uid); }
+  // Trusted admin backend only; never allow a school client to self-verify.
+  match /patStageSchoolProofs/{uid} {
+   allow get: if stageEnabled() && (own(uid) || admin());
+   allow list,write: if false;
+  }
+  match /patStageEnrollments/{uid} {
+   allow get: if stageEnabled() && (own(uid) || admin());
+   allow list: if stageEnabled() && admin() && request.query.limit <= 100;
+   allow create: if stageEnabled() && own(uid)
+    && request.resource.data.keys().hasAll(['uid','email','schoolName','udise','createdAt','synthetic'])
+    && request.resource.data.keys().hasOnly(['uid','email','schoolName','udise','createdAt','synthetic'])
+    && request.resource.data.uid == uid && request.resource.data.email == request.auth.token.email
+    && request.resource.data.schoolName is string && request.resource.data.schoolName.size() > 0
+    && request.resource.data.schoolName.size() <= 200 && syntheticUdise(request.resource.data.udise)
+    && request.resource.data.createdAt == request.time && request.resource.data.synthetic == true;
+   // No client-side reassigning a school or its UDISE.
+   allow update, delete: if false;
+   match /students/{studentId} {
+    // Bind the array, count and scalar once. Avoid expanding the grade maxima
+    // selector for every comparison (Firestore has a finite expression budget).
+    function validMarkAt(a,m,i,n) {
+     let v = i < n ? a[i] : null;
+     return v == null || (v is int && v >= 0 && v <= m[i]);
+    }
+    function validArray(a,m) {
+     let n = m.size();
+     return a is list && a.size()==n
+      && validMarkAt(a,m,0,n) && validMarkAt(a,m,1,n)
+      && validMarkAt(a,m,2,n) && validMarkAt(a,m,3,n)
+      && validMarkAt(a,m,4,n) && validMarkAt(a,m,5,n)
+      && validMarkAt(a,m,6,n) && validMarkAt(a,m,7,n)
+      && validMarkAt(a,m,8,n) && validMarkAt(a,m,9,n)
+      && validMarkAt(a,m,10,n) && validMarkAt(a,m,11,n)
+      && validMarkAt(a,m,12,n);
+    }
+    function validRecord(r,m) {
+     let a = r is map ? r.get('marks',null) : null;
+     return r == null || (r is map && r.keys().hasAll(['marks','absent'])
+      && r.keys().hasOnly(['marks','absent']) && r.absent is bool
+      && (a == null || (r.absent == false && validArray(a,m))));
+    }
+    
+    
+    
+    function validStudent(d) {
+     return d.keys().hasAll(['grade','division','roll','name','gender','marks','createdAt','updatedAt'])
+      && d.keys().hasOnly(['grade','division','roll','name','gender','marks','createdAt','updatedAt'])
+      && d.grade in ['2','3','4','5','6','7','8'] && d.division in ['A','B','C','D']
+      && d.roll is string && d.roll.matches('^[1-9][0-9]{0,8}$')
+      && studentId == d.grade + '-' + d.division + '-' + d.roll
+      && d.name is string && d.name.size()>0 && d.name.size()<=200
+      && d.gender in ['Male','Female'] && d.createdAt is timestamp && d.updatedAt==request.time
+      && d.marks is map && d.marks.keys().hasOnly(['marathi','math','eng']);
+    }
+    // The entry UI saves exactly one grade/subject at a time. A pupil may hold
+    // all three subjects, but a client write can create/change at most one
+    // subject record. Previously accepted records cannot be modified invisibly:
+    // diff().affectedKeys() includes added, removed and nested changed entries.
+    // This bounds validation within the Firestore expression limit.
+    function validChangedSubject(d,keys) {
+     let limits=get(/databases/$(database)/documents/patStageMarkLimits/$(d.grade)).data;
+     let field=keys.hasAny(['marathi']) ? 'marathi' : keys.hasAny(['math']) ? 'math' : 'eng';
+     return keys.size()==0 || (keys.size()==1 && keys.hasAny([field])
+      && validRecord(d.marks.get(field,null),limits[field]));
+    }
+    allow get: if stageEnabled() && activeSchool(uid);
+    allow list: if stageEnabled() && activeSchool(uid) && request.query.limit<=2001;
+    allow create: if stageEnabled() && activeSchool(uid) && validStudent(request.resource.data)
+      && request.resource.data.createdAt == request.time
+      && validChangedSubject(request.resource.data,request.resource.data.marks.keys().toSet());
+    allow update: if stageEnabled() && activeSchool(uid) && validStudent(request.resource.data)
+      && request.resource.data.createdAt == resource.data.createdAt
+      && validChangedSubject(request.resource.data,request.resource.data.marks.diff(resource.data.marks).affectedKeys());
+    // Permanent delete waits for a tested backup+restore mechanism; no orphaned marks.
+    allow delete: if false;
+   }
+  }
+  match /patStagePaymentRequests/{uid} {
+   function pending() {
+    let d=request.resource.data;
+    return own(uid) && !lifetime(uid)
+     && d.keys().hasAll(['uid','udise','utr','amountINR','status','requestedAt'])
+     && d.keys().hasOnly(['uid','udise','utr','amountINR','status','requestedAt'])
+     && d.uid==uid && d.udise==enrollment(uid).udise && syntheticUdise(d.udise)
+     && verifiedSchool(uid,d.udise) && validUtr(d.utr) && !exists(/databases/$(database)/documents/patStageVerifiedPayments/$(d.utr))
+     && d.amountINR==50 && d.status=='pending' && d.requestedAt==request.time;
+   }
+   function adminReview() {
+    let d=request.resource.data;
+    return admin() && uid!=request.auth.uid && resource.data.status=='pending'
+     && d.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt','reviewedBy'])
+     && d.reviewedAt==request.time && d.reviewedBy==request.auth.uid
+     && (d.status=='declined' || (d.status=='approved'
+      && newReceipt(uid,resource.data.udise,resource.data.utr)
+      && newMembership(uid,resource.data.utr,resource.data.udise)
+      && claimAfter(uid,resource.data.udise)));
+   }
+   allow get: if stageEnabled() && (own(uid) || admin());
+   allow list: if stageEnabled() && admin() && resource.data.status=='pending' && request.query.limit<=100;
+   allow create: if stageEnabled() && pending();
+   allow update: if stageEnabled() && ((resource.data.status in ['approved','declined'] && pending()) || adminReview());
+   allow delete: if false;
+  }
+  match /patStageMemberships/{uid} {
+   allow get: if stageEnabled() && (own(uid) || admin());
+   allow create: if stageEnabled() && admin() && validPlan(request.resource.data,uid)
+    && request.resource.data.anchor==request.time && request.resource.data.years==1;
+   allow update: if stageEnabled() && admin() && resource.data.kind=='annual'
+    && validPlan(request.resource.data,uid)
+    && ((currentAnnual(resource.data) && request.resource.data.anchor==resource.data.anchor
+      && request.resource.data.years==resource.data.years+1)
+     || (!currentAnnual(resource.data) && request.resource.data.anchor==request.time && request.resource.data.years==1));
+   allow delete: if false;
+  }
+  match /patStageVerifiedPayments/{utr} {
+   allow get: if stageEnabled() && admin();
+   allow create: if stageEnabled() && admin() && validUtr(utr)
+    && !existsAfter(/databases/$(database)/documents/ccePaymentRefs/$(utr))
+    && !existsAfter(/databases/$(database)/documents/pmPoshanVerifiedPayments/$(utr))
+    && verifiedSchool(request.resource.data.uid,request.resource.data.udise)
+    && request.resource.data.keys().hasAll(['uid','udise','amountINR','approvedAt','approvedBy'])
+    && request.resource.data.keys().hasOnly(['uid','udise','amountINR','approvedAt','approvedBy'])
+    && request.resource.data.amountINR==50 && request.resource.data.approvedAt==request.time
+    && request.resource.data.approvedBy==request.auth.uid
+    && request.resource.data.udise==enrollment(request.resource.data.uid).udise
+    && approvedTransition(request.resource.data.uid,utr)
+    && newMembership(request.resource.data.uid,utr,request.resource.data.udise);
+   allow update, delete: if false;
+  }
+  match /patStageSchoolClaims/{udise} {
+   allow get: if stageEnabled() && admin();
+   allow create: if stageEnabled() && admin() && syntheticUdise(udise)
+    && request.resource.data.keys().hasAll(['uid','verifiedAt','verifiedBy'])
+    && request.resource.data.keys().hasOnly(['uid','verifiedAt','verifiedBy'])
+    && enrollment(request.resource.data.uid).udise==udise
+    && request.resource.data.verifiedAt==request.time && request.resource.data.verifiedBy==request.auth.uid
+    && approvedTransition(request.resource.data.uid,payment(request.resource.data.uid).utr)
+    && newMembership(request.resource.data.uid,payment(request.resource.data.uid).utr,udise);
+   allow update, delete: if false;
+  }
+  match /{other=**} { allow read, write: if false; }
+ }
+}
+
