@@ -13,17 +13,18 @@ export function bindPilotLink({link,primary,card,auth,sdk,db,visible=()=>documen
  function clear(){seq++;gate.invalidate();cancelTimer(timer);timer=null;reset()}
  function waiting(){primary.removeAttribute('href');primary.setAttribute('aria-disabled','true');primary.textContent='PAT प्रवेश तपासत आहोत…'}
  function showOwner(){
-  primary.href=original.secondaryHref;primary.textContent='PAT प्रणाली उघडा →';primary.removeAttribute('aria-disabled');
+  primary.href=original.secondaryHref;primary.textContent='नवीन PAT प्रणाली उघडा →';primary.removeAttribute('aria-disabled');
   badge.className='badge good';badge.textContent='खासगी चाचणी सक्रिय';price.textContent='आजीवन मोफत · ₹०';
-  detail.textContent='आपल्या शाळेसाठी Firebase वाचन चाचणी सक्रिय आहे. गुणनोंद बदलता येणार नाही.';
-  link.href=original.href;link.textContent='जुनी Hatchable प्रणाली';link.hidden=false;link.style.display='';
+  detail.textContent='आपल्या शाळेसाठी नवीन PAT खासगी चाचणी सक्रिय आहे. उपलब्ध परवानगीनुसार गुणनोंद व अहवाल वापरा.';
+  link.href='pat-existing-account.html';link.textContent='जुने खाते पडताळा';link.hidden=false;link.style.display='';
  }
  async function refresh(){
   clear();const id=seq,user=auth.currentUser;
-  if(!visible()||user?.emailVerified!==true)return;
+  if(!visible()||!user)return;
+  if(user.emailVerified!==true){primary.removeAttribute('href');primary.setAttribute('aria-disabled','true');primary.textContent='ई-मेल पडताळणी आवश्यक';return;}
   waiting();const result=await gate.check();
   if(id!==seq||auth.currentUser!==user||!visible())return;
-  if(!result.active||result.expiresAt<=now()){reset();return}
+  if(!result.active||result.expiresAt<=now()){reset();primary.removeAttribute('href');primary.setAttribute('aria-disabled','true');primary.textContent='खासगी PAT प्रवेश सध्या उपलब्ध नाही';return}
   showOwner();timer=setTimer(refresh,Math.max(0,Math.min(60000,result.expiresAt-now())));
  }
  clear();const unsub=sdk.onIdTokenChanged(auth,refresh,clear);
