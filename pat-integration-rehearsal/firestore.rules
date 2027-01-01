@@ -1,0 +1,106 @@
+// LOCAL DEMO ONLY. Not a deployable replacement for existing portal rules.
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function cfg(){return get(/databases/$(database)/documents/patPortalConfig/current).data;}
+  function enabled(){return cfg().enabled==true && cfg().mode=='school-private';}
+  function paidEnabled(){return enabled()&&cfg().paymentsEnabled==true;}
+  function verified(){return request.auth!=null&&request.auth.token.email_verified==true;}
+  function admin(){return verified()&&exists(/databases/$(database)/documents/patDemoAdmins/$(request.auth.uid));}
+  function uuid(id){return id is string&&id.matches('^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$');}
+  function utr(id){return id.matches('^[0-9]{12}$');}
+  function root(s){return get(/databases/$(database)/documents/patPortalSchools/$(s)).data;}
+  function linkedUid(s,uid){
+   let b=get(/databases/$(database)/documents/patPortalBindings/$(uid)).data;
+   let r=root(s);
+   let c=get(/databases/$(database)/documents/patPortalSchoolClaims/$(r.udise)).data;
+   return uuid(s)&&r.schema=='pat-portal-projection-v1'&&r.schoolId==s&&r.ownerUid==uid&&r.state=='ready'
+    &&b.uid==uid&&b.state=='verified'&&b.schoolId==s&&b.udise==r.udise
+    &&c.uid==uid&&c.schoolId==s&&c.udise==r.udise;
+  }
+  function own(s){return verified()&&linkedUid(s,request.auth.uid);}
+  function membership(s){return get(/databases/$(database)/documents/patPortalMemberships/$(s)).data;}
+  function lifetime(m,s){return m.schoolId==s&&m.status=='active'&&m.kind=='lifetime'&&m.amountINR==0;}
+  function annual(m,s){return m.schoolId==s&&m.status=='active'&&m.kind=='annual'&&m.amountINR==50
+   &&m.startsAt is timestamp&&m.expiresAt is timestamp&&m.startsAt<=request.time&&request.time<m.expiresAt;}
+  function active(s){let m=membership(s);return enabled()&&own(s)&&(lifetime(m,s)||annual(m,s));}
+  function unusedPAT(id){return !existsAfter(/databases/$(database)/documents/patPortalVerifiedPayments/$(id));}
+  function unusedCCE(id){return !existsAfter(/databases/$(database)/documents/ccePaymentRefs/$(id));}
+  function unusedPOSHAN(id){return !existsAfter(/databases/$(database)/documents/pmPoshanVerifiedPayments/$(id));}
+  function pending(s){return get(/databases/$(database)/documents/patPortalPaymentRequests/$(s)).data;}
+  function afterRequest(s){return getAfter(/databases/$(database)/documents/patPortalPaymentRequests/$(s)).data;}
+  function afterMember(s){return getAfter(/databases/$(database)/documents/patPortalMemberships/$(s)).data;}
+  function afterReceipt(id){return getAfter(/databases/$(database)/documents/patPortalVerifiedPayments/$(id)).data;}
+  function approved(s,id){
+   let p=pending(s);let a=afterRequest(s);
+   return p.schoolId==s&&p.utr==id&&p.amountINR==50&&p.status=='pending'&&p.uid!=request.auth.uid
+    &&a.status=='approved'&&a.reviewedBy==request.auth.uid&&a.reviewedAt==request.time;
+  }
+  function receipt(s,id){
+   let r=afterReceipt(id);
+   return !exists(/databases/$(database)/documents/patPortalVerifiedPayments/$(id))
+    &&r.schoolId==s&&r.uid==pending(s).uid&&r.amountINR==50&&r.approvedAt==request.time&&r.approvedBy==request.auth.uid;
+  }
+  function grant(s,id){
+   let m=afterMember(s);
+   return m.schoolId==s&&m.kind=='annual'&&m.status=='active'&&m.amountINR==50
+    &&m.lastUtr==id&&m.approvedAt==request.time;
+  }
+  match /patPortalConfig/current {allow get: if verified();}
+  match /patPortalBindings/{uid}{allow get: if enabled()&&verified()&&uid==request.auth.uid;}
+  match /patPortalSchoolClaims/{id}{allow read,write: if false;}
+  match /patPortalSchools/{s}{
+   allow get: if enabled()&&own(s);
+   match /{section}/{id}{
+    allow get: if section in ['students','first_students','headers','subject_marks','outcome_levels','marks_entries']&&active(s);
+    allow list: if section in ['students','first_students','headers','subject_marks','outcome_levels','marks_entries']&&active(s)&&request.query.limit<=400;
+    // Writes to the actual marks_entries schema undergo separate pilot authorization.
+    allow write: if false;
+   }
+  }
+  match /patPortalPaymentRequests/{s}{
+   function validRequest(){let d=request.resource.data;return paidEnabled()&&own(s)&&d.keys().hasOnly(['schoolId','uid','utr','amountINR','status','requestedAt'])
+    &&d.schoolId==s&&d.uid==request.auth.uid&&utr(d.utr)&&d.amountINR==50&&d.status=='pending'&&d.requestedAt==request.time
+    &&(!exists(/databases/$(database)/documents/patPortalMemberships/$(s))||!lifetime(membership(s),s));}
+   allow get: if enabled()&&(own(s)||admin());
+   allow create: if validRequest();
+   allow update: if (resource.data.status in ['approved','declined']&&validRequest())||
+     (paidEnabled()&&admin()&&resource.data.status=='pending'&&request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedBy','reviewedAt'])
+      &&approved(s,resource.data.utr)&&receipt(s,resource.data.utr)&&grant(s,resource.data.utr));
+  }
+  match /patPortalMemberships/{s}{
+   function firstYear(m){return m.startsAt==request.time&&m.expiresAt<=request.time+duration.value(365,'d')&&m.expiresAt>=request.time+duration.value(365,'d')-duration.value(5,'m');}
+   function validGrant(){
+    let m=request.resource.data;
+    return paidEnabled()&&admin()&&m.keys().hasOnly(['schoolId','kind','status','amountINR','startsAt','expiresAt','lastUtr','approvedAt'])
+     &&m.schoolId==s&&m.kind=='annual'&&m.status=='active'&&m.amountINR==50&&utr(m.lastUtr)
+     &&m.approvedAt==request.time&&approved(s,m.lastUtr)&&receipt(s,m.lastUtr);
+   }
+   allow get: if enabled()&&(own(s)||admin());
+   allow create: if validGrant()&&firstYear(request.resource.data);
+   allow update: if resource.data.kind=='annual'&&validGrant()&&
+    ((annual(resource.data,s)&&request.resource.data.startsAt==resource.data.startsAt&&request.resource.data.expiresAt==resource.data.expiresAt+duration.value(365,'d'))||
+    (!annual(resource.data,s)&&firstYear(request.resource.data)));
+  }
+  match /patPortalVerifiedPayments/{id}{
+   allow get: if admin();
+   allow create: if paidEnabled()&&admin()&&utr(id)&&unusedCCE(id)&&unusedPOSHAN(id)&&
+    request.resource.data.keys().hasOnly(['schoolId','uid','amountINR','approvedAt','approvedBy'])&&request.resource.data.amountINR==50
+    &&request.resource.data.approvedAt==request.time&&request.resource.data.approvedBy==request.auth.uid
+    &&linkedUid(request.resource.data.schoolId,request.resource.data.uid)
+    &&pending(request.resource.data.schoolId).uid==request.resource.data.uid
+    &&approved(request.resource.data.schoolId,id)&&grant(request.resource.data.schoolId,id);
+  }
+  // Synthetic stand-ins for existing authorized receipt writers. In production,
+  // preserve every current CCE/POSHAN condition and ADD only unusedPAT(id).
+  match /ccePaymentRefs/{id}{
+   allow create: if admin()&&utr(id)&&unusedPOSHAN(id)&&unusedPAT(id)&&
+    request.resource.data.keys().hasOnly(['uid','approvedAt'])&&request.resource.data.approvedAt==request.time;
+  }
+  match /pmPoshanVerifiedPayments/{id}{
+   allow create: if admin()&&utr(id)&&unusedCCE(id)&&unusedPAT(id)&&
+    request.resource.data.amountINR==299&&request.resource.data.verifiedAt==request.time;
+  }
+  match /{all=**}{allow read,write: if false;}
+ }
+}
